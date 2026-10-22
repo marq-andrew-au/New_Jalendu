@@ -2800,9 +2800,9 @@
     "joinedAt": "2021-04-03T12:52:30.782Z",
     "ageroletime": "2026-06-04T00:19:44.137Z",
     "agerole": "828732299390353448",
-    "messages": 566,
-    "lastactivitytime": "2026-10-22T06:03:40.132Z",
-    "last_messages_time": "2026-10-22T06:03:40.132Z",
+    "messages": 567,
+    "lastactivitytime": "2026-10-22T08:52:33.897Z",
+    "last_messages_time": "2026-10-22T08:52:33.897Z",
     "current_messages_day": "2026-10-21T13:00:00.000Z",
     "consecutive_messages_days": 5,
     "meditation": 5,
@@ -10958,7 +10958,7 @@
     "displayName": "Charlie",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T03:22:27.731Z"
+    "ageroletime": "2026-10-22T09:06:20.245Z"
   },
   "1560389204192530525": {
     "joinedAt": "2026-10-15T22:41:17.194Z",
@@ -11066,7 +11066,7 @@
     "displayName": "Jcantak",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T03:23:16.400Z"
+    "ageroletime": "2026-10-22T09:07:08.919Z"
   },
   "1561523599792279713": {
     "joinedAt": "2026-10-18T23:44:04.064Z",
@@ -11174,7 +11174,7 @@
     "displayName": "Hedge knight",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T03:18:13.873Z"
+    "ageroletime": "2026-10-22T09:02:06.354Z"
   },
   "1560743514382278770": {
     "joinedAt": "2026-10-21T10:29:11.391Z",
@@ -11216,6 +11216,6 @@
     "displayName": "Yappy Dad🏳️‍🌈",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T04:49:00.080Z"
+    "ageroletime": "2026-10-22T09:01:25.204Z"
   }
 }

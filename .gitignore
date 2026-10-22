@@ -8,5 +8,6 @@ web_modules/
 /db/db_*.json
 /data/data_bu_*.json
 /data/ga_questions_*.json
+/data/memberdb_bu_*.json
 
 .DS_Store

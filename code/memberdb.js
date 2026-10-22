@@ -18,6 +18,13 @@ module.exports.load = function(){
 
 
 module.exports.save = function(){
+  let date = new Date();
+  let bu = date.toISOString().split('T')[0];
+
+  if(!fs.existsSync('./data/memberdb_bu_' + bu + '.json')){
+    fs.copyFileSync('./data/memberdb.json','./data/memberdb_bu_' + bu + '.json');
+  }
+
   fs.writeFile('./data/memberdb.json', JSON.stringify(this.memberdb, null, 2), 'utf8', (err) => {
     if (err) {
       console.error("An error occurred while writing JSON Object to File.", err);

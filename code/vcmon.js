@@ -344,7 +344,7 @@ module.exports.log = function(client, member) {
 
       rows.push(cols);
 
-      console.log(JSON.stringify(session));
+      //console.log(JSON.stringify(session));
 
       const meditation = ['827890804701003827', '827991599304015922'];
       const yoga = ['878067342888808448', '1458315563930484879', '878067707889713193'];
