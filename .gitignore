@@ -1,0 +1,12 @@
+node_modules/
+jspm_packages/
+web_modules/
+.pnpm-store/
+
+./config.json
+
+/db/db_*.json
+/data/data_bu_*.json
+/data/ga_questions_*.json
+
+.DS_Store

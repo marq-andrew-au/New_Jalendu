@@ -1,0 +1,11 @@
+Re-implement interactions
+
+Community server?
+
+Fix age detection- add it to the database and if verified, set the age role
+
+record activity in member db - ongoing
+
+copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
+
+write everything to github

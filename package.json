@@ -1,0 +1,25 @@
+{
+  "name": "jalendu",
+  "version": "1.0.0",
+  "description": "bot",
+  "license": "ISC",
+  "author": "Mark Andrew",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "discord.js": "^14.26.4",
+    "format-duration": "^3.0.2",
+    "fs": "^0.0.1-security",
+    "path": "^0.12.7",
+    "pm2": "^7.0.4",
+    "string-length": "^7.0.1",
+    "table": "^6.9.0",
+    "text-table": "^0.2.0"
+  },
+  "allowScripts": {
+    "pm2@7.0.4": true
+  }
+}
