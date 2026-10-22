@@ -1,0 +1,6 @@
+{
+	"token": "bot token here",
+	"testtoken": "test bot token here",
+	"clientId": "bot client id but not currently used",
+	"guildId": "server id but not currently used"
+}

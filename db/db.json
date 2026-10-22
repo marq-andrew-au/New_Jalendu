@@ -2411,49 +2411,7 @@
     "ga_newcomers_remind": "2023-06-25T11:17:34.645Z"
   },
   "vcmon_log": {},
-  "vcmon_sessions": {
-    "827991599304015922": {
-      "835855485592010782": {
-        "username": "JohnBeeFNQ 🇦🇺",
-        "start": "2026-10-22T04:03:58.403Z",
-        "rejoin": "2026-10-22T04:03:58.403Z",
-        "end": null,
-        "selfVideo": true,
-        "selfVideo_on": "2026-10-22T04:04:00.653Z",
-        "selfVideo_off": null,
-        "duration": 0,
-        "selfVideo_duration": 0,
-        "warned": false,
-        "removed": false
-      },
-      "1444521307864698960": {
-        "username": "Rob",
-        "start": "2026-10-22T04:07:38.910Z",
-        "rejoin": null,
-        "end": "2026-10-22T04:07:50.838Z",
-        "selfVideo": false,
-        "selfVideo_on": null,
-        "selfVideo_off": null,
-        "duration": 11928,
-        "selfVideo_duration": 0,
-        "warned": false,
-        "removed": false
-      },
-      "841189691146764288": {
-        "username": "Amnon",
-        "start": "2026-10-22T04:07:54.846Z",
-        "rejoin": "2026-10-22T04:07:54.846Z",
-        "end": null,
-        "selfVideo": true,
-        "selfVideo_on": "2026-10-22T04:08:06.307Z",
-        "selfVideo_off": null,
-        "duration": 0,
-        "selfVideo_duration": 0,
-        "warned": false,
-        "removed": false
-      }
-    }
-  },
+  "vcmon_sessions": {},
   "vcmon_usage": {
     "879950904848179232": {
       "name": "test"
@@ -2602,7 +2560,10 @@
       "2026-10-21T15:30:00.000Z": 635913,
       "2026-10-21T21:00:00.000Z": 2149159,
       "2026-10-21T20:30:00.000Z": 1629349,
-      "2026-10-22T04:00:00.000Z": 11928
+      "2026-10-22T04:00:00.000Z": 2898677,
+      "2026-10-22T04:30:00.000Z": 460656,
+      "2026-10-22T07:00:00.000Z": 7936349,
+      "2026-10-22T06:30:00.000Z": 453882
     },
     "1403499160514334872": {
       "name": "self-expression-room",
@@ -2767,5 +2728,5 @@
     }
   ],
   "bot_restart_time": "2026-10-22T03:17:10.205Z",
-  "bot_heartbeat_time": "2026-10-22T04:26:40.327Z"
+  "bot_heartbeat_time": "2026-10-22T08:36:41.103Z"
 }
