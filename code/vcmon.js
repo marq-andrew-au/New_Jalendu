@@ -474,6 +474,8 @@ module.exports.session_start = function(client, member) {
     session.end = null;
 
     session.selfVideo = member.selfVideo;
+    session.streaming = member.streaming;
+    session.wasStreaming = member.streaming;
 
     if (member.selfVideo) {
       if(!session.selfVideo_on){
@@ -533,6 +535,10 @@ module.exports.session_change = function(client, member) {
   }
 
   session.selfVideo = member.selfVideo;
+  session.streaming = member.streaming;
+  if(member.streaming){
+    session.wasStreaming = true;
+  }
 
   vc[member.id] = session;
 
@@ -564,6 +570,7 @@ module.exports.session_end = function(client, member) {
   }
 
   session.selfVideo = false;
+  session.streaming = false;
 
   session.rejoin = null;
 
@@ -652,6 +659,30 @@ module.exports.check_camera_on = function(client) {
         }
       }
     }
+
+
+    const streamers = ['1418484258992820254'];
+
+    for(channelId in this.vcmon_sessions){
+      if(streamers.includes(channelId)){
+        for(memberId in this.vcmon_sessions[channelId]){
+          member = guild.members.cache.get(memberId);
+
+          if (member.voice.channel && member.voice.streaming){
+            this.vcmon_sessions[channelId][memberId].wasStreaming = true;
+          }
+
+          if(member.voice.channel && this.vcmon_sessions[channelId][memberId].wasStreaming &&
+            !member.voice.streaming && !member.voice.selfVideo){
+            member.voice.disconnect(`Removed after stopped streaming in case you went to sleep.`).catch(err => { console.log(err) });
+          }
+        }
+      }
+    }
+
+
+    //if streaming then set a flag
+    //if flag is set and no longer streaming, remove.
   }
 }
 

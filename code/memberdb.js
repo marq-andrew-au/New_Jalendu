@@ -184,7 +184,7 @@ module.exports.activity = function(member, activity){
     if (member.roles.cache.has('1561680744701497496')
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
-      member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} days.`).catch(console.error);
+      member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
     }
   }
   else if(activityday.getTime() === bot_nextDay.getTime() || activitydaym2.getTime() === bot_nextDay.getTime()){

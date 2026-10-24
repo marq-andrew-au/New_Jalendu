@@ -242,15 +242,15 @@
     "ageroletime": "2026-06-04T00:16:59.983Z",
     "agerole": "828732299390353448",
     "messages": 3,
-    "lastactivitytime": "2026-10-22T07:27:27.917Z",
-    "allvc": 6,
-    "last_allvc_time": "2026-10-22T07:27:27.917Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_allvc_days": 3,
-    "meditation": 2,
-    "last_meditation_time": "2026-10-20T20:59:57.087Z",
-    "current_meditation_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_meditation_days": 2
+    "lastactivitytime": "2026-10-23T05:40:03.408Z",
+    "allvc": 8,
+    "last_allvc_time": "2026-10-23T05:40:03.408Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 4,
+    "meditation": 3,
+    "last_meditation_time": "2026-10-22T21:07:06.262Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_meditation_days": 1
   },
   "696749869330726993": {
     "username": "tokixx",
@@ -533,11 +533,15 @@
     "joinedAt": "2026-02-24T19:29:51.152Z",
     "ageroletime": "2026-06-04T00:17:18.550Z",
     "agerole": "828732299390353448",
-    "allvc": 1,
-    "lastactivitytime": "2026-10-21T02:13:21.078Z",
-    "last_allvc_time": "2026-10-21T02:13:21.078Z",
-    "current_allvc_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_allvc_days": 1
+    "allvc": 2,
+    "lastactivitytime": "2026-10-24T06:01:01.503Z",
+    "last_allvc_time": "2026-10-24T06:01:01.503Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_allvc_days": 1,
+    "meditation": 1,
+    "last_meditation_time": "2026-10-24T06:01:01.497Z",
+    "current_meditation_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_meditation_days": 1
   },
   "1294376029141598270": {
     "username": "randomname02468",
@@ -762,7 +766,12 @@
     "nickname": null,
     "joinedAt": "2026-01-28T13:25:32.764Z",
     "ageroletime": "2026-06-04T00:17:32.094Z",
-    "agerole": "828732299390353448"
+    "agerole": "828732299390353448",
+    "messages": 1,
+    "lastactivitytime": "2026-10-23T13:36:16.917Z",
+    "last_messages_time": "2026-10-23T13:36:16.917Z",
+    "current_messages_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_messages_days": 1
   },
   "944264669118496808": {
     "username": "dorukstc4193",
@@ -796,10 +805,10 @@
     "ageroletime": "2026-06-04T00:17:34.099Z",
     "agerole": "828732299390353448",
     "messages": 3,
-    "lastactivitytime": "2026-10-21T02:13:21.109Z",
-    "allvc": 1,
-    "last_allvc_time": "2026-10-21T02:13:21.109Z",
-    "current_allvc_day": "2026-10-20T13:00:00.000Z",
+    "lastactivitytime": "2026-10-24T19:47:35.975Z",
+    "allvc": 2,
+    "last_allvc_time": "2026-10-24T19:47:35.975Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "925188629838565377": {
@@ -1062,11 +1071,11 @@
     "joinedAt": "2025-04-10T01:43:30.012Z",
     "ageroletime": "2026-06-04T00:17:52.695Z",
     "agerole": "828732299390353448",
-    "messages": 16,
-    "lastactivitytime": "2026-10-22T00:51:45.964Z",
-    "last_messages_time": "2026-10-22T00:51:45.964Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_messages_days": 2
+    "messages": 32,
+    "lastactivitytime": "2026-10-24T00:08:41.009Z",
+    "last_messages_time": "2026-10-24T00:08:41.009Z",
+    "current_messages_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_messages_days": 4
   },
   "763157950394269766": {
     "username": "_nick2079",
@@ -1752,8 +1761,11 @@
     "joinedAt": "2026-02-15T17:31:18.074Z",
     "ageroletime": "2026-06-04T00:18:37.392Z",
     "agerole": "828732299390353448",
-    "messages": 6,
-    "lastactivitytime": "2026-09-12T21:37:03.638Z"
+    "messages": 7,
+    "lastactivitytime": "2026-10-22T09:50:53.643Z",
+    "last_messages_time": "2026-10-22T09:50:53.643Z",
+    "current_messages_day": "2026-10-21T13:00:00.000Z",
+    "consecutive_messages_days": 1
   },
   "988130256529547274": {
     "username": "didu96",
@@ -2109,17 +2121,17 @@
     "ageroletime": "2026-06-04T00:19:00.973Z",
     "agerole": "828732299390353448",
     "yoga": 1,
-    "lastactivitytime": "2026-10-20T12:24:17.307Z",
+    "lastactivitytime": "2026-10-23T05:40:03.403Z",
     "last_yoga_time": "2026-10-19T04:52:44.500Z",
     "current_yoga_day": "2026-10-18T13:00:00.000Z",
     "consecutive_yoga_days": 1,
-    "allvc": 2,
-    "last_allvc_time": "2026-10-20T12:24:17.307Z",
-    "current_allvc_day": "2026-10-19T13:00:00.000Z",
-    "consecutive_allvc_days": 2,
-    "meditation": 1,
-    "last_meditation_time": "2026-10-20T12:24:17.299Z",
-    "current_meditation_day": "2026-10-19T13:00:00.000Z",
+    "allvc": 4,
+    "last_allvc_time": "2026-10-23T05:40:03.403Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 1,
+    "meditation": 3,
+    "last_meditation_time": "2026-10-23T05:40:03.396Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
     "consecutive_meditation_days": 1
   },
   "972750299628453918": {
@@ -2608,11 +2620,15 @@
     "joinedAt": "2025-10-20T19:15:35.344Z",
     "ageroletime": "2026-06-04T00:19:34.099Z",
     "agerole": "828732299390353448",
-    "allvc": 2,
-    "lastactivitytime": "2026-10-22T07:27:27.912Z",
-    "last_allvc_time": "2026-10-22T07:27:27.912Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_allvc_days": 1
+    "allvc": 4,
+    "lastactivitytime": "2026-10-22T21:07:06.252Z",
+    "last_allvc_time": "2026-10-22T21:07:06.252Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 2,
+    "meditation": 2,
+    "last_meditation_time": "2026-10-22T21:07:06.248Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_meditation_days": 1
   },
   "246172996019027968": {
     "username": "incnj",
@@ -2653,19 +2669,19 @@
     "joinedAt": "2021-04-25T12:46:24.415Z",
     "ageroletime": "2026-06-04T00:19:36.609Z",
     "agerole": "828732299390353448",
-    "messages": 11,
-    "lastactivitytime": "2026-10-22T04:33:58.824Z",
-    "last_messages_time": "2026-10-17T20:34:42.180Z",
-    "current_messages_day": "2026-10-17T13:00:00.000Z",
+    "messages": 12,
+    "lastactivitytime": "2026-10-24T21:07:59.473Z",
+    "last_messages_time": "2026-10-22T20:28:20.596Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
     "consecutive_messages_days": 1,
-    "meditation": 5,
-    "last_meditation_time": "2026-10-22T04:33:58.820Z",
-    "current_meditation_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_meditation_days": 4,
-    "allvc": 5,
-    "last_allvc_time": "2026-10-22T04:33:58.824Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_allvc_days": 4
+    "meditation": 8,
+    "last_meditation_time": "2026-10-24T21:07:59.460Z",
+    "current_meditation_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_meditation_days": 1,
+    "allvc": 8,
+    "last_allvc_time": "2026-10-24T21:07:59.473Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1420035525456298015": {
     "username": "billygs1965_33561",
@@ -2800,19 +2816,19 @@
     "joinedAt": "2021-04-03T12:52:30.782Z",
     "ageroletime": "2026-06-04T00:19:44.137Z",
     "agerole": "828732299390353448",
-    "messages": 567,
-    "lastactivitytime": "2026-10-22T08:52:33.897Z",
-    "last_messages_time": "2026-10-22T08:52:33.897Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_messages_days": 5,
-    "meditation": 5,
-    "last_meditation_time": "2026-10-21T10:49:47.159Z",
-    "current_meditation_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_meditation_days": 4,
-    "allvc": 5,
-    "last_allvc_time": "2026-10-21T10:49:47.166Z",
-    "current_allvc_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_allvc_days": 4
+    "messages": 582,
+    "lastactivitytime": "2026-10-24T23:51:38.811Z",
+    "last_messages_time": "2026-10-24T23:51:38.811Z",
+    "current_messages_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_messages_days": 8,
+    "meditation": 8,
+    "last_meditation_time": "2026-10-24T12:49:59.253Z",
+    "current_meditation_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_meditation_days": 7,
+    "allvc": 8,
+    "last_allvc_time": "2026-10-24T12:49:59.261Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_allvc_days": 7
   },
   "873320526599323648": {
     "username": "egidio_tx",
@@ -2821,10 +2837,10 @@
     "joinedAt": "2021-08-06T21:49:00.567Z",
     "ageroletime": "2026-06-19T22:08:23.199Z",
     "agerole": "828732299390353448",
-    "messages": 27,
-    "lastactivitytime": "2026-10-17T20:13:25.464Z",
-    "last_messages_time": "2026-10-17T20:13:25.464Z",
-    "current_messages_day": "2026-10-17T13:00:00.000Z",
+    "messages": 29,
+    "lastactivitytime": "2026-10-23T01:29:52.890Z",
+    "last_messages_time": "2026-10-23T01:29:52.890Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
     "consecutive_messages_days": 1
   },
   "1043284223131398285": {
@@ -3061,14 +3077,14 @@
     "ageroletime": "2026-06-04T00:19:58.710Z",
     "agerole": "828732299390353448",
     "messages": 6,
-    "lastactivitytime": "2026-10-21T15:43:38.479Z",
+    "lastactivitytime": "2026-10-23T04:41:40.790Z",
     "last_messages_time": "2026-10-19T04:44:26.183Z",
     "current_messages_day": "2026-10-18T13:00:00.000Z",
     "consecutive_messages_days": 1,
-    "allvc": 5,
-    "last_allvc_time": "2026-10-21T15:43:38.479Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_allvc_days": 4
+    "allvc": 8,
+    "last_allvc_time": "2026-10-23T04:41:40.790Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 5
   },
   "1000619829373452308": {
     "username": "spook.bb",
@@ -3135,18 +3151,18 @@
     "joinedAt": "2025-01-21T19:35:30.327Z",
     "ageroletime": "2026-06-04T00:20:02.725Z",
     "agerole": "828732299390353448",
-    "messages": 47,
-    "lastactivitytime": "2026-10-21T16:17:29.396Z",
-    "last_messages_time": "2026-10-21T16:17:29.396Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_messages_days": 1,
-    "meditation": 1,
-    "last_meditation_time": "2026-10-19T21:52:33.138Z",
-    "current_meditation_day": "2026-10-19T13:00:00.000Z",
+    "messages": 50,
+    "lastactivitytime": "2026-10-24T16:18:08.800Z",
+    "last_messages_time": "2026-10-22T20:31:07.321Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_messages_days": 2,
+    "meditation": 2,
+    "last_meditation_time": "2026-10-22T21:07:06.269Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
     "consecutive_meditation_days": 1,
-    "allvc": 1,
-    "last_allvc_time": "2026-10-19T21:52:33.142Z",
-    "current_allvc_day": "2026-10-19T13:00:00.000Z",
+    "allvc": 3,
+    "last_allvc_time": "2026-10-24T16:18:08.800Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "285891484228780032": {
@@ -3548,14 +3564,14 @@
     "joinedAt": "2022-06-15T21:33:24.521Z",
     "ageroletime": "2026-06-04T00:20:28.324Z",
     "agerole": "828732299390353448",
-    "messages": 53,
-    "lastactivitytime": "2026-10-22T07:27:27.936Z",
-    "last_messages_time": "2026-10-22T07:18:09.392Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
+    "messages": 54,
+    "lastactivitytime": "2026-10-24T06:01:01.516Z",
+    "last_messages_time": "2026-10-24T05:56:36.357Z",
+    "current_messages_day": "2026-10-23T13:00:00.000Z",
     "consecutive_messages_days": 1,
-    "allvc": 2,
-    "last_allvc_time": "2026-10-22T07:27:27.936Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
+    "allvc": 3,
+    "last_allvc_time": "2026-10-24T06:01:01.516Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "1028200712766758974": {
@@ -3809,7 +3825,12 @@
     "nickname": null,
     "joinedAt": "2026-03-09T02:20:53.935Z",
     "ageroletime": "2026-06-04T00:20:44.390Z",
-    "agerole": "828732299390353448"
+    "agerole": "828732299390353448",
+    "allvc": 2,
+    "lastactivitytime": "2026-10-22T21:07:06.260Z",
+    "last_allvc_time": "2026-10-22T21:07:06.260Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "844601239823319053": {
     "username": "arizona_gay",
@@ -3825,7 +3846,12 @@
     "nickname": null,
     "joinedAt": "2026-02-22T13:22:39.552Z",
     "ageroletime": "2026-06-04T00:20:45.393Z",
-    "agerole": "828732299390353448"
+    "agerole": "828732299390353448",
+    "allvc": 3,
+    "lastactivitytime": "2026-10-24T21:07:59.502Z",
+    "last_allvc_time": "2026-10-24T21:07:59.502Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 2
   },
   "1338196310351937641": {
     "username": "gaycro",
@@ -3907,10 +3933,14 @@
     "ageroletime": "2026-06-04T00:20:50.910Z",
     "agerole": "828732299390353448",
     "messages": 92,
-    "lastactivitytime": "2026-10-19T19:26:15.964Z",
+    "lastactivitytime": "2026-10-23T15:52:43.628Z",
     "last_messages_time": "2026-10-19T19:26:15.964Z",
     "current_messages_day": "2026-10-19T13:00:00.000Z",
-    "consecutive_messages_days": 3
+    "consecutive_messages_days": 3,
+    "allvc": 1,
+    "last_allvc_time": "2026-10-23T15:52:43.628Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "602312812563529759": {
     "username": "victorrr1823",
@@ -4296,11 +4326,11 @@
     "joinedAt": "2026-09-20T02:35:11.851Z",
     "ageroletime": "2026-09-20T02:58:45.929Z",
     "agerole": "828732299390353448",
-    "messages": 24,
-    "lastactivitytime": "2026-10-22T04:33:00.228Z",
-    "last_messages_time": "2026-10-22T04:33:00.228Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_messages_days": 1,
+    "messages": 25,
+    "lastactivitytime": "2026-10-22T17:18:36.667Z",
+    "last_messages_time": "2026-10-22T17:18:36.667Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_messages_days": 2,
     "allvc": 1,
     "last_allvc_time": "2026-10-20T04:48:52.217Z",
     "current_allvc_day": "2026-10-19T13:00:00.000Z",
@@ -4768,7 +4798,12 @@
     "nickname": null,
     "joinedAt": "2026-03-13T08:06:25.575Z",
     "ageroletime": "2026-06-04T00:21:46.118Z",
-    "agerole": "828732299390353448"
+    "agerole": "828732299390353448",
+    "allvc": 3,
+    "lastactivitytime": "2026-10-24T10:23:21.825Z",
+    "last_allvc_time": "2026-10-24T10:23:21.825Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_allvc_days": 2
   },
   "891852140954411069": {
     "username": "sanjuanero8988",
@@ -5207,11 +5242,15 @@
     "joinedAt": "2024-06-19T23:06:50.844Z",
     "ageroletime": "2026-06-04T00:22:13.716Z",
     "agerole": "828732299390353448",
-    "allvc": 1,
-    "lastactivitytime": "2026-10-21T02:13:21.095Z",
-    "last_allvc_time": "2026-10-21T02:13:21.095Z",
-    "current_allvc_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_allvc_days": 1
+    "allvc": 2,
+    "lastactivitytime": "2026-10-22T22:33:59.442Z",
+    "last_allvc_time": "2026-10-22T22:33:59.442Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 1,
+    "meditation": 1,
+    "last_meditation_time": "2026-10-22T22:33:59.437Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_meditation_days": 1
   },
   "1239160885075906563": {
     "username": "rawhunter86",
@@ -5274,10 +5313,10 @@
     "ageroletime": "2026-06-04T00:22:17.227Z",
     "agerole": "828732299390353448",
     "messages": 6,
-    "lastactivitytime": "2026-10-20T12:29:02.988Z",
-    "allvc": 2,
-    "last_allvc_time": "2026-10-20T12:29:02.988Z",
-    "current_allvc_day": "2026-10-19T13:00:00.000Z",
+    "lastactivitytime": "2026-10-24T19:47:35.972Z",
+    "allvc": 4,
+    "last_allvc_time": "2026-10-24T19:47:35.972Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "933957660980682783": {
@@ -5328,15 +5367,15 @@
     "ageroletime": "2026-06-04T00:22:20.237Z",
     "agerole": "828732299390353448",
     "messages": 3,
-    "lastactivitytime": "2026-10-22T06:09:55.735Z",
-    "meditation": 8,
-    "last_meditation_time": "2026-10-22T04:33:58.830Z",
-    "current_meditation_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_meditation_days": 5,
-    "allvc": 10,
-    "last_allvc_time": "2026-10-22T04:33:58.833Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_allvc_days": 4,
+    "lastactivitytime": "2026-10-24T21:07:59.498Z",
+    "meditation": 13,
+    "last_meditation_time": "2026-10-24T21:07:59.494Z",
+    "current_meditation_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_meditation_days": 8,
+    "allvc": 15,
+    "last_allvc_time": "2026-10-24T21:07:59.498Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 7,
     "last_messages_time": "2026-10-22T06:09:55.735Z",
     "current_messages_day": "2026-10-21T13:00:00.000Z",
     "consecutive_messages_days": 1
@@ -5526,14 +5565,14 @@
     "ageroletime": "2026-07-07T21:26:28.176Z",
     "agerole": "828732299390353448",
     "messages": 3,
-    "lastactivitytime": "2026-10-22T07:27:27.908Z",
-    "meditation": 3,
-    "last_meditation_time": "2026-10-22T07:27:27.901Z",
-    "current_meditation_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_meditation_days": 1,
-    "allvc": 4,
-    "last_allvc_time": "2026-10-22T07:27:27.908Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
+    "lastactivitytime": "2026-10-24T19:47:35.977Z",
+    "meditation": 5,
+    "last_meditation_time": "2026-10-22T21:07:06.236Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_meditation_days": 2,
+    "allvc": 7,
+    "last_allvc_time": "2026-10-24T19:47:35.977Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "841398742942220329": {
@@ -7307,15 +7346,15 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-06-20T22:44:11.941Z",
-    "allvc": 3,
-    "lastactivitytime": "2026-10-21T07:32:12.071Z",
-    "last_allvc_time": "2026-10-21T07:32:12.071Z",
-    "current_allvc_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_allvc_days": 2,
-    "meditation": 2,
-    "last_meditation_time": "2026-10-21T07:32:12.067Z",
-    "current_meditation_day": "2026-10-20T13:00:00.000Z",
-    "consecutive_meditation_days": 2
+    "allvc": 4,
+    "lastactivitytime": "2026-10-24T21:07:59.489Z",
+    "last_allvc_time": "2026-10-24T21:07:59.489Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1,
+    "meditation": 3,
+    "last_meditation_time": "2026-10-24T21:07:59.483Z",
+    "current_meditation_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_meditation_days": 1
   },
   "1395589534728851536": {
     "joinedAt": "2026-06-18T17:53:41.788Z",
@@ -8421,8 +8460,11 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-07-31T10:28:12.394Z",
-    "messages": 15,
-    "lastactivitytime": "2026-10-13T15:03:29.566Z"
+    "messages": 17,
+    "lastactivitytime": "2026-10-23T14:55:33.509Z",
+    "last_messages_time": "2026-10-23T14:55:33.509Z",
+    "current_messages_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_messages_days": 2
   },
   "1524659531869847612": {
     "joinedAt": "2026-07-09T08:06:51.688Z",
@@ -8510,14 +8552,21 @@
     "ageroletime": "2026-07-14T13:05:13.861Z"
   },
   "1519147284946747544": {
-    "messages": 2,
+    "messages": 3,
     "joinedAt": "2026-08-21T01:58:48.482Z",
     "username": "delicatemasc",
     "displayName": "delicatemasc",
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-08-21T02:05:24.929Z",
-    "lastactivitytime": "2026-08-21T02:03:40.135Z"
+    "lastactivitytime": "2026-10-24T19:47:35.960Z",
+    "last_messages_time": "2026-10-24T19:32:07.190Z",
+    "current_messages_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_messages_days": 1,
+    "allvc": 1,
+    "last_allvc_time": "2026-10-24T19:47:35.960Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1532067994610565229": {
     "joinedAt": "2026-07-29T17:11:58.149Z",
@@ -8739,7 +8788,11 @@
     "ageroletime": "2026-07-31T05:39:46.314Z",
     "agerole": "828732299390353448",
     "messages": 8,
-    "lastactivitytime": "2026-10-13T02:01:47.771Z"
+    "lastactivitytime": "2026-10-24T19:47:35.966Z",
+    "allvc": 1,
+    "last_allvc_time": "2026-10-24T19:47:35.966Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1527015514537332776": {
     "joinedAt": "2026-07-19T19:02:42.832Z",
@@ -8763,7 +8816,16 @@
     "displayName": "weasel#1217",
     "nickname": null,
     "ageroletime": "2026-07-31T05:40:21.435Z",
-    "agerole": "828732299390353448"
+    "agerole": "828732299390353448",
+    "meditation": 1,
+    "lastactivitytime": "2026-10-22T22:33:59.432Z",
+    "last_meditation_time": "2026-10-22T22:33:59.426Z",
+    "current_meditation_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_meditation_days": 1,
+    "allvc": 1,
+    "last_allvc_time": "2026-10-22T22:33:59.432Z",
+    "current_allvc_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1525589974404300904": {
     "joinedAt": "2026-07-11T22:44:53.369Z",
@@ -8969,10 +9031,10 @@
     "agerole": "828732299390353448",
     "ageroletime": "2026-08-04T03:38:50.399Z",
     "messages": 1,
-    "lastactivitytime": "2026-10-22T04:33:58.827Z",
-    "allvc": 3,
-    "last_allvc_time": "2026-10-22T04:33:58.827Z",
-    "current_allvc_day": "2026-10-21T13:00:00.000Z",
+    "lastactivitytime": "2026-10-24T06:01:01.508Z",
+    "allvc": 4,
+    "last_allvc_time": "2026-10-24T06:01:01.508Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "1076154239354675210": {
@@ -9170,8 +9232,11 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-08-15T11:30:48.970Z",
-    "messages": 34,
-    "lastactivitytime": "2026-10-11T18:54:04.645Z"
+    "messages": 35,
+    "lastactivitytime": "2026-10-23T10:24:02.278Z",
+    "last_messages_time": "2026-10-23T10:24:02.278Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_messages_days": 1
   },
   "1087015467329265764": {
     "joinedAt": "2026-08-12T20:10:30.879Z",
@@ -9540,14 +9605,14 @@
     "agerole": "828732299390353448",
     "ageroletime": "2026-08-25T00:17:01.199Z",
     "messages": 1,
-    "lastactivitytime": "2026-10-18T22:05:40.683Z",
+    "lastactivitytime": "2026-10-24T06:01:01.512Z",
     "meditation": 1,
     "last_meditation_time": "2026-10-18T22:05:40.679Z",
     "current_meditation_day": "2026-10-18T13:00:00.000Z",
     "consecutive_meditation_days": 1,
-    "allvc": 1,
-    "last_allvc_time": "2026-10-18T22:05:40.683Z",
-    "current_allvc_day": "2026-10-18T13:00:00.000Z",
+    "allvc": 2,
+    "last_allvc_time": "2026-10-24T06:01:01.512Z",
+    "current_allvc_day": "2026-10-23T13:00:00.000Z",
     "consecutive_allvc_days": 1
   },
   "770375796455243838": {
@@ -9724,7 +9789,11 @@
     "agerole": "828732299390353448",
     "ageroletime": "2026-08-30T18:11:32.995Z",
     "messages": 1,
-    "lastactivitytime": "2026-08-30T14:45:13.556Z"
+    "lastactivitytime": "2026-10-24T19:47:35.979Z",
+    "allvc": 1,
+    "last_allvc_time": "2026-10-24T19:47:35.979Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1502552905251684554": {
     "joinedAt": "2026-08-30T03:26:44.696Z",
@@ -10851,8 +10920,11 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-10-11T12:48:39.952Z",
-    "messages": 1,
-    "lastactivitytime": "2026-10-16T15:09:47.169Z"
+    "messages": 2,
+    "lastactivitytime": "2026-10-23T07:15:39.914Z",
+    "last_messages_time": "2026-10-23T07:15:39.914Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_messages_days": 1
   },
   "1558606364643827953": {
     "joinedAt": "2026-10-11T15:48:23.958Z",
@@ -10958,7 +11030,7 @@
     "displayName": "Charlie",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T09:06:20.245Z"
+    "ageroletime": "2026-10-23T09:01:02.743Z"
   },
   "1560389204192530525": {
     "joinedAt": "2026-10-15T22:41:17.194Z",
@@ -11065,8 +11137,8 @@
     "username": "jcantak_30132",
     "displayName": "Jcantak",
     "nickname": null,
-    "agerole": "Not Set",
-    "ageroletime": "2026-10-22T09:07:08.919Z"
+    "agerole": "828732299390353448",
+    "ageroletime": "2026-10-23T10:18:23.215Z"
   },
   "1561523599792279713": {
     "joinedAt": "2026-10-18T23:44:04.064Z",
@@ -11075,11 +11147,15 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-10-18T23:58:00.299Z",
-    "messages": 6,
-    "lastactivitytime": "2026-10-21T21:15:39.297Z",
-    "last_messages_time": "2026-10-21T21:15:39.297Z",
-    "current_messages_day": "2026-10-21T13:00:00.000Z",
-    "consecutive_messages_days": 1
+    "messages": 12,
+    "lastactivitytime": "2026-10-24T23:17:55.771Z",
+    "last_messages_time": "2026-10-24T23:17:55.771Z",
+    "current_messages_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_messages_days": 1,
+    "allvc": 1,
+    "last_allvc_time": "2026-10-24T21:29:53.528Z",
+    "current_allvc_day": "2026-10-24T13:00:00.000Z",
+    "consecutive_allvc_days": 1
   },
   "1386861992110854286": {
     "joinedAt": "2026-10-19T04:59:27.114Z",
@@ -11120,9 +11196,9 @@
     "nickname": null,
     "agerole": "828732299390353448",
     "ageroletime": "2026-10-19T12:18:46.735Z",
-    "messages": 2,
-    "lastactivitytime": "2026-10-22T06:58:54.419Z",
-    "last_messages_time": "2026-10-22T06:58:54.419Z",
+    "messages": 3,
+    "lastactivitytime": "2026-10-22T10:04:52.055Z",
+    "last_messages_time": "2026-10-22T10:04:52.055Z",
     "current_messages_day": "2026-10-21T13:00:00.000Z",
     "consecutive_messages_days": 2
   },
@@ -11173,8 +11249,8 @@
     "username": "hedgeknight0738",
     "displayName": "Hedge knight",
     "nickname": null,
-    "agerole": "Not Set",
-    "ageroletime": "2026-10-22T09:02:06.354Z"
+    "agerole": "828732299390353448",
+    "ageroletime": "2026-10-23T17:02:38.649Z"
   },
   "1560743514382278770": {
     "joinedAt": "2026-10-21T10:29:11.391Z",
@@ -11216,6 +11292,64 @@
     "displayName": "Yappy Dad🏳️‍🌈",
     "nickname": null,
     "agerole": "Not Set",
-    "ageroletime": "2026-10-22T09:01:25.204Z"
+    "ageroletime": "2026-10-23T09:01:03.129Z"
+  },
+  "1525480040295563394": {
+    "joinedAt": "2026-10-22T19:29:43.761Z",
+    "username": "kklearns_80014",
+    "displayName": "𓆩 ♱ 𝕮𝖗𝖔𝖘𝖘 ♱ 𓆪",
+    "nickname": null,
+    "agerole": "Not Set",
+    "ageroletime": "2026-10-22T19:29:44.322Z"
+  },
+  "1562886025989062860": {
+    "joinedAt": "2026-10-23T09:45:31.717Z",
+    "username": "cute_gull_40989",
+    "displayName": "cute_gull_40989",
+    "nickname": null,
+    "agerole": "Not Set",
+    "ageroletime": "2026-10-23T09:45:42.049Z",
+    "messages": 1,
+    "lastactivitytime": "2026-10-23T09:45:41.579Z",
+    "last_messages_time": "2026-10-23T09:45:41.579Z",
+    "current_messages_day": "2026-10-22T13:00:00.000Z",
+    "consecutive_messages_days": 1
+  },
+  "1561448680303632455": {
+    "joinedAt": "2026-10-23T12:19:55.358Z",
+    "username": "luna056566",
+    "displayName": "Luna",
+    "nickname": null,
+    "agerole": "Not Set",
+    "ageroletime": "2026-10-23T12:19:55.918Z"
+  },
+  "1104785090522918962": {
+    "joinedAt": "2026-10-23T15:49:58.128Z",
+    "username": "bigwookee.",
+    "displayName": "bigwookee",
+    "nickname": null,
+    "agerole": "Not Set",
+    "ageroletime": "2026-10-23T15:49:58.635Z"
+  },
+  "1512405753963479054": {
+    "joinedAt": "2026-10-24T00:42:40.493Z",
+    "username": "luiz70026",
+    "displayName": "Luiz7",
+    "nickname": null,
+    "agerole": "Not Set",
+    "ageroletime": "2026-10-24T00:42:41.037Z"
+  },
+  "1552342387358040275": {
+    "joinedAt": "2026-10-24T10:30:27.910Z",
+    "username": "noahfearnley0872",
+    "displayName": "Noah Fearnley",
+    "nickname": null,
+    "agerole": "828732299390353448",
+    "ageroletime": "2026-10-24T12:13:03.449Z",
+    "messages": 4,
+    "lastactivitytime": "2026-10-24T12:58:52.220Z",
+    "last_messages_time": "2026-10-24T12:58:52.220Z",
+    "current_messages_day": "2026-10-23T13:00:00.000Z",
+    "consecutive_messages_days": 1
   }
 }

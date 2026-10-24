@@ -232,7 +232,11 @@ module.exports.vcstats = async function(client) {
 
   const output = client.channels.cache.get('1561891645379706990');
 
-  const deletedMessages = await output.bulkDelete(100, true);
+  const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
+
+  if (fetched.size > 0) {
+    output.bulkDelete(fetched.size).catch(err => console.log(err));
+  }
 
   let vcstats = new Array();
   let gtotal = 0;
