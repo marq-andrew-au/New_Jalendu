@@ -152,12 +152,15 @@ client.once(Events.ClientReady, (readyClient) => {
 	checkthe_interval = checkminutes * 60 * 1000;
 
 	maint.newcomers(client);
-	//maint.vcstats(client);
+	maint.budelete("data");
+	maint.budelete("db");
 	automod.message_cleanup(client);
 	qotd.ask(client);
 
 	setInterval(function() {
 		maint.newcomers(client);
+		maint.budelete("data");
+		maint.budelete("db");
 		maint.vcstats(client);
 		automod.message_cleanup(client);
 		qotd.ask(client);

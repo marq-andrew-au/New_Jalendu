@@ -18,6 +18,8 @@ Replace all direct accesses to db with get set calls?
 
 Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
 
+Delete old database backups. - done
+
 git add .
 git commit -m "Your descriptive commit message"
 git push origin main

@@ -3,6 +3,8 @@ const { ChannelType, PermissionsBitField } = require('discord.js');
 
 const fs = require('fs');
 
+const path = require('path');
+
 const db = require('../code/text_database.js');
 
 //db.load();
@@ -312,4 +314,41 @@ module.exports.vcstats = async function(client) {
   for (let i = 0; i < 4; i++) {
     output.send("```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
   }
+}
+
+
+module.exports.budelete = async function(folder) {
+  const directoryPath = path.join(__dirname, "../" + folder);
+
+  const oneYearAgo = new Date();
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+  const dateRegex = /(\d{4}-\d{2}-\d{2})/;
+
+  fs.readdir(directoryPath, (err, files) => {
+    if (err) {
+      console.error('Error reading directory:', err);
+      return;
+    }
+
+    files.forEach((file) => {
+      const match = file.match(dateRegex);
+      if (match) {
+        const fileDateStr = match[1];
+        const fileDate = new Date(fileDateStr);
+
+        if (!isNaN(fileDate.getTime()) && fileDate < oneYearAgo) {
+          const filePath = path.join(directoryPath, file);
+
+          fs.unlink(filePath, (unlinkErr) => {
+            if (unlinkErr) {
+              console.error(`Failed to delete ${file}:`, unlinkErr);
+            } else {
+              console.log(`Deleted old file: ${file}`);
+            }
+          });
+        }
+      }
+    });
+  });
 }
