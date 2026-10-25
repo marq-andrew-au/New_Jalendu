@@ -36,16 +36,39 @@ module.exports.save = function(){
 
 const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
+let kicks = 0;
+let kickAtATime = 2;
+
+const oneMonthAgo = new Date();
+oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+const twoMonthsAgo = new Date();
+twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+
 module.exports.fullload = async function(client){
   const guild = client.guilds.cache.get('827888294100074516');
   const members = await guild.members.fetch();
 
+  kicks = 0;
+
   for (const [id, member] of members) {
     try {
       this.memdbset(member);
-      await sleep(500);
     } catch (err) {
       console.error(err);
+    }
+  }
+
+  for (const [id, member] of Object.entries(this.memberdb)) {
+    if(!members.has(id)){
+      //console.log(`${member.username} is no longer a member.`);
+      if(Object.hasOwn(member, 'lastactivitytime')){
+        if(member.lastactivitytime < twoMonthsAgo){
+          delete this.memberdb[id];
+        }
+      }
+      else {
+        delete this.memberdb[id];
+      }
     }
   }
 
@@ -65,14 +88,9 @@ module.exports.memdbset = async function(member){
 
   this.rolesfix(member);
 
-  console.log(JSON.stringify(this.memberdb[member.id],null,2))
+  //console.log(JSON.stringify(this.memberdb[member.id],null,2))
 }
 
-
-const oneMonthAgo = new Date();
-oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-const twoMonthsAgo = new Date();
-twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
 
 
 module.exports.rolesfix = function(member){
@@ -116,13 +134,25 @@ module.exports.rolesfix = function(member){
             " if it is found that you have misrepresented your age, you will be banned." +
             " You have one more month to set your age role after which you will be removed.")
             .catch(error => {
-              //member.kick('Blocking important information sent in DM from the server bot (compulsory age role not set).').catch(err => console.log(err));
+              if (kicks < kickAtATime){
+                member.kick('Blocking important information sent in DM from the Gay+ Men Meditating server bot (compulsory age role not set).').catch(err => console.log(err));
+                kicks = kicks + 1;
+              }
             });
           }
           else if (this.memberdb[member.id].agerole === 'Reminded' && this.memberdb[member.id].ageroletime < oneMonthAgo){
             this.memberdb[member.id].agerole = 'Kicked (no age role)';
             this.memberdb[member.id].ageroletime = new Date();
-            //member.kick('Compulsory age role not set.').catch(err => console.log(err));
+            if (kicks < kickAtATime){
+              member.kick('Gay+ Men Meditating compulsory age role not set.').catch(err => console.log(err));
+              kicks = kicks + 1;
+            }
+          }
+          else if (this.memberdb[member.id].agerole === 'Kicked (no age role)'){
+            if (kicks < kickAtATime){
+              member.kick('Gay+ Men Meditating compulsory age role not set.').catch(err => console.log(err));
+              kicks = kicks + 1;
+            }
           }
         }
         else {

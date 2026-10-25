@@ -164,6 +164,7 @@ client.once(Events.ClientReady, (readyClient) => {
 		maint.vcstats(client);
 		automod.message_cleanup(client);
 		qotd.ask(client);
+	  memberdb.fullload(client);
 	}, checkthe_interval);
 
 	checkminutes = 1;

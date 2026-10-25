@@ -12,13 +12,17 @@ write everything to github - done
 
 back up memberdb - done
 
-If a person is streaming, they stop streaming and they don't have their cam on, they will be removed. This is just so that statistics re not distorted.
+If a person is streaming, they stop streaming and they don't have their cam on, they will be removed. This is just so that statistics re not distorted. - done
 
 Replace all direct accesses to db with get set calls?
 
 Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
 
 Delete old database backups. - done
+
+Remove people who have not set their age role. - done
+
+Remove people who have left from the database, two month delay if they have any activity - done
 
 git add .
 git commit -m "Your descriptive commit message"
