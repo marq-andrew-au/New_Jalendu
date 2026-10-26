@@ -324,6 +324,9 @@ client.on('messageCreate', async message => {
 			else if (message.content.startsWith('#refresh stats')) {
 				maint.vcstats(client);
 			}
+			else if (message.content.startsWith('#scam')) {
+				maint.scamdata(message);
+			}
 			else {
 			  message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel  or #p for the polls channel.`).catch(err => console.log(err));
 			}
@@ -503,6 +506,26 @@ client.on('messageCreate', async message => {
 			.setThumbnail(message.guild.iconURL({ dynamic: true }));
 
 		landing_zone.send({ embeds: [info] }).catch(console.error);
+	}
+	else if (message.content.startsWith('.scam')) {
+		if(!moderator){
+			dismsg(message,'.scam is for moderators only.')
+			return;
+		}
+
+		if (message.reference && message.reference.messageId) {
+			try {
+				const repliedMessage = await message.fetchReference();
+				maint.scamdata(repliedMessage);
+			} catch (error) {
+				console.log(error);
+			}
+		}
+		else {
+			maint.scamdata(message);
+		}
+
+		if (message) message.delete().catch(err => console.log(err));
 	}
 
 	if(message.channel.name === 'landing-zone') {

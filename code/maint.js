@@ -1,17 +1,16 @@
 
-const { ChannelType, PermissionsBitField } = require('discord.js');
+const { ChannelType, PermissionsBitField, Invite } = require('discord.js');
+
+const { createHash } = require('node:crypto');
 
 const fs = require('fs');
 
 const path = require('path');
 
+const crypto = require('crypto');
+
 const db = require('../code/text_database.js');
 
-//db.load();
-
-const memberdb = require('../code/memberdb.js');
-
-//memberdb.load();
 
 module.exports.newcomer_report = '';
 
@@ -351,4 +350,77 @@ module.exports.budelete = async function(folder) {
       }
     });
   });
+}
+
+
+/**
+ * Downloads a file from a URL and streams it into a crypto hash function.
+ * @param {string} url - The Discord attachment URL.
+ * @param {string} algorithm - Hash algorithm (e.g., 'sha256', 'md5').
+ * @returns {Promise<string>} The hex digest of the hash.
+ */
+async function calculateAttachmentHash(url, algorithm = 'sha256') {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch attachment: ${response.statusText}`);
+    }
+
+    if (!response.body) {
+        throw new Error('Response body is readable or empty.');
+    }
+
+    const hash = createHash(algorithm);
+    const reader = response.body.getReader();
+
+    // Read the stream chunks sequentially and pass them to the hash object
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        hash.update(value);
+    }
+
+    return hash.digest('hex');
+}
+
+
+module.exports.scamdata = async function(message) {
+  if(!Object.hasOwn(db.db, "scamdata")){
+    db.db.scamdata = new Array();
+  }
+
+  const matches = message.content.match(Invite.InvitesPattern);
+
+  if (matches) {
+    matches.forEach(inviteLink => {
+      let scamdata = new Object();
+      scamdata.type = "Invite";
+      scamdata.inviteLink = inviteLink;
+      db.db.scamdata.push(scamdata);
+      db.save = true;
+    });
+  }
+
+  if (message.attachments.size > 0) {
+    // message.attachments.forEach((attachment) => {
+    //   if(attachment.contentType?.startsWith('image/')){
+    //     let scamdata = new Object();
+    //     scamdata.type = "image";
+    //     scamdata.imageName = attachment.name;
+    //     scamdata.imageURL = attachment.url;
+    //     scamdata.imageSize = attachment.size;
+    //     scamdata.imageType = attachment.contentType;
+    //     try {
+    //       scamdata.imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
+    //     } catch (error) {
+    //       scamdata.imageHash = null;
+    //       console.log(error);
+    //     }
+    //     db.db.scamdata.push(scamdata);
+    //     db.save = true;
+    //   }
+    // });
+  }
+
+  console.log(db.db.scamdata);
 }

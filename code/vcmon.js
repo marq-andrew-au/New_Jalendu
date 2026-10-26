@@ -539,6 +539,9 @@ module.exports.session_change = function(client, member) {
   if(member.streaming){
     session.wasStreaming = true;
   }
+  else if(member.selfVideo){
+    session.wasStreaming = false;
+  }
 
   vc[member.id] = session;
 

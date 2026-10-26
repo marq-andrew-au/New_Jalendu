@@ -10,6 +10,8 @@ if (version === 'test') {
 	token = testtoken;
 }
 
+console.log('Creating Client');
+
 const { Client, Events, GatewayIntentBits, EmbedBuilder, ChannelType, Partials } = require('discord.js');
 
 const client = new Client({
@@ -37,16 +39,36 @@ const client = new Client({
 		GatewayIntentBits.DirectMessagePolls,
 	],
 	partials: [
-		Partials.Channel,
 		Partials.Message,
+		Partials.Channel,
+		Partials.Reaction,
 	],
+});
+
+// 1. Monitor every internal step (Connecting, Heartbeating, Sharding)
+client.on('debug', (info) => {
+  //console.log(`[DEBUG] ${info}`);
+});
+
+// 2. Monitor when the bot connects to Discord's servers
+client.on('shardConnect', (shardId, guilds) => {
+  //console.log(`[PROGRESS] Shard ${shardId} connected to Discord.`);
+});
+
+// 3. Monitor when the bot finishes loading data
+client.on('shardReady', (shardId) => {
+  //console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
 });
 
 const fs = require('fs');
 
+console.log('Loading DB');
+
 const db = require('./code/text_database.js');
 
 db.load();
+
+console.log('Loading Member DB');
 
 const memberdb = require('./code/memberdb.js');
 
@@ -54,13 +76,19 @@ memberdb.load();
 
 var maint = require('./code/maint.js');
 
+console.log('Initialising vcmon');
+
 var vcmon = require('./code/vcmon.js');
 
 vcmon.init();
 
+console.log('Initialising automod');
+
 var automod = require('./code/automod.js');
 
 automod.setup();
+
+console.log('Initialising qotd');
 
 var qotd = require('./code/qotd.js');
 
@@ -75,9 +103,43 @@ const remindedRole = '877784942107578438';
 const spokeRole = '877790440106123315';
 const kickedRole = '877790440106123315';
 
+function getElapsedTime(start, end) {
+  const diffInMs = Math.abs(end - start);
+
+  const days = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diffInMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diffInMs % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diffInMs % (1000 * 60)) / 1000);
+
+  return {
+    days, hours, minutes, seconds,
+    formatted: `${days}d ${hours}h ${minutes}m ${seconds}s`
+  };
+}
+
 
 client.once(Events.ClientReady, (readyClient) => {
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
+
+	db.db.bot_restart_time = new Date();
+
+	if(!Object.hasOwn(db.db,'bot_heartbeat')) {
+		db.db.bot_heartbeat_time = new Date();
+  }
+
+	// db.delete("bumpbots");
+	// db.delete("bumpers");
+	// db.delete("ga_questions");
+	// db.delete("ga_newcomers");
+	// db.delete("examp");
+
+	db.save = true;
+
+	let downtime = (db.db.bot_restart_time - db.db.bot_heartbeat_time) / (1000 * 60);
+
+	const bot_commands = client.channels.cache.get('834013095805452318');
+
+	bot_commands.send(`Jalendu has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
 
 	client.user.setUsername(username);
 
@@ -90,13 +152,19 @@ client.once(Events.ClientReady, (readyClient) => {
 	checkthe_interval = checkminutes * 60 * 1000;
 
 	maint.newcomers(client);
+	maint.budelete("data");
+	maint.budelete("db");
 	automod.message_cleanup(client);
 	qotd.ask(client);
 
 	setInterval(function() {
 		maint.newcomers(client);
+		maint.budelete("data");
+		maint.budelete("db");
+		maint.vcstats(client);
 		automod.message_cleanup(client);
 		qotd.ask(client);
+	  memberdb.fullload(client);
 	}, checkthe_interval);
 
 	checkminutes = 1;
@@ -112,6 +180,15 @@ client.once(Events.ClientReady, (readyClient) => {
 	setInterval(function() {
 		vcmon.check_camera_on(client);
 		heartbeat();
+
+		db.db.bot_heartbeat_time = new Date();
+	}, checkthe_interval);
+
+	checkminutes = 10;
+	checkthe_interval = checkminutes * 60 * 1000;
+
+	setInterval(function() {
+		db.save = true;
 	}, checkthe_interval);
 
 });
@@ -244,8 +321,14 @@ client.on('messageCreate', async message => {
 			else if (message.content.startsWith('#p')) {
 				anon(client,message,'1287492763268681831');
 			}
+			else if (message.content.startsWith('#refresh stats')) {
+				maint.vcstats(client);
+			}
+			else if (message.content.startsWith('#scam')) {
+				maint.scamdata(message);
+			}
 			else {
-			  message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel.`).catch(err => console.log(err));
+			  message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel  or #p for the polls channel.`).catch(err => console.log(err));
 			}
 		}
 		else {
@@ -259,6 +342,7 @@ client.on('messageCreate', async message => {
 		return;
 	}
 
+	memberdb.activity(message.member,'messages');
 
   if (message.content.startsWith('.verify')) {
 		if(!moderator){
@@ -423,6 +507,26 @@ client.on('messageCreate', async message => {
 
 		landing_zone.send({ embeds: [info] }).catch(console.error);
 	}
+	else if (message.content.startsWith('.scam')) {
+		if(!moderator){
+			dismsg(message,'.scam is for moderators only.')
+			return;
+		}
+
+		if (message.reference && message.reference.messageId) {
+			try {
+				const repliedMessage = await message.fetchReference();
+				maint.scamdata(repliedMessage);
+			} catch (error) {
+				console.log(error);
+			}
+		}
+		else {
+			maint.scamdata(message);
+		}
+
+		if (message) message.delete().catch(err => console.log(err));
+	}
 
 	if(message.channel.name === 'landing-zone') {
 		console.log(JSON.stringify(automod.automod(message),null,2));
@@ -567,8 +671,9 @@ client.on("guildMemberUpdate", (oldMember, newMember) => {
 
 
 function quit(sig){
+  db.save = true;
   db.filesave();
-  //qotd.qotd('tojson');
+  qotd.qotd('tojson');
   //fs.appendFileSync('./logs/restarts.log', sig + ' ' + common_code.ts() + '\n');
   //console.log('/n' + filename + 'bye bye');
   process.exit();
