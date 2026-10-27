@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 var filename = path.basename(__filename) + ': ';
-var filenamn = filename + '/n';
+var filenamn = filename + '\n';
+
 
 module.exports.path = './db';
 
@@ -20,9 +21,14 @@ function reviver(key, value) {
 }
 
 
-module.exports.load = function(){
+module.exports.load = function(version){
   let start = new Date();
-  let text = fs.readFileSync(this.path + '/db.json');
+  let text;
+  if (version === "test"){
+    this.path = './db_test';
+  }
+  
+  text = fs.readFileSync(this.path + '/db.json');
   this.db = JSON.parse(text, reviver);
   let end = new Date();
 

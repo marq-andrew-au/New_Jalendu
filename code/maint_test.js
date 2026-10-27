@@ -1,0 +1,473 @@
+
+const { ChannelType, PermissionsBitField, Invite } = require('discord.js');
+
+const { createHash } = require('node:crypto');
+
+const fs = require('fs');
+
+const path = require('path');
+
+const crypto = require('crypto');
+
+const db = require('../code/text_database.js');
+
+
+module.exports.newcomer_report = '';
+
+module.exports.newcomers = function(client) {
+
+  newcomer_report = '';
+
+  newcomer_report = newcomer_report + '\n' + '__Newcomers reminder and exclusion.__\n';
+
+  const guild = client.guilds.cache.get('827888294100074516');
+
+  const init = new Date('2021-08-17T12:00:00+06:00');
+
+  let members = guild.roles.resolve('851071523543973928').members;
+
+  const mods = client.channels.cache.get('827889605994872863');
+
+  const newcomer = guild.roles.cache.find(rolen => rolen.name === 'newcomer');
+  const newcomer_muted = guild.roles.cache.find(rolen => rolen.name === 'newcomer-muted');
+  const newcomer_badid = guild.roles.cache.find(rolen => rolen.name === 'newcomer-badid');
+  const newcomer_reminded = guild.roles.cache.find(rolen => rolen.name === 'newcomer-reminded');
+  const newcomer_kicked = guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
+  const member_role = guild.roles.cache.find(rolen => rolen.name === 'member');
+
+  for (const member of members) {
+
+    if (!member[1].bot && !member[1].roles.cache.some(rolen => rolen.name === 'verified')) {
+
+      let spoke = '';
+
+      if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-spoke')) {
+        spoke = ' *';
+      }
+
+      let muted = '';
+
+      if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-muted')) {
+        muted = ' +';
+      }
+
+      let exmember = '';
+
+      if (member[1].roles.cache.some(rolen => rolen.name === 'member')) {
+        exmember = ' #';
+      }
+
+      let joined = member[1].joinedTimestamp;
+
+      if (joined < init) {
+        joined = init;
+      }
+
+      currenttime = new Date();
+      const joinelapsed = new Date(currenttime - joined) / (24 * 60 * 60 * 1000);
+
+      if (joinelapsed > 7) {
+        newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> kicked : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
+        if (!member[1].roles.cache.some(rolen => rolen.name === 'newcomer-kicked')) {
+          member[1].roles.add(newcomer_kicked).catch(err => console.log(err));
+          mods.send(`${member[1].user} has been removed (7 days after joining).`).catch(err => console.log(err));
+        }
+        member[1].kick('Entry requirements unsatisfied after 7 days').catch(err => console.log(err));
+      }
+      else if (joinelapsed > 1) {
+        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-badid')) {
+          newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> kicked : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
+          member[1].roles.add(newcomer_kicked).catch(err => console.log(err));
+          mods.send(`Bad ID newcomer ${member[1].user} has been removed.`).catch(err => console.log(err));
+          member[1].kick('Inappropriate ID/Profile for group.').catch(err => console.log(err));
+        }
+        else {
+          newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> reminded : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
+          if (!member[1].roles.cache.some(rolen => rolen.name === 'newcomer-reminded')) {
+            member[1].roles.add(newcomer_reminded).catch(err => console.log(err));
+
+            var fileContent = fs.readFileSync('./data/messages.json');
+            messages = JSON.parse(fileContent);
+
+            member[1].send(messages.reminder.content).catch(err => console.log(err));
+            mods.send(`${member[1].user} has been reminded of the entry requirements (2 days after joining).`).catch(err => console.log(err));
+          }
+        }
+      }
+      else {
+        newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> waiting : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
+        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-reminded')) {
+          member[1].roles.remove(newcomer_reminded).catch(err => console.log(err));
+        }
+        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-kicked')) {
+          member[1].roles.remove(newcomer_kicked).catch(err => console.log(err));
+        }
+      }
+    }
+    else {
+
+    }
+  }
+
+  newcomer_report = newcomer_report + '\n\n* Indicates that the member wrote a message in #landing-zone.';
+  newcomer_report = newcomer_report + '\n+ Indicates that the member is muted.';
+  newcomer_report = newcomer_report + '\n# Indicates that the member was previously a verified member.';
+
+  console.log(newcomer_report);
+}
+
+
+module.exports.channels = async function(client, roleId, outputChannelId) {
+
+  fileContent = fs.readFileSync('./data/vc_channels.json');
+  const vc_channels = JSON.parse(fileContent);
+
+  const guild = client.guilds.cache.get('827888294100074516');
+
+  //let categories = await guild.channels.cache.filter(channel => channel.type === 'GUILD_CATEGORY');
+  let categories = await guild.channels.cache.filter(channel => channel.type === ChannelType.GuildCategory);
+
+  const sections = [];
+
+  await categories.forEach(category => {
+
+    const section = new Object();
+
+    section.title = category.name.toUpperCase();
+    section.order = category.rawPosition;
+    section.channels = [];
+
+    let channels = guild.channels.cache.filter(channel => channel.parentId === category.id);
+
+    channels.forEach(channel => {
+      const role = guild.roles.cache.get(roleId)
+      const permissions = channel.permissionsFor(roleId);
+
+      if (permissions && permissions.has(PermissionsBitField.Flags.ViewChannel)) {
+
+        const item = new Object();
+
+        if (channel.type === ChannelType.GuildText) {
+          item.name = `**${channel}**`;
+          item.topic = channel.topic;
+        }
+        else {
+          item.name = `**${channel}**`;
+          item.topic = vc_channels[channel.name];
+        }
+
+        item.order = channel.rawPosition;
+
+        if (section.channels.length === 0) {
+          section.channels.push(item);
+        }
+        else {
+          let splice = 0;
+          while (section.channels[splice].order < item.order) {
+            splice = splice + 1
+            if (splice === section.channels.length) {
+              break;
+            }
+          }
+          section.channels.splice(splice, 0, item);
+        }
+      }
+    });
+
+    if (sections.length === 0) {
+      sections.push(section);
+    }
+    else {
+      let splice = 0;
+      while (sections[splice].order < section.order) {
+        splice = splice + 1
+        if (splice === sections.length) {
+          break;
+        }
+      }
+      sections.splice(splice, 0, section);
+    }
+  });
+
+  const output = client.channels.cache.get(outputChannelId);
+
+  const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
+
+  if (fetched.size > 0) {
+    output.bulkDelete(fetched.size).catch(err => console.log(err));
+  }
+
+  let content = '**Channels Directory**\n\n';
+  let newcontent = '';
+
+  for (let i = 0; i < sections.length; i++) {
+    if (sections[i].channels.length > 0) {
+      newcontent = '**' + sections[i].title + '**\n\n\u200B';
+      if ((content + newcontent).length > 2000) {
+        output.send(content).catch(err => console.log(err));
+        content = '';
+      }
+      content = content + newcontent;
+    }
+
+    for (let j = 0; j < sections[i].channels.length; j++) {
+      newcontent = sections[i].channels[j].name + ' : ' + sections[i].channels[j].topic + '\n\n\u200B';
+      if ((content + newcontent).length > 2000) {
+        output.send(content).catch(err => console.log(err));
+        content = '';
+      }
+      content = content + newcontent;
+    }
+  }
+
+  output.send(content).catch(err => console.log(err));
+}
+
+
+function wrap24(n) {
+  return ((n % 24) + 24) % 24;
+}
+
+
+module.exports.vcstats = async function(client) {
+
+  const output = client.channels.cache.get('1561891645379706990');
+
+  const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
+
+  if (fetched.size > 0) {
+    output.bulkDelete(fetched.size).catch(err => console.log(err));
+  }
+
+  let vcstats = new Array();
+  let gtotal = 0;
+  for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
+    totals = new Object();
+    totals.name = vc.name;
+    totals.id = channelId;
+    totals.total = 0;
+
+    totals.hourly = new Array(24).fill(0);
+    totals.hourlyMax = 0;
+
+    for (const [id, duration] of Object.entries(vc)) {
+      let time = new Date(id);
+      if (id !== 'name') {
+        totals.total = totals.total + (duration || 0);
+
+        totals.hourly[time.getUTCHours()] = totals.hourly[time.getUTCHours()] + (duration || 0);
+
+        totals.hourlyMax = Math.max(totals.hourlyMax,totals.hourly[time.getUTCHours()]);
+      }
+    }
+
+    gtotal = gtotal + totals.total;
+
+    vcstats.push(totals);
+  }
+
+  vcstats.sort((a, b) => b.total - a.total);
+
+  result = "MOST POPULAR VOICE CHANNELS";
+  usage = "";
+
+  for (const stat of vcstats) {
+    stat.percent = stat.total / gtotal;
+
+    stat.formattedPercent = new Intl.NumberFormat('en-US', {
+      style: 'percent',
+      maximumFractionDigits: 1
+    }).format(stat.percent);
+
+    stat.rightAligned = stat.formattedPercent.padStart(6, ' ');
+
+    if (stat.name === 'cinema'){
+      stat.name = stat.name + ' *';
+    }
+
+    result = result + '\n' + stat.name.padEnd(25, ' ') + stat.rightAligned;
+
+    stat.usage = `${stat.name} Hourly Usage.`;
+    stat.usage = stat.usage + `\nUT IN AU WC EC`;
+
+    for (let i = 0; i < stat.hourly.length; i++) {
+      UT = String(i).padStart(2, '0') + " ";
+      IN = String(wrap24(i + 5)).padStart(2, '0') + " ";
+      AU = String(wrap24(i + 10)).padStart(2, '0') + " ";
+      WC = String(wrap24(i - 7)).padStart(2, '0') + " ";
+      EC = String(wrap24(i - 4)).padStart(2, '0') + " ";
+
+      stat.usage = stat.usage + '\n' +
+      UT + IN + AU + WC + EC +
+      "|" + "*".repeat(20 * stat.hourly[i]/stat.hourlyMax);
+    }
+
+    stat.usage = stat.usage + '\n' + "Based on usage over the last year.";
+    stat.usage = stat.usage + '\n' + "UTC, India, Australia (Brisbane), USA West Coast, East Coast.";
+  }
+
+  result = result + '\n' + "Based on usage over the last year. * cinema is distorted.";
+
+  output.send("```" + result + "```").catch(err => { console.log(err) });
+
+  for (let i = 0; i < 4; i++) {
+    output.send("```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
+  }
+}
+
+
+module.exports.budelete = async function(folder) {
+  const directoryPath = path.join(__dirname, "../" + folder);
+
+  const oneYearAgo = new Date();
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+  const dateRegex = /(\d{4}-\d{2}-\d{2})/;
+
+  fs.readdir(directoryPath, (err, files) => {
+    if (err) {
+      console.error('Error reading directory:', err);
+      return;
+    }
+
+    files.forEach((file) => {
+      const match = file.match(dateRegex);
+      if (match) {
+        const fileDateStr = match[1];
+        const fileDate = new Date(fileDateStr);
+
+        if (!isNaN(fileDate.getTime()) && fileDate < oneYearAgo) {
+          const filePath = path.join(directoryPath, file);
+
+          fs.unlink(filePath, (unlinkErr) => {
+            if (unlinkErr) {
+              console.error(`Failed to delete ${file}:`, unlinkErr);
+            } else {
+              console.log(`Deleted old file: ${file}`);
+            }
+          });
+        }
+      }
+    });
+  });
+}
+
+
+/**
+ * Downloads a file from a URL and streams it into a crypto hash function.
+ * @param {string} url - The Discord attachment URL.
+ * @param {string} algorithm - Hash algorithm (e.g., 'sha256', 'md5').
+ * @returns {Promise<string>} The hex digest of the hash.
+ */
+async function calculateAttachmentHash(url, algorithm = 'sha256') {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch attachment: ${response.statusText}`);
+    }
+
+    if (!response.body) {
+        throw new Error('Response body is readable or empty.');
+    }
+
+    const hash = createHash(algorithm);
+    const reader = response.body.getReader();
+
+    // Read the stream chunks sequentially and pass them to the hash object
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        hash.update(value);
+    }
+
+    return hash.digest('hex');
+}
+
+
+
+module.exports.spamdata = async function(message) {
+  if(!Object.hasOwn(db.db, "spamdata")){
+    db.db.spamdata = new Array();
+  }
+
+  const matches = message.content.match(Invite.InvitesPattern);
+
+  if (matches) {
+    matches.forEach(inviteLink => {
+      let spamdata = new Object();
+      spamdata.type = "Invite";
+      spamdata.inviteLink = inviteLink;
+      db.db.spamdata.push(spamdata);
+      db.save = true;
+    });
+  }
+
+  if (message.attachments.size > 0) {
+    for (const [id, attachment] of message.attachments) {
+      if(attachment.contentType?.startsWith('image/')){
+        let spamdata = new Object();
+        spamdata.type = "image";
+        spamdata.imageName = attachment.name;
+        spamdata.imageURL = attachment.url;
+        spamdata.imageSize = attachment.size;
+        spamdata.imageType = attachment.contentType;
+        try {
+          spamdata.imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
+        } catch (error) {
+          spamdata.imageHash = null;
+          console.log(error);
+        }
+        db.db.spamdata.push(spamdata);
+        db.save = true;
+      }
+    }
+  }
+
+  console.log(db.db.spamdata);
+
+  message.delete().catch(err => { console.log(err) });
+}
+
+
+module.exports.spamcheck = async function(message) {
+  const spamInvites = db.db.spamdata.filter(s => s.type === "Invite");
+  const spamImages = db.db.spamdata.filter(s => s.type === "image");
+
+  const matches = message.content.match(Invite.InvitesPattern);
+
+  if (matches) {
+    for (const inviteLink of matches) {
+      const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
+      if (isSpam) {
+        message.delete().catch(err => console.log(err));
+        return;
+      }
+    }
+  }
+
+  if (message.attachments.size > 0) {
+    for (const [, attachment] of message.attachments) {
+      if (!attachment.contentType?.startsWith('image/')) continue;
+
+      const potentialMatches = spamImages.filter(spam =>
+        spam.imageSize === attachment.size &&
+        spam.imageType === attachment.contentType
+      );
+
+      if (potentialMatches.length > 0) {
+        let imageHash = null;
+        try {
+          imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
+        } catch (error) {
+          console.log(error);
+        }
+
+        const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
+        if (isSpamImage && imageHash !== null) {
+          message.delete().catch(err => console.log(err));
+          return;
+        }
+      }
+    }
+  }
+};

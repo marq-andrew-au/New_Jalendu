@@ -10,22 +10,27 @@ function reviver(key, value) {
   return value;
 }
 
+module.exports.path = './data/';
 
-module.exports.load = function(){
-  var fileContent = fs.readFileSync('./data/memberdb.json');
-  module.exports.memberdb = JSON.parse(fileContent,reviver);
-}
+
+module.exports.load = function(version) {
+  if (version === "test"){
+    this.path = './data_test/';
+  }
+  const fileContent = fs.readFileSync(this.path + 'memberdb.json', 'utf8'); // Added 'utf8' encoding for safety
+  module.exports.memberdb = JSON.parse(fileContent, reviver);
+};
 
 
 module.exports.save = function(){
   let date = new Date();
   let bu = date.toISOString().split('T')[0];
 
-  if(!fs.existsSync('./data/memberdb_bu_' + bu + '.json')){
-    fs.copyFileSync('./data/memberdb.json','./data/memberdb_bu_' + bu + '.json');
+  if(!fs.existsSync(this.path + 'memberdb_bu_' + bu + '.json')){
+    fs.copyFileSync(this.path + 'memberdb.json',this.path + 'memberdb_bu_' + bu + '.json');
   }
 
-  fs.writeFile('./data/memberdb.json', JSON.stringify(this.memberdb, null, 2), 'utf8', (err) => {
+  fs.writeFile(this.path + 'memberdb.json', JSON.stringify(this.memberdb, null, 2), 'utf8', (err) => {
     if (err) {
       console.error("An error occurred while writing JSON Object to File.", err);
       return;
@@ -59,7 +64,7 @@ module.exports.fullload = async function(client){
   }
 
   for (const [id, member] of Object.entries(this.memberdb)) {
-    if(!members.has(id)){
+    if(!members.has(id) && !member.bot){
       //console.log(`${member.username} is no longer a member.`);
       if(Object.hasOwn(member, 'lastactivitytime')){
         if(member.lastactivitytime < twoMonthsAgo){
@@ -102,7 +107,7 @@ module.exports.rolesfix = function(member){
   const newcomer_kicked = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
   const member_role = member.guild.roles.cache.find(rolen => rolen.name === 'member');
 
-  if(!member.bot){
+  if(!member.user.bot){
     if(member.roles.cache.some(rolen => rolen.name === 'verified')){
       member.roles.remove(newcomer).catch(err => console.log(err));
       member.roles.remove(newcomer_muted).catch(err => console.log(err));
@@ -166,6 +171,10 @@ module.exports.rolesfix = function(member){
       this.memberdb[member.id].agerole = 'Not Set';
       this.memberdb[member.id].ageroletime = new Date();
     }
+    this.memberdb[member.id].bot = false;
+  }
+  else {
+    this.memberdb[member.id].bot = true;
   }
 }
 

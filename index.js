@@ -66,13 +66,13 @@ console.log('Loading DB');
 
 const db = require('./code/text_database.js');
 
-db.load();
+db.load(version);
 
 console.log('Loading Member DB');
 
 const memberdb = require('./code/memberdb.js');
 
-memberdb.load();
+memberdb.load(version);
 
 var maint = require('./code/maint.js');
 

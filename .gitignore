@@ -10,4 +10,7 @@ web_modules/
 /data/ga_questions_*.json
 /data/memberdb_bu_*.json
 
+/db_test/
+/data_test/
+
 .DS_Store
