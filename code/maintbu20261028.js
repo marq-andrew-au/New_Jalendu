@@ -384,90 +384,43 @@ async function calculateAttachmentHash(url, algorithm = 'sha256') {
 }
 
 
-
-module.exports.spamdata = async function(message) {
-  if(!Object.hasOwn(db.db, "spamdata")){
-    db.db.spamdata = new Array();
+module.exports.scamdata = async function(message) {
+  if(!Object.hasOwn(db.db, "scamdata")){
+    db.db.scamdata = new Array();
   }
 
   const matches = message.content.match(Invite.InvitesPattern);
 
   if (matches) {
     matches.forEach(inviteLink => {
-      let spamdata = new Object();
-      spamdata.type = "Invite";
-      spamdata.inviteLink = inviteLink;
-      db.db.spamdata.push(spamdata);
+      let scamdata = new Object();
+      scamdata.type = "Invite";
+      scamdata.inviteLink = inviteLink;
+      db.db.scamdata.push(scamdata);
       db.save = true;
     });
   }
 
   if (message.attachments.size > 0) {
-    for (const [id, attachment] of message.attachments) {
-      if(attachment.contentType?.startsWith('image/')){
-        let spamdata = new Object();
-        spamdata.type = "image";
-        spamdata.imageName = attachment.name;
-        spamdata.imageURL = attachment.url;
-        spamdata.imageSize = attachment.size;
-        spamdata.imageType = attachment.contentType;
-        try {
-          spamdata.imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
-        } catch (error) {
-          spamdata.imageHash = null;
-          console.log(error);
-        }
-        db.db.spamdata.push(spamdata);
-        db.save = true;
-      }
-    }
+    // message.attachments.forEach((attachment) => {
+    //   if(attachment.contentType?.startsWith('image/')){
+    //     let scamdata = new Object();
+    //     scamdata.type = "image";
+    //     scamdata.imageName = attachment.name;
+    //     scamdata.imageURL = attachment.url;
+    //     scamdata.imageSize = attachment.size;
+    //     scamdata.imageType = attachment.contentType;
+    //     try {
+    //       scamdata.imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
+    //     } catch (error) {
+    //       scamdata.imageHash = null;
+    //       console.log(error);
+    //     }
+    //     db.db.scamdata.push(scamdata);
+    //     db.save = true;
+    //   }
+    // });
   }
 
-  console.log(db.db.spamdata);
-
-  message.delete().catch(err => { console.log(err) });
+  console.log(db.db.scamdata);
 }
-
-
-module.exports.spamcheck = async function(message) {
-  const spamInvites = db.db.spamdata.filter(s => s.type === "Invite");
-  const spamImages = db.db.spamdata.filter(s => s.type === "image");
-
-  const matches = message.content.match(Invite.InvitesPattern);
-
-  if (matches) {
-    for (const inviteLink of matches) {
-      const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
-      if (isSpam) {
-        message.delete().catch(err => console.log(err));
-        return;
-      }
-    }
-  }
-
-  if (message.attachments.size > 0) {
-    for (const [, attachment] of message.attachments) {
-      if (!attachment.contentType?.startsWith('image/')) continue;
-
-      const potentialMatches = spamImages.filter(spam =>
-        spam.imageSize === attachment.size &&
-        spam.imageType === attachment.contentType
-      );
-
-      if (potentialMatches.length > 0) {
-        let imageHash = null;
-        try {
-          imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
-        } catch (error) {
-          console.log(error);
-        }
-
-        const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
-        if (isSpamImage && imageHash !== null) {
-          message.delete().catch(err => console.log(err));
-          return;
-        }
-      }
-    }
-  }
-};

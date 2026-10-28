@@ -880,11 +880,11 @@
     }
   },
   "qotd_activity": {
-    "1562052605285236752": {
+    "1564857817481879643": {
       "type": "question",
       "user": "882824571143721040",
       "name": "Jalendu",
-      "time": "2026-10-20T10:39:24.487Z"
+      "time": "2026-10-28T04:26:20.374Z"
     }
   },
   "qotd_scores": {
@@ -898,7 +898,7 @@
   "qotds": {
     "active": true,
     "channelid": "900243601303420988",
-    "lastasktime": "2026-10-20T10:39:22.418Z",
+    "lastasktime": "2026-10-28T04:26:17.065Z",
     "intervaldays": 7,
     "maxasked": 1,
     "nextid": 134,
@@ -1220,14 +1220,14 @@
       {
         "id": 85,
         "question": "Why are religious discussions so polarizing at times?",
-        "asked": 0,
+        "asked": 1,
         "replies": 0,
         "addedby": "marq_andrew",
         "status": "approved",
         "reviewedby": "marq_andrew",
-        "askedtime": "2023-05-06T06:29:16.481Z",
+        "askedtime": "2026-10-28T04:26:17.065Z",
         "random": 0.21163701557481396,
-        "messageid": "1104293791969595402"
+        "messageid": "1564857817481879643"
       },
       {
         "id": 57,
@@ -2405,13 +2405,46 @@
       }
     ],
     "starttime": "2025-06-06T23:55:57.470Z",
-    "reminded": true
+    "reminded": false
   },
   "timers": {
     "ga_newcomers_remind": "2023-06-25T11:17:34.645Z"
   },
   "vcmon_log": {},
-  "vcmon_sessions": {},
+  "vcmon_sessions": {
+    "878067342888808448": {
+      "1417243741965516852": {
+        "username": "StrokeBud",
+        "start": "2026-10-28T04:31:38.859Z",
+        "rejoin": "2026-10-28T04:32:17.077Z",
+        "end": "2026-10-28T04:31:57.486Z",
+        "selfVideo": false,
+        "streaming": false,
+        "wasStreaming": false,
+        "selfVideo_on": null,
+        "selfVideo_off": null,
+        "duration": 18627,
+        "selfVideo_duration": 0,
+        "warned": false,
+        "removed": false
+      },
+      "406231970033696780": {
+        "username": "Awkweird",
+        "start": "2026-10-28T04:39:34.680Z",
+        "rejoin": "2026-10-28T04:39:47.091Z",
+        "end": "2026-10-28T04:39:39.243Z",
+        "selfVideo": false,
+        "streaming": false,
+        "wasStreaming": false,
+        "selfVideo_on": null,
+        "selfVideo_off": null,
+        "duration": 4563,
+        "selfVideo_duration": 0,
+        "warned": false,
+        "removed": false
+      }
+    }
+  },
   "vcmon_usage": {
     "879950904848179232": {
       "name": "test"
@@ -2436,13 +2469,18 @@
       "2026-10-24T19:30:00.000Z": 4003730,
       "2026-10-26T14:30:00.000Z": 246447,
       "2026-10-26T17:00:00.000Z": 552868,
-      "2026-10-26T21:30:00.000Z": 182438
+      "2026-10-26T21:30:00.000Z": 182438,
+      "2026-10-27T17:30:00.000Z": 942472,
+      "2026-10-27T18:00:00.000Z": 10127466,
+      "2026-10-27T18:30:00.000Z": 858593,
+      "2026-10-28T09:00:00.000Z": 16497
     },
     "878067342888808448": {
       "name": "yoga-room",
       "2026-10-05T13:30:00.000Z": 5070,
       "2026-10-13T16:30:00.000Z": 150871,
-      "2026-10-16T03:30:00.000Z": 323851
+      "2026-10-16T03:30:00.000Z": 323851,
+      "2026-10-28T04:30:00.000Z": 23190
     },
     "827991599304015922": {
       "name": "nude-meditation-room",
@@ -2618,7 +2656,14 @@
       "2026-10-27T00:30:00.000Z": 699102,
       "2026-10-27T01:00:00.000Z": 1601108,
       "2026-10-27T07:30:00.000Z": 1462046,
-      "2026-10-27T07:00:00.000Z": 11369
+      "2026-10-27T07:00:00.000Z": 11369,
+      "2026-10-27T11:30:00.000Z": 1276435,
+      "2026-10-27T12:00:00.000Z": 1010694,
+      "2026-10-27T18:00:00.000Z": 5324,
+      "2026-10-27T20:30:00.000Z": 1912164,
+      "2026-10-27T21:00:00.000Z": 6332161,
+      "2026-10-27T21:30:00.000Z": 251766,
+      "2026-10-28T05:30:00.000Z": 1819058
     },
     "1403499160514334872": {
       "name": "self-expression-room",
@@ -2639,7 +2684,8 @@
       "2026-10-25T19:00:00.000Z": 27641,
       "2026-10-26T14:30:00.000Z": 592103,
       "2026-10-26T15:30:00.000Z": 111829,
-      "2026-10-27T01:30:00.000Z": 39134
+      "2026-10-27T01:30:00.000Z": 39134,
+      "2026-10-27T18:30:00.000Z": 88117
     },
     "827890804701003827": {
       "name": "meditation-room",
@@ -2659,7 +2705,8 @@
       "2026-10-15T04:00:00.000Z": 10522,
       "2026-10-15T04:30:00.000Z": 404925,
       "2026-10-19T10:00:00.000Z": 11232,
-      "2026-10-23T15:30:00.000Z": 9830
+      "2026-10-23T15:30:00.000Z": 9830,
+      "2026-10-28T10:00:00.000Z": 22710
     },
     "1418484258992820254": {
       "name": "cinema",
@@ -2692,7 +2739,8 @@
       "2026-10-12T12:00:00.000Z": 3678,
       "2026-10-25T10:00:00.000Z": 422043,
       "2026-10-25T10:30:00.000Z": 4458423,
-      "2026-10-25T11:00:00.000Z": 795196
+      "2026-10-25T11:00:00.000Z": 795196,
+      "2026-10-27T13:00:00.000Z": 4413101
     },
     "827993501920657479": {
       "name": "scheduled-room",
@@ -2800,6 +2848,48 @@
       "update": "2026-09-30T07:44:15.214Z"
     }
   ],
-  "bot_restart_time": "2026-10-26T09:50:25.586Z",
-  "bot_heartbeat_time": "2026-10-27T10:59:59.926Z"
+  "bot_restart_time": "2026-10-28T04:26:15.562Z",
+  "bot_heartbeat_time": "2026-10-28T10:35:48.158Z",
+  "spamdata": [
+    {
+      "type": "Invite",
+      "inviteLink": "discord.gg/MC57wTZPaN"
+    },
+    {
+      "type": "Invite",
+      "inviteLink": "MC57wTZPaN"
+    },
+    {
+      "type": "image",
+      "imageName": "image.jpg",
+      "imageURL": "https://cdn.discordapp.com/attachments/878067707889713193/1561995349181333574/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=f5034893b0f4b14fc30dd6eb5c9223b8223293a7085f444e5962fe827f3ed316&",
+      "imageSize": 91184,
+      "imageType": "image/jpeg",
+      "imageHash": "4bde1cd94ef2783d54d72cf22054eebb96ca53942f95c63bf1c898c017818b89"
+    },
+    {
+      "type": "image",
+      "imageName": "image.jpg",
+      "imageURL": "https://cdn.discordapp.com/attachments/878067707889713193/1561995349554495558/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=820586b7eb23dea55f4a9fb69204178720c596e4774bda76f3c4d87bf301a67d&",
+      "imageSize": 88705,
+      "imageType": "image/jpeg",
+      "imageHash": "1ebe26b7afc13eefd3eeebba9f66f84ad42d88c9c3eb7d24ba7da4af6e937c34"
+    },
+    {
+      "type": "image",
+      "imageName": "image.jpg",
+      "imageURL": "https://cdn.discordapp.com/attachments/878067707889713193/1561995349986517012/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=cd24cf8d52d110816f89be370a3763b346063eb9864d4c32ae087805a5e185b2&",
+      "imageSize": 76782,
+      "imageType": "image/jpeg",
+      "imageHash": "e6dea8180b678ed96c4d298591f5fd9e521139af5563242a8a16eb2c233489ef"
+    },
+    {
+      "type": "image",
+      "imageName": "image.jpg",
+      "imageURL": "https://cdn.discordapp.com/attachments/878067707889713193/1561995350372524042/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=d1fe05c26ef3c34c55538cf90c937b73a24b0b6fbafea6face54b0cea7ff797c&",
+      "imageSize": 96325,
+      "imageType": "image/jpeg",
+      "imageHash": "3cd0b6d0e9dabf7f1c38dd9502f33138364ad8334d1508a46d3a26deb8980dae"
+    }
+  ]
 }

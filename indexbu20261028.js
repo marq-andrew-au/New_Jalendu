@@ -1,5 +1,5 @@
 
-const version = 'test';
+const version = 'prod';
 
 let { token, testtoken } = require('./config.json');
 
@@ -74,7 +74,7 @@ const memberdb = require('./code/memberdb.js');
 
 memberdb.load(version);
 
-var maint = require('./code/maint_test.js');
+var maint = require('./code/maint.js');
 
 console.log('Initialising vcmon');
 
@@ -127,43 +127,11 @@ client.once(Events.ClientReady, (readyClient) => {
 		db.db.bot_heartbeat_time = new Date();
   }
 
-	db.db.spamdata =
-	[
-	  { type: 'Invite', inviteLink: 'discord.gg/MC57wTZPaN' },
-	  { type: 'Invite', inviteLink: 'MC57wTZPaN' },
-	  {
-	    type: 'image',
-	    imageName: 'image.jpg',
-	    imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349181333574/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=f5034893b0f4b14fc30dd6eb5c9223b8223293a7085f444e5962fe827f3ed316&',
-	    imageSize: 91184,
-	    imageType: 'image/jpeg',
-	    imageHash: '4bde1cd94ef2783d54d72cf22054eebb96ca53942f95c63bf1c898c017818b89'
-	  },
-	  {
-	    type: 'image',
-	    imageName: 'image.jpg',
-	    imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349554495558/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=820586b7eb23dea55f4a9fb69204178720c596e4774bda76f3c4d87bf301a67d&',
-	    imageSize: 88705,
-	    imageType: 'image/jpeg',
-	    imageHash: '1ebe26b7afc13eefd3eeebba9f66f84ad42d88c9c3eb7d24ba7da4af6e937c34'
-	  },
-	  {
-	    type: 'image',
-	    imageName: 'image.jpg',
-	    imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349986517012/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=cd24cf8d52d110816f89be370a3763b346063eb9864d4c32ae087805a5e185b2&',
-	    imageSize: 76782,
-	    imageType: 'image/jpeg',
-	    imageHash: 'e6dea8180b678ed96c4d298591f5fd9e521139af5563242a8a16eb2c233489ef'
-	  },
-	  {
-	    type: 'image',
-	    imageName: 'image.jpg',
-	    imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995350372524042/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=d1fe05c26ef3c34c55538cf90c937b73a24b0b6fbafea6face54b0cea7ff797c&',
-	    imageSize: 96325,
-	    imageType: 'image/jpeg',
-	    imageHash: '3cd0b6d0e9dabf7f1c38dd9502f33138364ad8334d1508a46d3a26deb8980dae'
-	  }
-	];
+	// db.delete("bumpbots");
+	// db.delete("bumpers");
+	// db.delete("ga_questions");
+	// db.delete("ga_newcomers");
+	// db.delete("examp");
 
 	db.save = true;
 
@@ -171,7 +139,7 @@ client.once(Events.ClientReady, (readyClient) => {
 
 	const bot_commands = client.channels.cache.get('834013095805452318');
 
-	bot_commands.send(`${username} has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
+	bot_commands.send(`Jalendu has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
 
 	client.user.setUsername(username);
 
@@ -356,8 +324,8 @@ client.on('messageCreate', async message => {
 			else if (message.content.startsWith('#refresh stats')) {
 				maint.vcstats(client);
 			}
-			else if (message.content.startsWith('#spam')) {
-				maint.spamdata(message);
+			else if (message.content.startsWith('#scam')) {
+				maint.scamdata(message);
 			}
 			else {
 			  message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel  or #p for the polls channel.`).catch(err => console.log(err));
@@ -539,22 +507,22 @@ client.on('messageCreate', async message => {
 
 		landing_zone.send({ embeds: [info] }).catch(console.error);
 	}
-	else if (message.content.startsWith('.spam')) {
+	else if (message.content.startsWith('.scam')) {
 		if(!moderator){
-			dismsg(message,'.spam is for moderators only.')
+			dismsg(message,'.scam is for moderators only.')
 			return;
 		}
 
 		if (message.reference && message.reference.messageId) {
 			try {
 				const repliedMessage = await message.fetchReference();
-				maint.spamdata(repliedMessage);
+				maint.scamdata(repliedMessage);
 			} catch (error) {
 				console.log(error);
 			}
 		}
 		else {
-			maint.spamdata(message);
+			maint.scamdata(message);
 		}
 
 		if (message) message.delete().catch(err => console.log(err));
@@ -566,8 +534,6 @@ client.on('messageCreate', async message => {
 	else if (message.channel.name === 'test_landing-zone') {
 		console.log(JSON.stringify(automod.automod(message, true),null,2));
 	}
-
-	maint.spamcheck(message);
 });
 
 
