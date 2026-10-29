@@ -107,6 +107,10 @@ module.exports.rolesfix = function(member){
   const newcomer_kicked = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
   const member_role = member.guild.roles.cache.find(rolen => rolen.name === 'member');
 
+  if (!this.memberdb[member.id]) {
+    this.memberdb[member.id] = {};
+  }
+
   if(!member.user.bot){
     if(member.roles.cache.some(rolen => rolen.name === 'verified')){
       member.roles.remove(newcomer).catch(err => console.log(err));
@@ -167,9 +171,11 @@ module.exports.rolesfix = function(member){
       }
     }
     else {
-      member.roles.add(newcomer).catch(err => console.log(err));
-      this.memberdb[member.id].agerole = 'Not Set';
-      this.memberdb[member.id].ageroletime = new Date();
+      if(!member.roles.cache.some(rolen => rolen.name === 'newcomer-muted')){
+        member.roles.add(newcomer).catch(err => console.log(err));
+        this.memberdb[member.id].agerole = 'Not Set';
+        this.memberdb[member.id].ageroletime = new Date();
+      }
     }
     this.memberdb[member.id].bot = false;
   }

@@ -1,7 +1,7 @@
 {
   "active": true,
   "channelid": "900243601303420988",
-  "lastasktime": "2026-10-20T10:39:22.418Z",
+  "lastasktime": "2026-10-28T04:26:17.065Z",
   "intervaldays": 7,
   "maxasked": 1,
   "nextid": 134,
@@ -323,14 +323,14 @@
     {
       "id": 85,
       "question": "Why are religious discussions so polarizing at times?",
-      "asked": 0,
+      "asked": 1,
       "replies": 0,
       "addedby": "marq_andrew",
       "status": "approved",
       "reviewedby": "marq_andrew",
-      "askedtime": "2023-05-06T06:29:16.481Z",
+      "askedtime": "2026-10-28T04:26:17.065Z",
       "random": 0.21163701557481396,
-      "messageid": "1104293791969595402"
+      "messageid": "1564857817481879643"
     },
     {
       "id": 57,
@@ -1508,5 +1508,5 @@
     }
   ],
   "starttime": "2025-06-06T23:55:57.470Z",
-  "reminded": true
+  "reminded": false
 }

@@ -24,8 +24,6 @@ module.exports.newcomers = function(client) {
 
   const init = new Date('2021-08-17T12:00:00+06:00');
 
-  let members = guild.roles.resolve('851071523543973928').members;
-
   const mods = client.channels.cache.get('827889605994872863');
 
   const newcomer = guild.roles.cache.find(rolen => rolen.name === 'newcomer');
@@ -34,6 +32,32 @@ module.exports.newcomers = function(client) {
   const newcomer_reminded = guild.roles.cache.find(rolen => rolen.name === 'newcomer-reminded');
   const newcomer_kicked = guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
   const member_role = guild.roles.cache.find(rolen => rolen.name === 'member');
+
+
+  let muted = guild.roles.resolve('875625871967404063').members;
+
+  for (const member of muted) {
+    if (!member[1].bot && !member[1].roles.cache.some(rolen => rolen.name === 'verified')) {
+      let joined = member[1].joinedTimestamp;
+
+      if (joined < init) {
+        joined = init;
+      }
+
+      currenttime = new Date();
+      let joinelapsed = new Date(currenttime - joined) / (24 * 60 * 60 * 1000);
+
+      if (joinelapsed > 1) {
+        newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> muted --> kicked';
+        member[1].roles.add(newcomer_kicked).catch(err => console.log(err));
+        mods.send(`Muted newcomer ${member[1].user} has been removed.`).catch(err => console.log(err));
+        member[1].kick('Inappropriate landing zone comment.').catch(err => console.log(err));
+      }
+    }
+  }
+
+
+  let members = guild.roles.resolve('851071523543973928').members;
 
   for (const member of members) {
 
@@ -64,7 +88,7 @@ module.exports.newcomers = function(client) {
       }
 
       currenttime = new Date();
-      const joinelapsed = new Date(currenttime - joined) / (24 * 60 * 60 * 1000);
+      let joinelapsed = new Date(currenttime - joined) / (24 * 60 * 60 * 1000);
 
       if (joinelapsed > 7) {
         newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> kicked : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
@@ -114,6 +138,7 @@ module.exports.newcomers = function(client) {
   newcomer_report = newcomer_report + '\n# Indicates that the member was previously a verified member.';
 
   console.log(newcomer_report);
+
 }
 
 
@@ -429,6 +454,18 @@ module.exports.spamdata = async function(message) {
 }
 
 
+function spamact(message){
+  const member = message.member;
+
+  if (member) {
+    member.timeout(60 * 60 * 1000, 'Attempted to post known scam/spam material.').catch(err => console.log(err));
+    message.channel.send(`<@${message.author.id}> attempted to post known scam/spam material and is timed out.`).catch(err => console.log(err));
+  }
+
+  message.delete().catch(err => console.log(err));
+}
+
+
 module.exports.spamcheck = async function(message) {
   const spamInvites = db.db.spamdata.filter(s => s.type === "Invite");
   const spamImages = db.db.spamdata.filter(s => s.type === "image");
@@ -439,7 +476,7 @@ module.exports.spamcheck = async function(message) {
     for (const inviteLink of matches) {
       const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
       if (isSpam) {
-        message.delete().catch(err => console.log(err));
+        spamact(message);
         return;
       }
     }
@@ -464,7 +501,7 @@ module.exports.spamcheck = async function(message) {
 
         const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
         if (isSpamImage && imageHash !== null) {
-          message.delete().catch(err => console.log(err));
+          spamact(message);
           return;
         }
       }

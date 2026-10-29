@@ -441,6 +441,16 @@ module.exports.automod = function(message, test = false) {
     const nsrole = message.guild.roles.cache.find(rolen => rolen.name === 'newcomer-spoke');
     message.member.roles.add(nsrole).catch(err => console.log(err));
 
+    const ncrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer`);
+    const nmrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer-muted`);
+
+    if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}newcomer-muted`)) {
+      //Should not be able to happen
+      member.roles.remove(ncrole).catch(err => console.log(err));
+      message.delete().catch(err => console.log(err));
+      return {type:"none",rule:"none",selfie:"not-required"};
+    }
+
     const automod = this.test(this.msglc(message));
 
     if ((Date.now() - message.author.createdAt) / (24 * 60 * 60 * 1000) < 30) {
@@ -533,9 +543,8 @@ module.exports.automod = function(message, test = false) {
 
         if (member) {
 
-          const role = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer-muted`);
-
-          message.member.roles.add(role).catch(err => console.log(err));
+          message.member.roles.add(nmrole).catch(err => console.log(err));
+          message.member.roles.remove(ncrole).catch(err => console.log(err));
 
           var fileContent = fs.readFileSync('./data/messages.json');
           messages = JSON.parse(fileContent);

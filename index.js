@@ -654,25 +654,30 @@ client.on('guildMemberAdd', member => {
 
   let muted = member.guild.roles.cache.get(mutedRole);
   let badid = member.guild.roles.cache.get(badidRole);
+	let newcomer = member.guild.roles.cache.get(newcomerRole);
 
   if (automod.banned(member.user.username)) {
     member.roles.add(muted).catch(err => console.log(err));
     member.roles.add(badid).catch(err => console.log(err));
+    member.roles.remove(newcomer).catch(err => console.log(err));
     landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(err => console.log(err));
   }
   else if (automod.banned(member.displayName)) {
     member.roles.add(muted).catch(err => console.log(err));
     member.roles.add(badid).catch(err => console.log(err));
+    member.roles.remove(newcomer).catch(err => console.log(err));
     landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(err => console.log(err));
   }
   else if (automod.badid(member.user.username)) {
     member.roles.add(muted).catch(err => console.log(err));
     member.roles.add(badid).catch(err => console.log(err));
+		member.roles.remove(newcomer).catch(err => console.log(err));
     landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(err => console.log(err));
   }
   else if (automod.badid(member.displayName)) {
     member.roles.add(muted).catch(err => console.log(err));
     member.roles.add(badid).catch(err => console.log(err));
+		member.roles.remove(newcomer).catch(err => console.log(err));
     landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(err => console.log(err));
   }
   else {

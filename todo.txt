@@ -4,7 +4,7 @@ Community server?
 
 Fix age detection- add it to the database and if verified, set the age role
 
-record activity in member db - ongoing
+record activity in member db - done
 
 copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
@@ -23,6 +23,8 @@ Delete old database backups. - done
 Remove people who have not set their age role. - done
 
 Remove people who have left from the database, two month delay if they have any activity - done
+
+timeout person who posted known spam.
 
 git add .
 git commit -m "Your descriptive commit message"
