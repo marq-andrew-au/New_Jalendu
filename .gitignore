@@ -3,7 +3,7 @@ jspm_packages/
 web_modules/
 .pnpm-store/
 
-./config.json
+config.json
 
 /db/db_*.json
 /data/data_bu_*.json

@@ -476,19 +476,19 @@ module.exports.automod = function(message, test = false) {
 
     console.log(`detected age ${age}`);
 
-    if (memberdb[message.author.id] === undefined || memberdb[message.author.id] === null) {
-      memberdb[message.author.id] = {};
+    if (memberdb.memberdb[message.author.id] === undefined || memberdb.memberdb[message.author.id] === null) {
+      memberdb.memberdb[message.author.id] = {};
     }
 
-    if (memberdb[message.author.id].detectedage === undefined || memberdb[message.author.id].detectedage === null) {
-      memberdb[message.author.id].detectedage = 0;
+    if (memberdb.memberdb[message.author.id].detectedage === undefined || memberdb.memberdb[message.author.id].detectedage === null) {
+      memberdb.memberdb[message.author.id].detectedage = 0;
     }
 
-    memberdb[message.author.id].detectedage = Math.max(age,memberdb[message.author.id].detectedage);
+    memberdb.memberdb[message.author.id].detectedage = Math.max(age,memberdb.memberdb[message.author.id].detectedage);
 
     let agerole = null;
 
-    if (memberdb[message.author.id].detectedage > 17){
+    if (memberdb.memberdb[message.author.id].detectedage > 17){
       let agerole = message.guild.roles.cache.get('828732299390353448');
     }
 
