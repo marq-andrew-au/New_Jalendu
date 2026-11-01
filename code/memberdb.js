@@ -50,6 +50,9 @@ const twoMonthsAgo = new Date();
 twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
 
 module.exports.fullload = async function(client){
+  let start = new Date();
+  console.log(`Member DB full load running.`)
+
   const guild = client.guilds.cache.get('827888294100074516');
   const members = await guild.members.fetch();
 
@@ -76,6 +79,10 @@ module.exports.fullload = async function(client){
       }
     }
   }
+
+  let end = new Date();
+
+  console.log('Member DB full load ran in ' + (end - start)/1000 + ' s');
 
   this.save();
 }

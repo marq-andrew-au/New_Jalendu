@@ -1,5 +1,5 @@
 
-const { ChannelType, PermissionsBitField, Invite } = require('discord.js');
+const { ChannelType, PermissionsBitField, Invite, PermissionFlagsBits } = require('discord.js');
 
 const { createHash } = require('node:crypto');
 
@@ -11,6 +11,7 @@ const crypto = require('crypto');
 
 const db = require('../code/text_database.js');
 
+module.exports.fullSpamScan = false;
 
 module.exports.newcomer_report = '';
 
@@ -378,12 +379,6 @@ module.exports.budelete = async function(folder) {
 }
 
 
-/**
- * Downloads a file from a URL and streams it into a crypto hash function.
- * @param {string} url - The Discord attachment URL.
- * @param {string} algorithm - Hash algorithm (e.g., 'sha256', 'md5').
- * @returns {Promise<string>} The hex digest of the hash.
- */
 async function calculateAttachmentHash(url, algorithm = 'sha256') {
     const response = await fetch(url);
 
@@ -409,7 +404,6 @@ async function calculateAttachmentHash(url, algorithm = 'sha256') {
 }
 
 
-
 module.exports.spamdata = async function(message) {
   if(!Object.hasOwn(db.db, "spamdata")){
     db.db.spamdata = new Array();
@@ -419,17 +413,24 @@ module.exports.spamdata = async function(message) {
 
   if (matches) {
     matches.forEach(inviteLink => {
+      let response = 0;
       let spamdata = new Object();
       spamdata.type = "Invite";
       spamdata.inviteLink = inviteLink;
       db.db.spamdata.push(spamdata);
       db.save = true;
+      this.fullSpamScan = true;
+      if (response === 0) {
+        response = response + 1;
+        message.channel.send("Thankyou. The invitation links added to the spam/scam db.").catch(err => { console.log(err) });
+      }
     });
   }
 
   if (message.attachments.size > 0) {
     for (const [id, attachment] of message.attachments) {
       if(attachment.contentType?.startsWith('image/')){
+        let response = 0;
         let spamdata = new Object();
         spamdata.type = "image";
         spamdata.imageName = attachment.name;
@@ -444,6 +445,11 @@ module.exports.spamdata = async function(message) {
         }
         db.db.spamdata.push(spamdata);
         db.save = true;
+        this.fullSpamScan = true;
+        if (response === 0) {
+          response = response + 1;
+          message.channel.send("Thankyou. The images are added to the spam/scam db.").catch(err => { console.log(err) });
+        }
       }
     }
   }
@@ -451,18 +457,33 @@ module.exports.spamdata = async function(message) {
   console.log(db.db.spamdata);
 
   message.delete().catch(err => { console.log(err) });
+
+  //if the message is not a dm and smapdata was initiated as a reply, time out the author
 }
 
 
-function spamact(message){
+async function spamact(message){
+  if(!message){
+    return;
+  }
+
+  if (message.channel.type === ChannelType.DM) {
+    return;
+  }
+
   const member = message.member;
 
   if (member) {
-    member.timeout(60 * 60 * 1000, 'Attempted to post known scam/spam material.').catch(err => console.log(err));
-    message.channel.send(`<@${message.author.id}> attempted to post known scam/spam material and is timed out.`).catch(err => console.log(err));
+    if (member.communicationDisabledUntil && member.communicationDisabledUntil > Date.now()) {
+    }
+    else {
+      member.timeout(60 * 60 * 1000, 'Attempted to post known scam/spam material.').catch(err => console.log(err));
+      message.channel.send(`<@${message.author.id}> attempted to post known scam/spam material and is timed out.`).catch(err => console.log(err));
+    }
   }
 
-  message.delete().catch(err => console.log(err));
+  await message.delete().catch(err => console.log(err));
+  this.fullSpamScan = true;
 }
 
 
@@ -476,10 +497,14 @@ module.exports.spamcheck = async function(message) {
     for (const inviteLink of matches) {
       const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
       if (isSpam) {
-        spamact(message);
+        await spamact(message);
         return;
       }
     }
+  }
+
+  if(!message){
+    return;
   }
 
   if (message.attachments.size > 0) {
@@ -501,10 +526,112 @@ module.exports.spamcheck = async function(message) {
 
         const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
         if (isSpamImage && imageHash !== null) {
-          spamact(message);
+          await spamact(message);
           return;
         }
       }
     }
   }
 };
+
+
+module.exports.spamscan = async function(client, force) {
+
+  if(!this.fullSpamScan && !force){
+    return;
+  }
+
+  this.fullSpamScan = false;
+
+  let start = new Date();
+  console.log(`Spam scan running.`)
+
+  try {
+    const guild = await client.guilds.fetch('827888294100074516');
+
+    const channels = await guild.channels.fetch();
+
+    for (const [channelId, channel] of channels) {
+      if (channel.type === ChannelType.GuildText || channel.type === ChannelType.GuildVoice) {
+        try {
+
+          const role = await guild.roles.fetch('836590097318019092');
+          const permissions = channel.permissionsFor(role);
+
+          const hasWriteAccess = permissions.has([
+            PermissionFlagsBits.ViewChannel,
+            PermissionFlagsBits.SendMessages
+          ]);
+
+          if (!hasWriteAccess) continue;
+
+          console.log(`Checking ${channel.name}`);
+
+          const messages = await channel.messages.fetch({ limit: 10 });
+
+          for (const [messageid, message] of messages) {
+
+            if (message.author.id === client.user.id) continue;
+
+            if (message.content) {
+              const spamInvites = db.db.spamdata.filter(s => s.type === "Invite");
+
+              const matches = message.content.match(Invite.InvitesPattern);
+
+              if (matches) {
+                let deleted = false;
+                for (const inviteLink of matches) {
+                  const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
+                  if (isSpam) {
+										console.log(`Invitation spam message detected and deleted in ${channel.name}.`);
+                    await message.delete().catch(err => console.log("Failed to delete invitation spam: " + err));
+                    deleted = true;
+                    break;
+                  }
+                }
+                if (deleted) continue;
+              }
+            }
+
+            if (message.attachments && message.attachments.size > 0) {
+              const spamImages = db.db.spamdata.filter(s => s.type === "image");
+
+              for (const [attachmentid, attachment] of message.attachments) {
+                if (!attachment.contentType?.startsWith('image/')) continue;
+
+                const potentialMatches = spamImages.filter(spam =>
+                  spam.imageSize === attachment.size &&
+                  spam.imageType === attachment.contentType
+                );
+
+                if (potentialMatches.length > 0) {
+                  let imageHash = null;
+                  try {
+                    imageHash = await calculateAttachmentHash(attachment.url, 'sha256');
+                  } catch (error) {
+                    console.log("Hash calculation error: " + error);
+                  }
+
+                  const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
+
+                  if (isSpamImage && imageHash !== null) {
+										console.log(`Image spam message detected and deleted in ${channel.name}.`);
+                    await message.delete().catch(err => console.log("Failed to delete image spam: " + err));
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        } catch (fetchError) {
+          console.log(`Could not fetch messages for #${channel.name}: ` + fetchError.message);
+        }
+      }
+    }
+  } catch (error) {
+    console.log("Failed to scan guild: " + error);
+  }
+
+  let end = new Date();
+  console.log(`Spam scan complete in ` + (end - start)/1000 + ' s');
+}

@@ -2,30 +2,38 @@ Re-implement interactions
 
 Community server?
 
-Fix age detection- add it to the database and if verified, set the age role
-
-record activity in member db - done
-
-copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
-
-write everything to github - done
-
-back up memberdb - done
-
-If a person is streaming, they stop streaming and they don't have their cam on, they will be removed. This is just so that statistics re not distorted. - done
-
 Replace all direct accesses to db with get set calls?
+
+Make a chart of consecutive meditators and yogis.
+
+Implement immediate mute on some phrases in landing zone.
+
+timeout person who posted spam the subject of .spam
 
 Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
 
-Delete old database backups. - done
+Fix age detection- add it to the database and if verified, set the age role
 
-Remove people who have not set their age role. - done
+immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk.
 
-Remove people who have left from the database, two month delay if they have any activity - done
+copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
-timeout person who posted known spam.
+
 
 git add .
 git commit -m "Your descriptive commit message"
 git push origin main
+
+--Everything below is done--
+
+write everything to github - done
+back up memberdb - done
+If a person is streaming, they stop streaming and they don't have their cam on, they will be removed. This is just so that statistics re not distorted. - done
+Delete old database backups. - done
+Remove people who have not set their age role. - done
+Remove people who have left from the database, two month delay if they have any activity - done
+record activity in member db - done
+Fix roles fix so that it doesn't add newcomer to newcomer muted. - done
+If something is added to the spam database by .spam, not only delete it but search for it in every channel and delete it there. - done
+spam code needs review. Check if the message still exists, the code might have deleted it if multiple images or invites. Also, don't time out if already timed out. - done
+timeout person who posted known spam - done.

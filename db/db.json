@@ -901,7 +901,7 @@
     "lastasktime": "2026-10-28T04:26:17.065Z",
     "intervaldays": 7,
     "maxasked": 1,
-    "nextid": 135,
+    "nextid": 137,
     "questions": [
       {
         "id": 10,
@@ -1358,7 +1358,8 @@
         "reviewedby": "marq_andrew",
         "askedtime": "2023-07-08T08:37:17.045Z",
         "random": 0.2754465920269642,
-        "messageid": "1127156441216733284"
+        "messageid": "1127156441216733284",
+        "attachment": "https://cdn.discordapp.com/attachments/886468028320055326/1565355701847597236/should_walt_whitman_be_cancelled_1050x700.jpg.avif?ex=6ae49a9a&is=6ae3491a&hm=d358cc9e8d655024b76f81078768a364809f84ad3486b0fa647f50238976a52e&"
       },
       {
         "id": 63,
@@ -1431,6 +1432,18 @@
         "askedtime": "2023-08-19T09:58:07.415Z",
         "random": 0.30551005908014717,
         "messageid": "1142397080694960189"
+      },
+      {
+        "id": 135,
+        "question": "Do you still use condoms? What brand or type do you recommend? Have you ever experienced a ribbed or textured condom used in anal sex? A condom used in oral sex? What about a novelty condom like glow-in-the-dark?",
+        "asked": 0,
+        "replies": 0,
+        "addedby": "marq_andrew",
+        "status": "approved",
+        "reviewedby": "marq_andrew",
+        "askedtime": null,
+        "random": 0.3067989155471449,
+        "attachment": "https://cdn.discordapp.com/attachments/886468028320055326/1565340252334202930/v4-728px-Types-of-Condoms-Summary.jpg.webp?ex=6ae48c36&is=6ae33ab6&hm=3071c0915837c641f5d8826bbffe53a7c8289a5dde0a0cc04e54a7543c165b72&"
       },
       {
         "id": 27,
@@ -2156,7 +2169,8 @@
         "reviewedby": "marq_andrew",
         "askedtime": "2024-09-21T06:00:47.844Z",
         "random": 0.8189731968111609,
-        "messageid": "1286930107411333152"
+        "messageid": "1286930107411333152",
+        "attachment": "https://cdn.discordapp.com/attachments/886468028320055326/1565794248932986911/image.png?ex=6ae63307&is=6ae4e187&hm=e50155d7a7f00b3ab9b4cf96d5dafefdb2b0b82cbdefc9796b6a440d9df0f799&"
       },
       {
         "id": 103,
@@ -2335,6 +2349,18 @@
         "messageid": "1307339598002782270"
       },
       {
+        "id": 136,
+        "question": "Many feminists object to the word \"cunt\" being used as an insult—especially by men—arguing that using female anatomy to demean someone is inherently misogynistic and roots the insult in a repulsion toward women. Can similar argument be made regarding phrases like \"get fucked\" when used between men? This usage potentially reinforces homophobic tropes that cast male-male anal sex as inherently degrading, painful, or non-consensual.",
+        "asked": 0,
+        "replies": 0,
+        "addedby": "marq_andrew",
+        "status": "approved",
+        "reviewedby": "marq_andrew",
+        "askedtime": null,
+        "random": 0.9046445747022844,
+        "attachment": "https://cdn.discordapp.com/attachments/886468028320055326/1565353238729855026/meaSaaTbWxmhkTMXvQ79YoDTBJOE10.jpg?ex=6ae4984e&is=6ae346ce&hm=7d307293ca408fb5fddf805e32508d96401a3109de3d60bac37a1442a0b22fa4&"
+      },
+      {
         "id": 84,
         "question": "How do you feel when you see or hear about catastrophic events that don't directly affect you, like natural disasters, war, terrorist attacks, mass shootings etc. ? What do you do to cope with any intense feelings?",
         "asked": 0,
@@ -2490,7 +2516,8 @@
       "2026-10-28T23:30:00.000Z": 407418,
       "2026-10-29T00:00:00.000Z": 283366,
       "2026-10-29T01:30:00.000Z": 170145,
-      "2026-10-29T02:00:00.000Z": 1323321
+      "2026-10-29T02:00:00.000Z": 1323321,
+      "2026-10-29T23:00:00.000Z": 90435
     },
     "878067342888808448": {
       "name": "yoga-room",
@@ -2690,7 +2717,24 @@
       "2026-10-28T23:30:00.000Z": 251608,
       "2026-10-29T04:30:00.000Z": 1062170,
       "2026-10-29T05:00:00.000Z": 6700750,
-      "2026-10-29T05:30:00.000Z": 1167919
+      "2026-10-29T05:30:00.000Z": 1167919,
+      "2026-10-29T11:30:00.000Z": 1808851,
+      "2026-10-29T11:00:00.000Z": 293603,
+      "2026-10-29T12:00:00.000Z": 264388,
+      "2026-10-29T17:00:00.000Z": 951883,
+      "2026-10-29T17:30:00.000Z": 1136143,
+      "2026-10-29T22:30:00.000Z": 867682,
+      "2026-10-29T23:00:00.000Z": 1405744,
+      "2026-10-29T23:30:00.000Z": 868813,
+      "2026-10-30T06:00:00.000Z": 107273,
+      "2026-10-30T06:30:00.000Z": 775926,
+      "2026-10-30T13:00:00.000Z": 318805,
+      "2026-10-30T17:00:00.000Z": 967578,
+      "2026-10-30T17:30:00.000Z": 1800000,
+      "2026-10-30T18:00:00.000Z": 353161,
+      "2026-10-31T06:30:00.000Z": 49666,
+      "2026-10-31T17:00:00.000Z": 1383601,
+      "2026-10-31T17:30:00.000Z": 1302526
     },
     "1403499160514334872": {
       "name": "self-expression-room",
@@ -2713,7 +2757,10 @@
       "2026-10-26T15:30:00.000Z": 111829,
       "2026-10-27T01:30:00.000Z": 39134,
       "2026-10-27T18:30:00.000Z": 88117,
-      "2026-10-28T16:30:00.000Z": 5391
+      "2026-10-28T16:30:00.000Z": 5391,
+      "2026-10-29T17:30:00.000Z": 163533,
+      "2026-10-30T17:00:00.000Z": 110592,
+      "2026-11-01T02:00:00.000Z": 775877
     },
     "827890804701003827": {
       "name": "meditation-room",
@@ -2789,7 +2836,10 @@
       "2026-10-23T22:00:00.000Z": 4501,
       "2026-10-26T05:30:00.000Z": 4193,
       "2026-10-27T06:00:00.000Z": 3583,
-      "2026-10-29T05:30:00.000Z": 1964
+      "2026-10-29T05:30:00.000Z": 1964,
+      "2026-10-29T11:00:00.000Z": 1010421,
+      "2026-10-29T11:30:00.000Z": 3775893,
+      "2026-10-29T12:00:00.000Z": 649210
     },
     "1458315563930484879": {
       "name": "yoga-demonstration-room",
@@ -2881,8 +2931,8 @@
       "update": "2026-09-30T07:44:15.214Z"
     }
   ],
-  "bot_restart_time": "2026-10-29T10:42:24.718Z",
-  "bot_heartbeat_time": "2026-10-29T11:02:54.765Z",
+  "bot_restart_time": "2026-10-31T11:45:14.392Z",
+  "bot_heartbeat_time": "2026-11-01T02:44:46.858Z",
   "spamdata": [
     {
       "type": "Invite",
@@ -2923,6 +2973,54 @@
       "imageSize": 96325,
       "imageType": "image/jpeg",
       "imageHash": "3cd0b6d0e9dabf7f1c38dd9502f33138364ad8334d1508a46d3a26deb8980dae"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565832860458287294/image.png?ex=6ae656fd&is=6ae5057d&hm=a04c9e542a67739e9ae0737f0dfbedeca54002d66d1feb75781213676e44b6da&",
+      "imageSize": 573389,
+      "imageType": "image/png",
+      "imageHash": "c571f011e7f130dcf11b736622ae3d22a6407d6dcaa0eb11110bd0dea797a194"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565833600090378471/image.png?ex=6ae657ae&is=6ae5062e&hm=4d9082e69ecd2ded03a4e96b3c1b3b8dc1482d781aa6cff495afb5f228962e76&",
+      "imageSize": 279054,
+      "imageType": "image/webp",
+      "imageHash": "70ce0f01beaa2aca95e2e2d824ff670bc880c6c91eecccf140e14b82524990fc"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565835200934576259/image.png?ex=6ae6592b&is=6ae507ab&hm=dcc0a5cd3ba5641c0dcfa527e88b0dab61dc22b516642b2e91e968ee3392323a&",
+      "imageSize": 264368,
+      "imageType": "image/webp",
+      "imageHash": "319675d18ee0fb0184ac0ef2463ee3db571044033476264e8369d1af0be02f9e"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565835342915965018/image.png?ex=6ae6594d&is=6ae507cd&hm=b5ce00b2e727ccd4d03ab232f68effa876fb90da37d2d90dabd9572f743b6e2a&",
+      "imageSize": 1224808,
+      "imageType": "image/png",
+      "imageHash": "7d6586bb0e47eeb57ac64015cb13278b1e0bd13b4ffff506350e77029389b0c0"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565842432321654824/image.png?ex=6ae65fe7&is=6ae50e67&hm=52f656670d60460d7f747cc970071fd59144d78bff8bdeb37de24d530c796614&",
+      "imageSize": 644292,
+      "imageType": "image/png",
+      "imageHash": "82a76f0a810c59986fcf16a1c575088ffa98102c6ab7ac670b466d682349a030"
+    },
+    {
+      "type": "image",
+      "imageName": "image.png",
+      "imageURL": "https://cdn.discordapp.com/attachments/886468028320055326/1565842577867931678/image.png?ex=6ae6600a&is=6ae50e8a&hm=a8395b38111dd94fd5c81214b73dea09050f477482ca39ff7e7bd2c0a05119c3&",
+      "imageSize": 665077,
+      "imageType": "image/png",
+      "imageHash": "1dbb107f85708db1ecf0e796243cfa6e7349ae08e0119e8cee3278be6aa622e1"
     }
   ]
 }
