@@ -4,11 +4,13 @@ Community server?
 
 Replace all direct accesses to db with get set calls?
 
+Application of detected age role still not working. - done
+
 Make a chart of consecutive meditators and yogis.
 
 Check the content of embeds in landing zone. Maybe just immediately delete embeds. - done
 
-Implement immediate mute on some phrases in landing zone.
+Implement immediate mute on some phrases in landing zone. After implementing immediate delete of embeds and attachments, this is effectively done.
 
 timeout person who posted spam the subject of .spam
 

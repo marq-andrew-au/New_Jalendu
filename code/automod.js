@@ -415,7 +415,7 @@ module.exports.autoverify = async function(client,member){
 
 module.exports.automod = async function(message, test = false) {
 
-  if (!message.content || message.author.bot || message.channel.type === 'DM') {
+  if (message.author.bot || message.channel.type === 'DM') {
     return {type:"none",rule:"none",selfie:"not-required"};
   }
 
@@ -439,6 +439,7 @@ module.exports.automod = async function(message, test = false) {
   }
 
   if (!Object.hasOwn(this.violators, message.author.id)) {
+    this.violators[message.author.id] = new Object();
     this.violators[message.author.id].count = 0;
     this.violators[message.author.id].username = message.author.username;
   }
@@ -467,8 +468,7 @@ module.exports.automod = async function(message, test = false) {
 
     return {type:"embed",rule:"none",selfie:"not-required"};
   }
-
-  if (message.attachments.size > 0) {
+  else if (message.attachments.size > 0) {
     const sentMessage = await message.reply("Messages with attachments are not allowed in this channel.").catch(err => console.log(err));
     await message.author.send("Messages with attachments are not allowed in Gay+ Men Meditating #landing-zone.").catch(err => console.log(err));
 
@@ -486,15 +486,18 @@ module.exports.automod = async function(message, test = false) {
 
     return {type:"attachment",rule:"none",selfie:"not-required"};
   }
+  else if (!message.content) {
+    return {type:"no content",rule:"none",selfie:"not-required"};
+  }
 
   if (this.violators[message.author.id].count > 2){
-    message.member.roles.add(nmrole).catch(err => console.log(err));
-    message.member.roles.remove(ncrole).catch(err => console.log(err));
+    await message.member.roles.add(nmrole).catch(err => console.log(err));
+    await message.member.roles.remove(ncrole).catch(err => console.log(err));
   }
 
   if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}newcomer-muted`)) {
-    member.roles.remove(ncrole).catch(err => console.log(err));
-    message.delete().catch(err => console.log(err));
+    await member.roles.remove(ncrole).catch(err => console.log(err));
+    await message.delete().catch(err => console.log(err));
     return {type:"muted",rule:"none",selfie:"not-required"};
   }
 
@@ -536,8 +539,11 @@ module.exports.automod = async function(message, test = false) {
   let agerole = null;
 
   if (memberdb.memberdb[message.author.id].detectedage > 17){
-    let agerole = message.guild.roles.cache.get('828732299390353448');
+    agerole = message.guild.roles.cache.get('828732299390353448');
+    console.log(`Calculated age role: ${agerole.name}`);
   }
+
+  console.log(JSON.stringify(memberdb.memberdb[message.author.id],null,2));
 
   memberdb.save();
 
