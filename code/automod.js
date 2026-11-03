@@ -30,8 +30,7 @@ module.exports.data = {
   badids: []
 }
 
-module.exports.scumbags = [];
-module.exports.warnings = [];
+module.exports.violators = {};
 
 const verifiedRole = '836590097318019092';
 const newcomerRole = '851071523543973928';
@@ -414,7 +413,7 @@ module.exports.autoverify = async function(client,member){
 }
 
 
-module.exports.automod = function(message, test = false) {
+module.exports.automod = async function(message, test = false) {
 
   if (!message.content || message.author.bot || message.channel.type === 'DM') {
     return {type:"none",rule:"none",selfie:"not-required"};
@@ -435,155 +434,190 @@ module.exports.automod = function(message, test = false) {
     pfx = '';
   }
 
+  if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}verified`)) {
+    return {type:"verified",rule:"none",selfie:"not-required"};
+  }
 
-  if (!message.member.roles.cache.some(rolen => rolen.name === `${pfx}verified`)) {
+  if (!Object.hasOwn(this.violators, message.author.id)) {
+    this.violators[message.author.id].count = 0;
+    this.violators[message.author.id].username = message.author.username;
+  }
 
-    const nsrole = message.guild.roles.cache.find(rolen => rolen.name === 'newcomer-spoke');
-    message.member.roles.add(nsrole).catch(err => console.log(err));
+  const nsrole = message.guild.roles.cache.find(rolen => rolen.name === 'newcomer-spoke');
+  message.member.roles.add(nsrole).catch(err => console.log(err));
 
-    const ncrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer`);
-    const nmrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer-muted`);
+  const ncrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer`);
+  const nmrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer-muted`);
 
-    if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}newcomer-muted`)) {
-      //Should not be able to happen
-      member.roles.remove(ncrole).catch(err => console.log(err));
-      message.delete().catch(err => console.log(err));
-      return {type:"none",rule:"none",selfie:"not-required"};
+  if (message.embeds.length > 0) {
+    const sentMessage = await message.reply("Messages with embeds are not allowed in this channel.").catch(err => console.log(err));
+    await message.author.send("Messages with embeds are not allowed in Gay+ Men Meditating #landing-zone.").catch(err => console.log(err));
+
+    message.delete().catch(err => console.log(err));
+
+    this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
+
+    setTimeout(() => {
+      sentMessage.delete().catch(err => console.log(err));
+    }, 5000);
+
+    dels.send(`${message.author} tried to post a message with embeds.`).catch(err => console.log(err));
+
+    console.log(JSON.stringify(this.violators, null, 2));
+
+    return {type:"embed",rule:"none",selfie:"not-required"};
+  }
+
+  if (message.attachments.size > 0) {
+    const sentMessage = await message.reply("Messages with attachments are not allowed in this channel.").catch(err => console.log(err));
+    await message.author.send("Messages with attachments are not allowed in Gay+ Men Meditating #landing-zone.").catch(err => console.log(err));
+
+    message.delete().catch(err => console.log(err));
+
+    this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
+
+    setTimeout(() => {
+      sentMessage.delete().catch(err => console.log(err));
+    }, 5000);
+
+    dels.send(`${message.author} tried to post a message with attachments.`).catch(err => console.log(err));
+
+    console.log(JSON.stringify(this.violators, null, 2));
+
+    return {type:"attachment",rule:"none",selfie:"not-required"};
+  }
+
+  if (this.violators[message.author.id].count > 2){
+    message.member.roles.add(nmrole).catch(err => console.log(err));
+    message.member.roles.remove(ncrole).catch(err => console.log(err));
+  }
+
+  if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}newcomer-muted`)) {
+    member.roles.remove(ncrole).catch(err => console.log(err));
+    message.delete().catch(err => console.log(err));
+    return {type:"muted",rule:"none",selfie:"not-required"};
+  }
+
+  const automod = this.test(this.msglc(message));
+
+  if ((Date.now() - message.author.createdAt) / (24 * 60 * 60 * 1000) < 30) {
+    automod.selfie = "required"
+  }
+  else {
+    automod.selfie = "not-required";
+  }
+
+  const stringNumbers = message.content.match(/-?\d+/g);
+
+  const integers = stringNumbers ? stringNumbers.map(Number) : [];
+
+  console.log(`integers ${integers}`)
+
+  age = 0;
+
+  for (let i = 0; i < integers.length; i++) {
+    if(13 < integers[i] < 99){
+      age = Math.max(age,integers[i]);
     }
+  }
 
-    const automod = this.test(this.msglc(message));
+  console.log(`detected age ${age}`);
 
-    if ((Date.now() - message.author.createdAt) / (24 * 60 * 60 * 1000) < 30) {
-      automod.selfie = "required"
-    }
-    else {
-      automod.selfie = "not-required";
-    }
+  if (memberdb.memberdb[message.author.id] === undefined || memberdb.memberdb[message.author.id] === null) {
+    memberdb.memberdb[message.author.id] = {};
+  }
 
-    const stringNumbers = message.content.match(/-?\d+/g);
+  if (memberdb.memberdb[message.author.id].detectedage === undefined || memberdb.memberdb[message.author.id].detectedage === null) {
+    memberdb.memberdb[message.author.id].detectedage = 0;
+  }
 
-    const integers = stringNumbers ? stringNumbers.map(Number) : [];
+  memberdb.memberdb[message.author.id].detectedage = Math.max(age,memberdb.memberdb[message.author.id].detectedage);
 
-    console.log(`integers ${integers}`)
+  let agerole = null;
 
-    age = 0;
+  if (memberdb.memberdb[message.author.id].detectedage > 17){
+    let agerole = message.guild.roles.cache.get('828732299390353448');
+  }
 
-    for (let i = 0; i < integers.length; i++) {
-      if(13 < integers[i] < 99){
-        age = Math.max(age,integers[i]);
-      }
-    }
+  memberdb.save();
 
-    console.log(`detected age ${age}`);
+  dels.send(`**${message.author} wrote:**`).catch(err => console.log(err));
+  dels.send(`${message.content}`).catch(err => console.log(err));
 
-    if (memberdb.memberdb[message.author.id] === undefined || memberdb.memberdb[message.author.id] === null) {
-      memberdb.memberdb[message.author.id] = {};
-    }
+  dels.send(`**Jalendu automod classified this as type "${automod.type}" by rule "${automod.rule}"**`).catch(err => { console.log(err) });
 
-    if (memberdb.memberdb[message.author.id].detectedage === undefined || memberdb.memberdb[message.author.id].detectedage === null) {
-      memberdb.memberdb[message.author.id].detectedage = 0;
-    }
+  if (automod.type === 'none') {
+    return automod;
+  }
 
-    memberdb.memberdb[message.author.id].detectedage = Math.max(age,memberdb.memberdb[message.author.id].detectedage);
+  if (automod.type === 'verify') {
 
-    let agerole = null;
-
-    if (memberdb.memberdb[message.author.id].detectedage > 17){
-      let agerole = message.guild.roles.cache.get('828732299390353448');
-    }
-
-    memberdb.save();
-
-    dels.send(`**${message.author} wrote:**`).catch(err => console.log(err));
-    dels.send(`${message.content}`).catch(err => console.log(err));
-
-    dels.send(`**Jalendu automod classified this as type "${automod.type}" by rule "${automod.rule}"**`).catch(err => { console.log(err) });
-
-    if (automod.type === 'none') {
+    if (automod.selfie === "required") {
+      dels.send(`${message.author} was not auto-verified because the account is less than 30 days old.`).catch(err => console.log(err));
       return automod;
     }
 
-    if (automod.type === 'verify') {
+    this.verify(message.client,message.member,agerole);
 
-      if (automod.selfie === "required") {
-        dels.send(`${message.author} was not auto-verified because the account is less than 30 days old.`).catch(err => console.log(err));
-        return automod;
+    message.delete().catch(err => console.log(err));
+
+    this.welcomeDM(message.author, message.client);
+
+    mods.send(`${message.author} has been verified by rule "${automod.rule}".`).catch(err => console.log(err));
+    mods.send(`Their message was:\n${message.content}`).catch(err => console.log(err));
+
+    dels.send(`**${message.author} was verified and their message was deleted.**`).catch(err => console.log(err));
+
+    this.message_cleanup(message.client);
+
+    return automod;
+  }
+
+  message.delete()
+    .then(msgx => console.log(`Deleted message from ${msgx.author.username}`))
+    .catch(err => console.log(err));
+
+  mods.send(`${message.author} wrote ${automod.type} in ${message.channel.name} and their message was deleted.`).catch(err => console.log(err));
+
+  this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
+
+  if (this.violators[message.author.id].count > 2) {
+
+    const member = message.guild.members.resolve(message.author);
+
+    if (member) {
+
+      message.member.roles.add(nmrole).catch(err => console.log(err));
+      message.member.roles.remove(ncrole).catch(err => console.log(err));
+
+      var fileContent = fs.readFileSync('./data/messages.json');
+      messages = JSON.parse(fileContent);
+
+      message.author.send(messages.muted.content).catch(err => console.log(err));
+
+      if (automod.type === 'homophobic language') {
+          // const embed = new MessageEmbed()
+          // .setColor(0x00ffff)
+          // .addField('\u200B', `[Click here for more information!](https://jalendu.marqandrew.repl.co/ga?id=${message.author.id}&tag=${message.author.tag})`);
+          //
+          // message.author.send({ embeds: [embed] }).catch(console.error);
       }
 
-      this.verify(message.client,message.member,agerole);
+      message.author.send(messages.muted_end.content).catch(err => console.log(err));
 
-      message.delete().catch(err => console.log(err));
+      mods.send(`${message.author} has been muted.`).catch(err => console.log(err));
 
-      this.welcomeDM(message.author, message.client);
-
-      mods.send(`${message.author} has been verified by rule "${automod.rule}".`).catch(err => console.log(err));
-      mods.send(`Their message was:\n${message.content}`).catch(err => console.log(err));
-
-      dels.send(`**${message.author} was verified and their message was deleted.**`).catch(err => console.log(err));
+      dels.send(`**${message.author} has been muted.**`).catch(err => console.log(err));
 
       this.message_cleanup(message.client);
-
-      return automod;
     }
-
-
-    message.delete()
-      .then(msgx => console.log(`Deleted message from ${msgx.author.username}`))
-      .catch(err => console.log(err));
-
-    mods.send(`${message.author} wrote ${automod.type} in ${message.channel.name} and their message was deleted.`).catch(err => console.log(err));
-
-    const scumbag = this.scumbags.indexOf(message.author.username);
-
-    if (scumbag > -1) {
-      this.warnings[scumbag] = this.warnings[scumbag] + 1;
-      if (this.warnings[scumbag] > 2) {
-
-        const member = message.guild.members.resolve(message.author);
-
-        if (member) {
-
-          message.member.roles.add(nmrole).catch(err => console.log(err));
-          message.member.roles.remove(ncrole).catch(err => console.log(err));
-
-          var fileContent = fs.readFileSync('./data/messages.json');
-          messages = JSON.parse(fileContent);
-
-          message.author.send(messages.muted.content)
-            .catch(err => console.log(err));
-
-          if (automod.type === 'homophobic language') {
-            // const embed = new MessageEmbed()
-            // .setColor(0x00ffff)
-            // .addField('\u200B', `[Click here for more information!](https://jalendu.marqandrew.repl.co/ga?id=${message.author.id}&tag=${message.author.tag})`);
-            //
-            // message.author.send({ embeds: [embed] }).catch(console.error);
-          }
-
-          message.author.send(messages.muted_end.content)
-            .catch(err => console.log(err));
-
-          mods.send(`${message.author} has been muted.`).catch(err => console.log(err));
-
-          dels.send(`**${message.author} has been muted.**`).catch(err => console.log(err));
-
-          this.message_cleanup(message.client);
-        }
-      }
-      else {
-        dels.send(`**${message.author} - second (final) violation.**`).catch(err => console.log(err));
-      }
-    }
-    else {
-      this.scumbags.push(message.author.username);
-      this.warnings.push(1);
-
-      dels.send(`**${message.author} - first violation.**`).catch(err => console.log(err));
-    }
-
-    console.log(this.scumbags);
-    console.log(this.warnings);
   }
+  else {
+    dels.send(`**${message.author} - second (final) violation.**`).catch(err => console.log(err));
+  }
+
+  console.log(JSON.stringify(this.violators, null, 2));
+
   return {type:"none",rule:"none",selfie:"not-required"};
 }
 

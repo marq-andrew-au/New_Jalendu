@@ -57,6 +57,10 @@ const memberdb = require('./code/memberdb.js');
 
 memberdb.load('prod');
 
+var automod = require('./code/automod.js');
+
+automod.setup();
+
 try {
   client.login(token);
 } catch (e) {

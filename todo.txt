@@ -6,23 +6,28 @@ Replace all direct accesses to db with get set calls?
 
 Make a chart of consecutive meditators and yogis.
 
+Check the content of embeds in landing zone. Maybe just immediately delete embeds. - done
+
 Implement immediate mute on some phrases in landing zone.
 
 timeout person who posted spam the subject of .spam
 
 Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
 
-Fix age detection- add it to the database and if verified, set the age role
+Fix age detection- add it to the database and if verified, set the age role - done
 
-immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk.
+immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk. - done
 
 copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
+bump reminder?
 
+Write all of the bot commands in moderator guidance
 
 git add .
 git commit -m "Your descriptive commit message"
 git push origin main
+
 
 --Everything below is done--
 

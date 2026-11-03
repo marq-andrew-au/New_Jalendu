@@ -240,9 +240,9 @@ try {
 }
 
 
-async function dismsg(message,msg){
+async function dismsg(message,note){
   try {
-	  let msg = await message.channel.send('```' + msg + '```').catch(err => console.log(err));
+	  let msg = await message.channel.send('```' + note + '```').catch(err => console.log(err));
 	  setTimeout(() => { if (msg) msg.delete().catch(err => console.log(err)) }, 3000);
   } catch (error) {
 	  console.error("Error:", error);
