@@ -638,65 +638,63 @@ async function heartbeat(){
 }
 
 
-client.on('guildMemberAdd', member => {
-
-  if(version === 'test'){
-		//return;
-	}
-
-  const mods = client.channels.cache.get('827889605994872863');
-
-  if (member.roles.cache.has(memberRole)) {
-    mods.send(`New member ${member.user} was previously a verified member.`);
+client.on('guildMemberAdd', async member => {
+  if (version === 'test') {
+    // return;
   }
 
-	let role = member.guild.roles.cache.get(newcomerRole);
-	member.roles.add(role).catch(err => console.log(err));
+  try {
+    const mods = await client.channels.fetch('827889605994872863');
+    const landing_zone = await client.channels.fetch('851056727419256902');
 
-  const embed = new EmbedBuilder()
-    .setTitle(member.displayName + " " + member.user.username + " <@" + member.user.id + ">" )
-    .setColor(0x00ffff)
-    .setImage(member.user.displayAvatarURL({ format: 'png', size: 2048 }));
+    if (!mods || !landing_zone) {
+      console.error("Could not find mods or landing zone channels.");
+      return;
+    }
 
-  mods.send({ embeds: [embed] }).catch(console.error);
+    if (member.roles.cache.has(memberRole)) {
+      await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.error);
+    }
 
-  const landing_zone = client.channels.cache.get('851056727419256902');
+    await member.roles.add(newcomerRole).catch(err => console.log('Failed to add newcomer role:', err));
 
-  let muted = member.guild.roles.cache.get(mutedRole);
-  let badid = member.guild.roles.cache.get(badidRole);
-	let newcomer = member.guild.roles.cache.get(newcomerRole);
+    const embed = new EmbedBuilder()
+      .setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
+      .setColor(0x00ffff)
+      .setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 })); // v14 uses 'extension' instead of 'format'
 
-  if (automod.banned(member.user.username)) {
-    member.roles.add(muted).catch(err => console.log(err));
-    member.roles.add(badid).catch(err => console.log(err));
-    member.roles.remove(newcomer).catch(err => console.log(err));
-    landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(err => console.log(err));
+    await mods.send({ embeds: [embed] }).catch(console.error);
+
+    const username = member.user.username;
+    const displayName = member.displayName;
+
+    if (automod.banned(username)) {
+      await member.roles.add([mutedRole, badidRole]).catch(console.error);
+      await member.roles.remove(newcomerRole).catch(console.error);
+      await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
+    }
+    else if (automod.banned(displayName)) {
+      await member.roles.add([mutedRole, badidRole]).catch(console.error);
+      await member.roles.remove(newcomerRole).catch(console.error);
+      await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
+    }
+    else if (automod.badid(username) || automod.badid(displayName)) {
+      await member.roles.add([mutedRole, badidRole]).catch(console.error);
+      await member.roles.remove(newcomerRole).catch(console.error);
+      await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.error);
+    }
+    else {
+      automod.autoverify(client, member);
+    }
+
+    memberdb.memdbset(member);
+    memberdb.save();
+
+  } catch (error) {
+    console.error('Error handling guildMemberAdd:', error);
   }
-  else if (automod.banned(member.displayName)) {
-    member.roles.add(muted).catch(err => console.log(err));
-    member.roles.add(badid).catch(err => console.log(err));
-    member.roles.remove(newcomer).catch(err => console.log(err));
-    landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(err => console.log(err));
-  }
-  else if (automod.badid(member.user.username)) {
-    member.roles.add(muted).catch(err => console.log(err));
-    member.roles.add(badid).catch(err => console.log(err));
-		member.roles.remove(newcomer).catch(err => console.log(err));
-    landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(err => console.log(err));
-  }
-  else if (automod.badid(member.displayName)) {
-    member.roles.add(muted).catch(err => console.log(err));
-    member.roles.add(badid).catch(err => console.log(err));
-		member.roles.remove(newcomer).catch(err => console.log(err));
-    landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(err => console.log(err));
-  }
-  else {
-	  automod.autoverify(client,member);
-  }
-
-	memberdb.memdbset(member);
-	memberdb.save();
 });
+
 
 
 client.on("guildMemberUpdate", (oldMember, newMember) => {

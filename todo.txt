@@ -4,21 +4,11 @@ Community server?
 
 Replace all direct accesses to db with get set calls?
 
-Application of detected age role still not working. - done
-
-Make a chart of consecutive meditators and yogis.
-
-Check the content of embeds in landing zone. Maybe just immediately delete embeds. - done
-
-Implement immediate mute on some phrases in landing zone. After implementing immediate delete of embeds and attachments, this is effectively done.
+Remove hard coded roles names in automod.js
 
 timeout person who posted spam the subject of .spam
 
 Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
-
-Fix age detection- add it to the database and if verified, set the age role - done
-
-immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk. - done
 
 copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
@@ -44,3 +34,11 @@ Fix roles fix so that it doesn't add newcomer to newcomer muted. - done
 If something is added to the spam database by .spam, not only delete it but search for it in every channel and delete it there. - done
 spam code needs review. Check if the message still exists, the code might have deleted it if multiple images or invites. Also, don't time out if already timed out. - done
 timeout person who posted known spam - done.
+Application of detected age role still not working. - done
+Make a chart of consecutive meditators and yogis. - code written (in consecs.js) but not interesting.
+Check the content of embeds in landing zone. Maybe just immediately delete embeds. - done
+Implement immediate mute on some phrases in landing zone. After implementing immediate delete of embeds and attachments, this is effectively done.
+Fix age detection- add it to the database and if verified, set the age role - done
+immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk. - done
+Newcomer with badis didn't get newcomer role removed, only muted. Could have been a sync issue. Changed the function to async and added waits. - done.
+Also muted doesn't seem to have access to view the message history. - done
