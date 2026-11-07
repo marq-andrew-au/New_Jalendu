@@ -61,6 +61,8 @@ var automod = require('./code/automod.js');
 
 automod.setup();
 
+const reactionroles = require('./code/reactionroles.js');
+
 try {
   client.login(token);
 } catch (e) {
@@ -68,11 +70,10 @@ try {
   process.kill(1);
 }
 
+client.once(Events.ClientReady, (readyClient) => {
+	reactionroles.replicate(client,'828724253938942014');
+});
 
-/*
-@Rico wrote:
-36, US, Gay - I do meditate sometimes but not often I need someone to encourage me to keeping up the habit , and I feel this place will be like a safe place for me and type of dude I am love y’all @moderator
-*/
 
 function gettruedays(member, activity){
 	if(!member["last_" + activity + "_time"]){

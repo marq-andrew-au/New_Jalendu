@@ -1,0 +1,215 @@
+[
+  {
+    "id": "1235715187609178222",
+    "content": "Please start from the top",
+    "reactions": [
+      {
+        "emoji": "❤️",
+        "roleid": ""
+      },
+      {
+        "emoji": "✅",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "1234401819988463646",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "Video Rooms Notifications",
+        "description": "Select which video rooms you want to be notified for when someone joins. Set your age role above first. Notifications will appear in <#834018953834922005>",
+        "color": 5198940,
+        "fields": [
+          {
+            "name": "",
+            "value": "🦥 = <#827888294100074520>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "🧘‍♂️ = <#827890804701003827>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "🙇‍♂️= <#878067342888808448>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "📅 = <#827993501920657479>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "🦶 = <#827991599304015922>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "🦵 = <#878067707889713193>",
+            "inline": false
+          },
+          {
+            "name": "",
+            "value": "🍆 = <#835771866064093184>",
+            "inline": false
+          }
+        ],
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "🦥",
+        "roleid": ""
+      },
+      {
+        "emoji": "🧘",
+        "roleid": ""
+      },
+      {
+        "emoji": "🙇‍♂️",
+        "roleid": ""
+      },
+      {
+        "emoji": "📅",
+        "roleid": ""
+      },
+      {
+        "emoji": "🦶",
+        "roleid": ""
+      },
+      {
+        "emoji": "🦵",
+        "roleid": ""
+      },
+      {
+        "emoji": "🍆",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "1078957103252774923",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "Where do you live?",
+        "description": "🌎 <@&1078923668870135859>\n🌍 <@&1078923177490661396>\n🌏 <@&1078923810402738237>",
+        "color": 826650,
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "🌎",
+        "roleid": ""
+      },
+      {
+        "emoji": "🌍",
+        "roleid": ""
+      },
+      {
+        "emoji": "🌏",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "897262331489292309",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "Question of the Week",
+        "description": "React with 💡 below to be pinged on question of the week",
+        "color": 16724802,
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "💡",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "881816102102003722",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "Practice",
+        "description": "Do you practice meditation = <:lotus_meditator:880724332488323104> and/or yoga = <:yoga:880724849889259570> (you can select both)",
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "lotus_meditator",
+        "roleid": ""
+      },
+      {
+        "emoji": "yoga",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "834324950486876192",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "Do you identify as gay = <:emoji_19:834317028507910204>, bi = <:emoji_18:834316993582596096> or curious = <:emoji_17:834316271897542687> ?",
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "gay_flag",
+        "roleid": ""
+      },
+      {
+        "emoji": "bi_flag",
+        "roleid": ""
+      },
+      {
+        "emoji": "bi_curious_flag",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "834057552668786699",
+    "embeds": [
+      {
+        "type": "rich",
+        "title": "What is your age?",
+        "description": "👦 = 14 - 17, 👨 = 18+",
+        "content_scan_version": 4
+      }
+    ],
+    "reactions": [
+      {
+        "emoji": "👦",
+        "roleid": ""
+      },
+      {
+        "emoji": "👨",
+        "roleid": ""
+      }
+    ]
+  },
+  {
+    "id": "834032215662526465",
+    "content": "Do you use Insight Timer App?",
+    "reactions": [
+      {
+        "emoji": "⏲️",
+        "roleid": ""
+      }
+    ]
+  }
+]

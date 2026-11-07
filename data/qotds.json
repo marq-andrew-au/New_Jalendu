@@ -1,7 +1,7 @@
 {
   "active": true,
   "channelid": "900243601303420988",
-  "lastasktime": "2026-10-28T04:26:17.065Z",
+  "lastasktime": "2026-11-04T11:42:26.605Z",
   "intervaldays": 7,
   "maxasked": 1,
   "nextid": 137,
@@ -335,14 +335,14 @@
     {
       "id": 57,
       "question": "What should be humanity’s goal?",
-      "asked": 0,
+      "asked": 1,
       "replies": 0,
       "addedby": "marq_andrew",
       "status": "approved",
       "reviewedby": "marq_andrew",
-      "askedtime": "2023-05-13T06:42:38.316Z",
+      "askedtime": "2026-11-04T11:42:26.605Z",
       "random": 0.21988538655248901,
-      "messageid": "1106833869266751538"
+      "messageid": "1567504295207903236"
     },
     {
       "id": 119,
@@ -1546,5 +1546,5 @@
     }
   ],
   "starttime": "2025-06-06T23:55:57.470Z",
-  "reminded": true
+  "reminded": false
 }

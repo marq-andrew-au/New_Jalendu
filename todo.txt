@@ -6,15 +6,19 @@ Replace all direct accesses to db with get set calls?
 
 Remove hard coded roles names in automod.js
 
+Don't include badids and banned avatars in system messages. - done
+
 timeout person who posted spam the subject of .spam
 
-Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu.
+Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu. Better just to edit the existing reaction roles using the carl bot dashboard - done
 
 copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
 bump reminder?
 
 Write all of the bot commands in moderator guidance
+
+Jalendu down time does not seem to be correct. Does it wait until ready? Does it calculate correctly?
 
 git add .
 git commit -m "Your descriptive commit message"

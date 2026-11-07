@@ -238,6 +238,12 @@ module.exports.activity = function(member, activity){
       && (activity === "meditation" || activity === "yoga")) {
       member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
     }
+
+    if (member.roles.cache.has('1568532825274060880')
+      && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
+      && (activity === "meditation" || activity === "yoga")) {
+      member.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
+    }
   }
   else if(activityday.getTime() === bot_nextDay.getTime() || activitydaym2.getTime() === bot_nextDay.getTime()){
     //Don't reset if the bot restarted yesterday. We might have missed their session

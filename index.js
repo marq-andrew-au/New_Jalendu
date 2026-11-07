@@ -128,7 +128,7 @@ client.once(Events.ClientReady, (readyClient) => {
 
 	db.db.bot_restart_time = new Date();
 
-	if(!Object.hasOwn(db.db,'bot_heartbeat')) {
+	if(!Object.hasOwn(db.db,'bot_heartbeat_time')) {
 		db.db.bot_heartbeat_time = new Date();
   }
 
@@ -658,13 +658,6 @@ client.on('guildMemberAdd', async member => {
 
     await member.roles.add(newcomerRole).catch(err => console.log('Failed to add newcomer role:', err));
 
-    const embed = new EmbedBuilder()
-      .setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
-      .setColor(0x00ffff)
-      .setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 })); // v14 uses 'extension' instead of 'format'
-
-    await mods.send({ embeds: [embed] }).catch(console.error);
-
     const username = member.user.username;
     const displayName = member.displayName;
 
@@ -672,18 +665,28 @@ client.on('guildMemberAdd', async member => {
       await member.roles.add([mutedRole, badidRole]).catch(console.error);
       await member.roles.remove(newcomerRole).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
+			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
     else if (automod.banned(displayName)) {
       await member.roles.add([mutedRole, badidRole]).catch(console.error);
       await member.roles.remove(newcomerRole).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
+			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
     else if (automod.badid(username) || automod.badid(displayName)) {
       await member.roles.add([mutedRole, badidRole]).catch(console.error);
       await member.roles.remove(newcomerRole).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.error);
+			await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
     else {
+			const embed = new EmbedBuilder()
+				.setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
+				.setColor('Random')
+				.setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 }));
+
+			await mods.send({ embeds: [embed] }).catch(console.error);
+
       automod.autoverify(client, member);
     }
 

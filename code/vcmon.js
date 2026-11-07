@@ -697,35 +697,45 @@ module.exports.ping = function(client, oldState, newState) {
 
     let pingrole = '';
 
+    //hangout-room
     if(newState.channelId === '827888294100074520'){
       pingrole = pingrole + '<@&1232309879260057622>';
     }
+    //meditation-room
     else if(newState.channelId === '827890804701003827'){
       pingrole = pingrole + '<@&1232309118526689373>';
     }
+    //yoga-room
     else if(newState.channelId === '878067342888808448'){
       pingrole = pingrole + '<@&1232309665207943168>';
     }
+    //yoga-demonstration-room
+    else if(newState.channelId === '1458315563930484879'){
+      pingrole = pingrole + '<@&1568481923435733052>';
+    }
+    //scheduled-room
     else if(newState.channelId === '827993501920657479'){
       pingrole = pingrole + '<@&1232310035355406386>';
     }
+    //nude-meditation-rooms
     else if(newState.channelId === '827991599304015922'){
       pingrole = pingrole + '<@&1232310173092155464>';
     }
+    //nude-yoga-rooms
     else if(newState.channelId === '878067707889713193'){
       pingrole = pingrole + '<@&1232310305498071061>';
     }
+    //other-room
     else if(newState.channelId === '835771866064093184'){
       pingrole = pingrole + '<@&1232310461500883005>';
     }
+    //self-expression-room
     else if(newState.channelId === '1403499160514334872'){
-      pingrole = pingrole + '<@&1232310461500883005>';
+      pingrole = pingrole + '<@&1568482313166258257>';
     }
+    //cinema
     else if(newState.channelId === '1418484258992820254'){
-      pingrole = pingrole + '<@&1232310461500883005>';
-    }
-    else if(newState.channelId === '1458315563930484879'){
-      pingrole = pingrole + '<@&1232309665207943168>';
+      pingrole = pingrole + '<@&1568482490941972480>';
     }
 
     if (newState.member.roles.cache.has('1551461654565224448')) {
