@@ -10,10 +10,26 @@ if (version === 'test') {
 	token = testtoken;
 }
 
+//const https = require('node:https');
+
 const dns = require('node:dns');
 dns.setDefaultResultOrder('ipv4first');
 
+// const makeAgent = (Agent) => new Agent({
+//   keepAlive: true,
+//   maxSockets: 100,
+//   scheduling: 'fifo'
+// });
+
+
 console.log('Creating Client');
+
+console.time('DNS Lookup');
+
+dns.lookup('discord.com', (err, address) => {
+  console.timeEnd('DNS Lookup');
+  console.log(`Resolved to: ${address}`);
+});
 
 const { Client, Events, GatewayIntentBits, EmbedBuilder, ChannelType, Partials, Invite } = require('discord.js');
 
@@ -46,21 +62,26 @@ const client = new Client({
 		Partials.Channel,
 		Partials.Reaction,
 	],
+	// rest: {
+	// 	agent: makeAgent(https.Agent)
+	// },
 });
 
-// 1. Monitor every internal step (Connecting, Heartbeating, Sharding)
+
 client.on('debug', (info) => {
-  //console.log(`[DEBUG] ${info}`);
+  console.log(`[DEBUG] ${new Date().toISOString()} - ${info}`);
 });
 
-// 2. Monitor when the bot connects to Discord's servers
+client.on('warn', (info) => console.log(`[WARN] ${info}`));
+
+client.on('error', (error) => console.error(`[ERROR]`, error));
+
 client.on('shardConnect', (shardId, guilds) => {
-  //console.log(`[PROGRESS] Shard ${shardId} connected to Discord.`);
+  console.log(`[PROGRESS] Shard ${shardId} connected to Discord.`);
 });
 
-// 3. Monitor when the bot finishes loading data
 client.on('shardReady', (shardId) => {
-  //console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
+  console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
 });
 
 const fs = require('fs');
@@ -124,6 +145,9 @@ function getElapsedTime(start, end) {
 
 
 client.once(Events.ClientReady, (readyClient) => {
+	console.timeEnd('Total Login Time');
+	console.time('Total Login Time');
+
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
 
 	db.db.bot_restart_time = new Date();
@@ -717,6 +741,15 @@ client.on("guildMemberUpdate", (oldMember, newMember) => {
 
 	memberdb.memdbset(newMember);
 	memberdb.save();
+});
+
+
+client.on(Events.GuildScheduledEventCreate, (guildScheduledEvent) => {
+  maint.eventSpam(client);
+});
+
+client.on(Events.GuildScheduledEventUpdate, (oldGuildScheduledEvent, newGuildScheduledEvent) => {
+  maint.eventSpam(client);
 });
 
 

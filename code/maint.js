@@ -534,6 +534,85 @@ module.exports.spamcheck = async function(message) {
   }
 };
 
+// Removed the 'g' flag to prevent lastIndex state bugs with .test()
+const INVITE_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:discord\.(?:gg|io|me|li|com\/invite)|discordapp\.com\/invite|watchanimeattheoffice\.com)\/[a-zA-Z0-9-]+/i;
+
+function containsConcealedInvite(text) {
+  if (!text) return false;
+
+  // Strip zero-width characters and spaces inside a single field
+  const sanitized = text.replace(/[\u200B-\u200D\uFEFF\s]/g, '');
+  return INVITE_REGEX.test(sanitized);
+}
+
+// Pass 'guild' as a parameter alongside 'client'
+module.exports.eventSpam = async function (client) {
+
+  const guild = await client.guilds.fetch('827888294100074516');
+
+  if (!guild) return;
+
+  const events = await guild.scheduledEvents.fetch();
+
+  const eventCount = events.size;
+
+  console.log(`Scanning events content for spam: ${eventCount} events found.`)
+
+  if (eventCount===0){
+    return;
+  }
+
+  const landingZoneLog = await client.channels.fetch('874900065142046720').catch(() => null);
+
+  // Use for...of instead of .forEach() so async actions run sequentially and safely
+  for (const event of events.values()) {
+    const fieldsToScan = [
+      event.name,
+      event.description,
+      event.entityMetadata?.location,
+    ];
+
+    // Check each field individually so words don't bleed into one another
+    const hasSpam = fieldsToScan.some((field) => containsConcealedInvite(field));
+
+    if (!hasSpam) continue;
+
+    if (event.creatorId) {
+      // 1. Attempt to DM the creator
+      try {
+        const creator = event.creator ?? await client.users.fetch(event.creatorId);
+        await creator.send(
+          `Your scheduled event **${event.name}** in **${event.guild.name}** was removed because it contained a server invitation.`
+        );
+      } catch (dmError) {
+        console.log(`Could not DM user ${event.creatorId}:\n ${dmError.message}`);
+      }
+
+      // 2. Attempt to time out the member
+      try {
+        const member = await event.guild.members.fetch(event.creatorId);
+        await member.timeout(60 * 60 * 1000, 'Attempted to include a server invitation in an event.');
+      } catch (timeoutError) {
+        console.log(`Could not time out user ${event.creatorId}:\n ${timeoutError.message}`);
+      }
+
+      // 3. Log the action
+      if (landingZoneLog?.isTextBased()) {
+        await landingZoneLog
+          .send(`Spam invite detected in event "${event.name}" by creator <@${event.creatorId}>. Attempting to delete and time out creator.`)
+          .catch((logErr) => console.log(`Failed to send log:\n ${logErr.message}`));
+      }
+    }
+
+    // 4. Delete the event
+    try {
+      await event.delete('Automated moderation: Unauthorized Discord invite link.');
+    } catch (deleteError) {
+      console.log(`Failed to delete scheduled event:\n ${deleteError.message}`);
+    }
+  }
+};
+
 
 module.exports.spamscan = async function(client, force) {
 
@@ -631,6 +710,8 @@ module.exports.spamscan = async function(client, force) {
   } catch (error) {
     console.log("Failed to scan guild: " + error);
   }
+
+  this.eventSpam(client);
 
   let end = new Date();
   console.log(`Spam scan complete in ` + (end - start)/1000 + ' s');

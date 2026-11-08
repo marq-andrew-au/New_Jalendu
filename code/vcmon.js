@@ -45,18 +45,21 @@ module.exports.init = function() {
 
   db.get('vcmon_usage')
     .then(value => {
+      console.log(`Loading vcmon_usage.`);
       this.vcmon_usage = JSON.parse(value, reviver);
     })
     .catch(err => { console.log(err) });
 
   db.get('vcmon_sessions')
     .then(value => {
+      console.log(`Loading vcmon_sessions.`);
       this.vcmon_sessions = JSON.parse(value, reviver);
     })
     .catch(err => { console.log(err) });
 
   db.get('vcmon_log')
     .then(value => {
+      console.log(`Loading vcmon_log.`);
       this.vcmon_log = JSON.parse(value, reviver);
     })
     .catch(err => { console.log(err) });

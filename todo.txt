@@ -1,3 +1,8 @@
+
+Delete events that contain invitations - done
+
+Public practice notifications don't work because it is still being sent to member and there is no channel object.
+
 Re-implement interactions
 
 Community server?
@@ -18,11 +23,13 @@ bump reminder?
 
 Write all of the bot commands in moderator guidance
 
-Jalendu down time does not seem to be correct. Does it wait until ready? Does it calculate correctly?
+Jalendu down time does not seem to be correct. Does it wait until ready? Does it calculate correctly? - done
 
 git add .
 git commit -m "Your descriptive commit message"
 git push origin main
+
+killall -9 node
 
 
 --Everything below is done--
