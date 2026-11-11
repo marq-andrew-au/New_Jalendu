@@ -1,7 +1,12 @@
 
 Delete events that contain invitations - done
 
-Public practice notifications don't work because it is still being sent to member and there is no channel object.
+Make a proper development environment.
+
+Public practice notifications don't work because it is still being sent to member and there is no channel object. - done
+
+change the statistics to edit the existing messages rather than delete and replace. Does that prevent a ping?
+change the statistics to scale across all channels. - done
 
 Re-implement interactions
 

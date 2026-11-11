@@ -24,9 +24,9 @@ function reviver(key, value) {
 module.exports.load = function(version){
   let start = new Date();
   let text;
-  if (version === "test"){
-    this.path = './db_test';
-  }
+//   if (version === "test"){
+//     this.path = './db_test';
+//   }
   
   text = fs.readFileSync(this.path + '/db.json');
   this.db = JSON.parse(text, reviver);

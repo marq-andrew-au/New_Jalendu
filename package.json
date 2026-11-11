@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "diff": "^9.0.0",
     "discord.js": "^14.26.4",
     "format-duration": "^3.0.2",
     "fs": "^0.0.1-security",

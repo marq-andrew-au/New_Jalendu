@@ -354,14 +354,14 @@ module.exports.log = function(client, member) {
 
       if (session.selfVideo_duration / 1000 > 300){
         if (meditation.includes(channel.id)) {
-          memberdb.activity(mem,'meditation');
+          memberdb.activity(client,mem,'meditation');
         }
         else if (yoga.includes(channel.id)) {
-          memberdb.activity(mem,'yoga');
+          memberdb.activity(client,mem,'yoga');
         }
       }
 
-      memberdb.activity(mem,'allvc');
+      memberdb.activity(client,mem,'allvc');
     }
 
     const config = {

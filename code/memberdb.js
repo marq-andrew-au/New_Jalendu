@@ -10,15 +10,18 @@ function reviver(key, value) {
   return value;
 }
 
+
 module.exports.path = './data/';
 
-
 module.exports.load = function(version) {
-  if (version === "test"){
-    this.path = './data_test/';
-  }
+  let start = new Date();
+//   if (version === "test"){
+//     this.path = './data_test/';
+//   }
   const fileContent = fs.readFileSync(this.path + 'memberdb.json', 'utf8'); // Added 'utf8' encoding for safety
   module.exports.memberdb = JSON.parse(fileContent, reviver);
+  let end = new Date();
+  console.log('memberdb loaded in ' + (end - start)/1000 + ' s');
 };
 
 
@@ -192,7 +195,11 @@ module.exports.rolesfix = function(member){
 }
 
 
-module.exports.activity = function(member, activity){
+module.exports.activity = function(client, member, activity){
+
+  const guild = client.guilds.cache.get('827888294100074516');
+  const sitting_times = client.channels.cache.get('834018953834922005');
+
   if(!Object.hasOwn(this.memberdb, member.id)){
     this.memberdb[member.id] = new Object();
   }
@@ -242,7 +249,7 @@ module.exports.activity = function(member, activity){
     if (member.roles.cache.has('1568532825274060880')
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
-      member.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
+      sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
     }
   }
   else if(activityday.getTime() === bot_nextDay.getTime() || activitydaym2.getTime() === bot_nextDay.getTime()){

@@ -11,6 +11,8 @@ const crypto = require('crypto');
 
 const db = require('../code/text_database.js');
 
+const version = 'prod';
+
 module.exports.fullSpamScan = false;
 
 module.exports.newcomer_report = '';
@@ -255,18 +257,40 @@ function wrap24(n) {
 }
 
 
-module.exports.vcstats = async function(client) {
+module.exports.vcstats = async function(client, restart) {
+//async function vcstats(client, restart) {
 
-  const output = client.channels.cache.get('1561891645379706990');
+  let output;
+
+  if(version === "prod"){
+    output = client.channels.cache.get('1561891645379706990');
+  }
+  else {
+    output = client.channels.cache.get('1569561831616548874');
+  }
+
+  oldmessages = new Array();
 
   const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
 
   if (fetched.size > 0) {
-    output.bulkDelete(fetched.size).catch(err => console.log(err));
+    if (restart) {
+      await output.bulkDelete(fetched.size).catch(err => console.log(err));
+    }
+  }
+  else {
+    restart = true;
+  }
+
+  if(!restart){
+    fetched.forEach(message => {
+      oldmessages.unshift(message.id);
+    });
   }
 
   let vcstats = new Array();
   let gtotal = 0;
+  let gmax = 0;
   for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
     totals = new Object();
     totals.name = vc.name;
@@ -284,6 +308,8 @@ module.exports.vcstats = async function(client) {
         totals.hourly[time.getUTCHours()] = totals.hourly[time.getUTCHours()] + (duration || 0);
 
         totals.hourlyMax = Math.max(totals.hourlyMax,totals.hourly[time.getUTCHours()]);
+
+        gmax = Math.max(gmax,totals.hourly[time.getUTCHours()]);
       }
     }
 
@@ -323,9 +349,25 @@ module.exports.vcstats = async function(client) {
       WC = String(wrap24(i - 7)).padStart(2, '0') + " ";
       EC = String(wrap24(i - 4)).padStart(2, '0') + " ";
 
+      scale = Math.trunc(24 * stat.hourly[i]/gmax); //stat.hourly[i]/stat.hourlyMax
+
+      if (stat.hourly[i] === 0){
+        bar = "";
+      }
+      else if (scale === 0){
+        bar = "."
+      }
+      else {
+        bar = "*".repeat(scale);
+      }
+
+      // stat.usage = stat.usage + '\n' +
+      // UT + IN + AU + WC + EC +
+      // "|" + "*".repeat(30 * stat.hourly[i]/stat.hourlyMax);
+
       stat.usage = stat.usage + '\n' +
       UT + IN + AU + WC + EC +
-      "|" + "*".repeat(20 * stat.hourly[i]/stat.hourlyMax);
+      "|" + bar;
     }
 
     stat.usage = stat.usage + '\n' + "Based on usage over the last year.";
@@ -334,10 +376,20 @@ module.exports.vcstats = async function(client) {
 
   result = result + '\n' + "Based on usage over the last year. * cinema is distorted.";
 
-  output.send("```" + result + "```").catch(err => { console.log(err) });
+  if(restart || oldmessages.length < 1){
+    output.send("```" + result + "```").catch(err => { console.log(err) });
+  }
+  else{
+    output.messages.edit(oldmessages[0], "```" + result + "```").catch(err => { console.log(err) });
+  }
 
   for (let i = 0; i < 4; i++) {
-    output.send("```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
+    if(restart || oldmessages.length < i + 1){
+      output.send("```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
+    }
+    else {
+      output.messages.edit(oldmessages[i + 1], "```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
+    }
   }
 }
 
@@ -453,12 +505,36 @@ module.exports.spamdata = async function(message) {
       }
     }
   }
-
-  console.log(db.db.spamdata);
-
+  
+  //delete duplicates
+  
+	const seenInvites = new Set();
+	const seenImages = new Set();
+	
+	db.db.spamdata = db.db.spamdata.filter((item) => {
+		if (item.type === "Invite" && item.inviteLink) {
+			if (seenInvites.has(item.inviteLink)) {
+				db.save = true;
+				return false;
+			}
+			seenInvites.add(item.inviteLink);
+		} else if (item.type === "image" && item.imageHash) {
+			if (seenImages.has(item.imageHash)) {
+				db.save = true;
+				return false;
+			}
+			seenImages.add(item.imageHash);
+		}
+	
+		return true;
+	});
+	
+	console.log(db.db.spamdata);
+	
   message.delete().catch(err => { console.log(err) });
 
-  //if the message is not a dm and smapdata was initiated as a reply, time out the author
+
+  //if the message is not a dm and spamdata() was initiated as a reply, time out the author
 }
 
 
@@ -545,7 +621,7 @@ function containsConcealedInvite(text) {
   return INVITE_REGEX.test(sanitized);
 }
 
-// Pass 'guild' as a parameter alongside 'client'
+
 module.exports.eventSpam = async function (client) {
 
   const guild = await client.guilds.fetch('827888294100074516');

@@ -10,16 +10,18 @@ if (version === 'test') {
 	token = testtoken;
 }
 
-//const https = require('node:https');
+const https = require('node:https');
 
 const dns = require('node:dns');
 dns.setDefaultResultOrder('ipv4first');
 
-// const makeAgent = (Agent) => new Agent({
-//   keepAlive: true,
-//   maxSockets: 100,
-//   scheduling: 'fifo'
-// });
+const { Agent } = require('undici');
+
+const makeAgent = (Agent) => new Agent({
+  keepAlive: true,
+  maxSockets: 100,
+  scheduling: 'fifo'
+});
 
 
 console.log('Creating Client');
@@ -62,9 +64,16 @@ const client = new Client({
 		Partials.Channel,
 		Partials.Reaction,
 	],
-	// rest: {
-	// 	agent: makeAgent(https.Agent)
-	// },
+ 	rest: {
+    	timeout: 15_000, // Aborts any stuck REST request after 15 seconds
+    	agent: new Agent({
+      		connections: 100,
+      		keepAliveTimeout: 10_000,
+      		connect: {
+        		timeout: 10_000, // Fails fast if the initial connection hangs
+      		},
+    	}),
+  	},
 });
 
 
@@ -143,10 +152,10 @@ function getElapsedTime(start, end) {
   };
 }
 
+console.time('Total Login Time');
 
 client.once(Events.ClientReady, (readyClient) => {
 	console.timeEnd('Total Login Time');
-	console.time('Total Login Time');
 
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
 
@@ -222,7 +231,7 @@ client.once(Events.ClientReady, (readyClient) => {
 		maint.newcomers(client);
 		maint.budelete("data");
 		maint.budelete("db");
-		maint.vcstats(client);
+		maint.vcstats(client, false);
 		automod.message_cleanup(client);
 		qotd.ask(client);
 	  memberdb.fullload(client);
@@ -384,7 +393,7 @@ client.on('messageCreate', async message => {
 				anon(client,message,'1287492763268681831');
 			}
 			else if (message.content.startsWith('#refresh stats')) {
-				maint.vcstats(client);
+				maint.vcstats(client, true);
 			}
 			else if (message.content.startsWith('#spam')) {
 				maint.spamdata(message);
@@ -404,7 +413,7 @@ client.on('messageCreate', async message => {
 		return;
 	}
 
-	memberdb.activity(message.member,'messages');
+	memberdb.activity(client,message.member,'messages');
 
   if (message.content.startsWith('.verify')) {
 		if(!moderator){
