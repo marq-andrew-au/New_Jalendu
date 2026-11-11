@@ -1,5 +1,5 @@
 
-const version = 'prod';
+let { version } = require('./environment.json');
 
 let { token, testtoken } = require('./config.json');
 
