@@ -1,12 +1,8 @@
 
-Delete events that contain invitations - done
 
-Make a proper development environment.
+run npm audit fix, minimise packages by deleting in dev and reinstalling only what is needed.
 
-Public practice notifications don't work because it is still being sent to member and there is no channel object. - done
-
-change the statistics to edit the existing messages rather than delete and replace. Does that prevent a ping?
-change the statistics to scale across all channels. - done
+update to the latest version of discord.js
 
 Re-implement interactions
 
@@ -16,11 +12,7 @@ Replace all direct accesses to db with get set calls?
 
 Remove hard coded roles names in automod.js
 
-Don't include badids and banned avatars in system messages. - done
-
 timeout person who posted spam the subject of .spam
-
-Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu. Better just to edit the existing reaction roles using the carl bot dashboard - done
 
 copy user's landing zone introduction (if not a violation) into the memberdb and post to member introduction.
 
@@ -28,7 +20,7 @@ bump reminder?
 
 Write all of the bot commands in moderator guidance
 
-Jalendu down time does not seem to be correct. Does it wait until ready? Does it calculate correctly? - done
+
 
 git add .
 git commit -m "Your descriptive commit message"
@@ -58,3 +50,14 @@ Fix age detection- add it to the database and if verified, set the age role - do
 immediately delete anything from muted newcomer without writing to log. It puts Jalendu at risk. - done
 Newcomer with badis didn't get newcomer role removed, only muted. Could have been a sync issue. Changed the function to async and added waits. - done.
 Also muted doesn't seem to have access to view the message history. - done
+Delete events that contain invitations - done
+Make a proper development environment. - done
+Program to compare programs across environments. - done
+Program to copy db files from prod to dev. - done
+Delete duplicates in the spamdata. - done
+Public practice notifications don't work because it is still being sent to member and there is no channel object. - done
+change the statistics to edit the existing messages rather than delete and replace. Does that prevent a ping?
+change the statistics to scale across all channels. - done
+Don't include badids and banned avatars in system messages. - done
+Redo the roles channel. Save the commands to be able to do it again easily. Check if it can be done by jalendu. Better just to edit the existing reaction roles using the carl bot dashboard - done
+Jalendu down time does not seem to be correct. Does it wait until ready? Does it calculate correctly? - done

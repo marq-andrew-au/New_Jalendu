@@ -505,12 +505,12 @@ module.exports.spamdata = async function(message) {
       }
     }
   }
-  
+
   //delete duplicates
-  
+
 	const seenInvites = new Set();
 	const seenImages = new Set();
-	
+
 	db.db.spamdata = db.db.spamdata.filter((item) => {
 		if (item.type === "Invite" && item.inviteLink) {
 			if (seenInvites.has(item.inviteLink)) {
@@ -525,12 +525,12 @@ module.exports.spamdata = async function(message) {
 			}
 			seenImages.add(item.imageHash);
 		}
-	
+
 		return true;
 	});
-	
+
 	console.log(db.db.spamdata);
-	
+
   message.delete().catch(err => { console.log(err) });
 
 
@@ -704,11 +704,19 @@ module.exports.spamscan = async function(client, force) {
   try {
     const guild = await client.guilds.fetch('827888294100074516');
 
-    const channels = await guild.channels.fetch();
+    //const channels = await guild.channels.fetch();
+    const channels = guild.channels.cache;
 
     for (const [channelId, channel] of channels) {
-      if (channel.type === ChannelType.GuildText || channel.type === ChannelType.GuildVoice) {
+      if (channel && (channel.type === ChannelType.GuildText || channel.type === ChannelType.GuildVoice)) {
         try {
+
+          // if (!channel.permissionsFor(guild.members.me)?.has([
+          //     PermissionFlagsBits.ViewChannel,
+          //     PermissionFlagsBits.SendMessages])){
+          //   console.log(`Checking ${channel.name} -- bot doesn't have access.`);
+          //   continue;
+          // }
 
           const role = await guild.roles.fetch('836590097318019092');
           const permissions = channel.permissionsFor(role);
@@ -740,6 +748,13 @@ module.exports.spamscan = async function(client, force) {
                   if (isSpam) {
 										console.log(`Invitation spam message detected and deleted in ${channel.name}.`);
                     await message.delete().catch(err => console.log("Failed to delete invitation spam: " + err));
+
+                    if (message.member && !message.member.isCommunicationDisabled()) {
+                      message.member
+                        .timeout(60 * 60 * 1000, 'Posted known scam/spam material.')
+                        .catch(err => console.log('Failed to timeout member:' + err));
+                    }
+
                     deleted = true;
                     break;
                   }
@@ -772,6 +787,13 @@ module.exports.spamscan = async function(client, force) {
                   if (isSpamImage && imageHash !== null) {
 										console.log(`Image spam message detected and deleted in ${channel.name}.`);
                     await message.delete().catch(err => console.log("Failed to delete image spam: " + err));
+
+                    if (message.member && !message.member.isCommunicationDisabled()) {
+                      message.member
+                        .timeout(60 * 60 * 1000, 'Posted known scam/spam material.')
+                        .catch(err => console.log('Failed to timeout member:' + err));
+                    }
+
                     break;
                   }
                 }

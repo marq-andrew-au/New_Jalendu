@@ -16,13 +16,20 @@ const dns = require('node:dns');
 dns.setDefaultResultOrder('ipv4first');
 
 const { Agent } = require('undici');
+//
+// const makeAgent = (Agent) => new Agent({
+//   keepAlive: true,
+//   maxSockets: 100,
+//   scheduling: 'fifo'
+// });
 
-const makeAgent = (Agent) => new Agent({
-  keepAlive: true,
-  maxSockets: 100,
-  scheduling: 'fifo'
-});
-
+// const https = require('node:https');
+//
+// const makeAgent = () => new https.Agent({
+//   keepAlive: true,
+//   maxSockets: 100,
+//   scheduling: 'fifo'
+// });
 
 console.log('Creating Client');
 
@@ -64,16 +71,16 @@ const client = new Client({
 		Partials.Channel,
 		Partials.Reaction,
 	],
- 	rest: {
-    	timeout: 15_000, // Aborts any stuck REST request after 15 seconds
-    	agent: new Agent({
-      		connections: 100,
-      		keepAliveTimeout: 10_000,
-      		connect: {
-        		timeout: 10_000, // Fails fast if the initial connection hangs
-      		},
-    	}),
-  	},
+	rest: {
+    timeout: 15_000, // Aborts any stuck REST request after 15 seconds
+    agent: new Agent({
+      connections: 100,
+      keepAliveTimeout: 10_000,
+      connect: {
+        timeout: 10_000, // Fails fast if the initial connection hangs
+      },
+    }),
+  },
 });
 
 
@@ -154,7 +161,7 @@ function getElapsedTime(start, end) {
 
 console.time('Total Login Time');
 
-client.once(Events.ClientReady, (readyClient) => {
+client.once(Events.ClientReady, async (readyClient) => {
 	console.timeEnd('Total Login Time');
 
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
@@ -207,9 +214,10 @@ client.once(Events.ClientReady, (readyClient) => {
 
 	let downtime = (db.db.bot_restart_time - db.db.bot_heartbeat_time) / (1000 * 60);
 
-	const bot_commands = client.channels.cache.get('834013095805452318');
+	const bot_commands = await client.channels.cache.get('834013095805452318');
+	const owner = await client.users.fetch('679465390841135126');
 
-	bot_commands.send(`${username} has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
+	owner?.send(`${username} has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
 
 	client.user.setUsername(username);
 
@@ -392,15 +400,18 @@ client.on('messageCreate', async message => {
 			else if (message.content.startsWith('#p')) {
 				anon(client,message,'1287492763268681831');
 			}
-			else if (message.content.startsWith('#refresh stats')) {
-				maint.vcstats(client, true);
-			}
-			else if (message.content.startsWith('#spam')) {
-				maint.spamdata(message);
-			}
 			else {
-			  message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel  or #p for the polls channel.`).catch(err => console.log(err));
+				message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel or #p for the polls channel.`).catch(err => console.log(err));
 			}
+		}
+		else if (message.content.startsWith('.refresh stats')) {
+			maint.vcstats(client, true);
+		}
+		else if (message.content.startsWith('.spamscan')) {
+			maint.spamscan(client, true);
+		}
+		else if (message.content.startsWith('.spam')) {
+			maint.spamdata(message);
 		}
 		else {
 			message.reply(`Hello ${message.author}. I am a bot. I only understand what I have been programmed to understand. I don't understand your message.`).catch(err => console.log(err));
