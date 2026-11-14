@@ -10,26 +10,19 @@ if (version === 'test') {
 	token = testtoken;
 }
 
+function reviver(key, value) {
+  if (typeof value === "string" && key.includes('time')) {
+    return new Date(value);
+  }
+  return value;
+}
+
 const https = require('node:https');
 
 const dns = require('node:dns');
 dns.setDefaultResultOrder('ipv4first');
 
 const { Agent } = require('undici');
-//
-// const makeAgent = (Agent) => new Agent({
-//   keepAlive: true,
-//   maxSockets: 100,
-//   scheduling: 'fifo'
-// });
-
-// const https = require('node:https');
-//
-// const makeAgent = () => new https.Agent({
-//   keepAlive: true,
-//   maxSockets: 100,
-//   scheduling: 'fifo'
-// });
 
 console.log('Creating Client');
 
@@ -100,7 +93,11 @@ client.on('shardReady', (shardId) => {
   console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
 });
 
-const fs = require('fs');
+//const fs = require('fs');
+
+const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+
+mkdirSync('./data', { recursive: true });
 
 console.log('Loading DB');
 
@@ -159,6 +156,16 @@ function getElapsedTime(start, end) {
   };
 }
 
+let timers;
+try {
+  timers = JSON.parse(readFileSync('./data/timers.json', 'utf8'), reviver);
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err; // Re-throw if the JSON is corrupted or permissions fail
+  timers = {};
+}
+
+console.log(timers);
+
 console.time('Total Login Time');
 
 client.once(Events.ClientReady, async (readyClient) => {
@@ -166,58 +173,20 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
 
-	db.db.bot_restart_time = new Date();
+	timers.bot_restart_time = new Date();
 
-	if(!Object.hasOwn(db.db,'bot_heartbeat_time')) {
-		db.db.bot_heartbeat_time = new Date();
+	if(!Object.hasOwn(timers,'bot_heartbeat_time')) {
+		timers.bot_heartbeat_time = new Date();
   }
 
-	// db.db.spamdata =
-	// [
-	//   { type: 'Invite', inviteLink: 'discord.gg/MC57wTZPaN' },
-	//   { type: 'Invite', inviteLink: 'MC57wTZPaN' },
-	//   {
-	//     type: 'image',
-	//     imageName: 'image.jpg',
-	//     imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349181333574/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=f5034893b0f4b14fc30dd6eb5c9223b8223293a7085f444e5962fe827f3ed316&',
-	//     imageSize: 91184,
-	//     imageType: 'image/jpeg',
-	//     imageHash: '4bde1cd94ef2783d54d72cf22054eebb96ca53942f95c63bf1c898c017818b89'
-	//   },
-	//   {
-	//     type: 'image',
-	//     imageName: 'image.jpg',
-	//     imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349554495558/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=820586b7eb23dea55f4a9fb69204178720c596e4774bda76f3c4d87bf301a67d&',
-	//     imageSize: 88705,
-	//     imageType: 'image/jpeg',
-	//     imageHash: '1ebe26b7afc13eefd3eeebba9f66f84ad42d88c9c3eb7d24ba7da4af6e937c34'
-	//   },
-	//   {
-	//     type: 'image',
-	//     imageName: 'image.jpg',
-	//     imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995349986517012/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=cd24cf8d52d110816f89be370a3763b346063eb9864d4c32ae087805a5e185b2&',
-	//     imageSize: 76782,
-	//     imageType: 'image/jpeg',
-	//     imageHash: 'e6dea8180b678ed96c4d298591f5fd9e521139af5563242a8a16eb2c233489ef'
-	//   },
-	//   {
-	//     type: 'image',
-	//     imageName: 'image.jpg',
-	//     imageURL: 'https://cdn.discordapp.com/attachments/878067707889713193/1561995350372524042/image.jpg?ex=6ae0f2c7&is=6adfa147&hm=d1fe05c26ef3c34c55538cf90c937b73a24b0b6fbafea6face54b0cea7ff797c&',
-	//     imageSize: 96325,
-	//     imageType: 'image/jpeg',
-	//     imageHash: '3cd0b6d0e9dabf7f1c38dd9502f33138364ad8334d1508a46d3a26deb8980dae'
-	//   }
-	// ];
+	writeFileSync('./data/timers.json', JSON.stringify(timers));
 
-	db.save = true;
-
-	let downtime = (db.db.bot_restart_time - db.db.bot_heartbeat_time) / (1000 * 60);
+	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000 * 60);
 
 	const bot_commands = await client.channels.cache.get('834013095805452318');
 	const owner = await client.users.fetch('679465390841135126');
 
-	owner?.send(`${username} has restarted at ${db.db.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
+	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
 
 	client.user.setUsername(username);
 
@@ -259,14 +228,14 @@ client.once(Events.ClientReady, async (readyClient) => {
 		vcmon.check_camera_on(client);
 		heartbeat();
 
-		db.db.bot_heartbeat_time = new Date();
+		timers.bot_heartbeat_time = new Date();
+	  writeFileSync('./data/timers.json', JSON.stringify(timers));
 	}, checkthe_interval);
 
 	checkminutes = 10;
 	checkthe_interval = checkminutes * 60 * 1000;
 
 	setInterval(function() {
-		db.save = true;
 		maint.spamscan(client, false);
 	}, checkthe_interval);
 
@@ -300,11 +269,11 @@ function shuffle(array) {
 }
 
 
-var fileContent = fs.readFileSync('./data/neutralNames.json');
+var fileContent = readFileSync('./data/neutralNames.json');
 let neutralNames = JSON.parse(fileContent);
 //neutralNames.neutralNames = shuffle(neutralNames.neutralNames);
 
-fileContent = fs.readFileSync('./data/aliases.json');
+fileContent = readFileSync('./data/aliases.json');
 let aliases = JSON.parse(fileContent);
 
 const thirtyDaysAgo = new Date();
@@ -332,7 +301,7 @@ async function anon(client,message,channelid){
 
 	const jsonData = JSON.stringify(data, null, 2);
 
-  fs.writeFile('./data/aliases.json', JSON.stringify(aliases, null, 2), 'utf8', (err) => {
+  writeFileSync('./data/aliases.json', JSON.stringify(aliases, null, 2), 'utf8', (err) => {
     if (err) {
       console.error("An error occurred while writing JSON Object to File.", err);
       return;
@@ -404,13 +373,43 @@ client.on('messageCreate', async message => {
 				message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel or #p for the polls channel.`).catch(err => console.log(err));
 			}
 		}
+		else if (message.content.startsWith('.relay')) {
+			if(!moderator){
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
+
+			const content = message.content.trim();
+			const match = content.split(/\s+/)[1]?.match(/^(?:<#)?(\d{17,20})>?$/);
+			const channelId = match?.[1];
+
+			if (!channelId) {
+  			return message.reply("Please provide a valid channel ID or mention.").catch(err => console.log(err));
+			}
+
+			const channel = await client.channels.fetch(channelId).catch(() => null);
+
+			if (!channel) {
+				return message.reply(`Channel ${channelId} not found or inaccessible by me.`).catch(() => null);
+			}
+
+      channel.send(content.replace(/^\S+\s+\S+\s*/, "")).catch(() => null);
+		}
 		else if (message.content.startsWith('.refresh stats')) {
+			if(!moderator){
+			  message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
 			maint.vcstats(client, true);
 		}
 		else if (message.content.startsWith('.spamscan')) {
+			if(!moderator){
+				message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
 			maint.spamscan(client, true);
 		}
 		else if (message.content.startsWith('.spam')) {
+			if(!moderator){
+				message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
 			maint.spamdata(message);
 		}
 		else {
@@ -564,7 +563,7 @@ client.on('messageCreate', async message => {
 			return;
 		}
 
-		var fileContent = fs.readFileSync('./data/welcome.json');
+		var fileContent = readFileSync('./data/welcome.json');
 		welcome = JSON.parse(fileContent);
 
 		const landing_zone = client.channels.cache.get('851056727419256902');
@@ -777,8 +776,6 @@ function quit(sig){
   db.save = true;
   db.filesave();
   qotd.qotd('tojson');
-  //fs.appendFileSync('./logs/restarts.log', sig + ' ' + common_code.ts() + '\n');
-  //console.log('/n' + filename + 'bye bye');
   process.exit();
 }
 
