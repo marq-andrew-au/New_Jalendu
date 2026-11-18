@@ -1,8 +1,12 @@
+let { version } = require('../environment.json');
+
+let { ids } = require('../config.json');
+
 const fs = require('fs');
 
 //const { MessageEmbed } = require('discord.js');
 
-const { EmbedBuilder } = require('discord.js');
+const { EmbedBuilder, MessageType } = require('discord.js');
 
 const db = require('../code/text_database.js');
 
@@ -30,21 +34,24 @@ module.exports.data = {
   badids: []
 }
 
-module.exports.violators = {};
+async function delmsg(message) {
+  if (!message) return;
 
-const verifiedRole = '836590097318019092';
-const newcomerRole = '851071523543973928';
-const memberRole = '888303776451149844';
-const mutedRole = '875625871967404063';
-const badidRole = '1296347199914901516';
-const remindedRole = '877784942107578438';
-const spokeRole = '877790440106123315';
-const kickedRole = '877790440106123315';
+  await message.delete()
+    .then(msgx => console.log(`Deleted message from ${msgx.author?.username}`))
+    .catch(err => {
+      if (err?.code === 10008) return; // Message already deleted
+      console.log('Failed to delete message:\n' + err);
+    });
+}
+
+module.exports.violators = {};
 
 module.exports.setup = function() {
   var fileContent = fs.readFileSync('./data/data.json');
   data = JSON.parse(fileContent);
 }
+
 
 module.exports.welcomeDM = function(member, client, test = false) {
   var fileContent = fs.readFileSync('./data/messages.json');
@@ -55,21 +62,11 @@ module.exports.welcomeDM = function(member, client, test = false) {
   var memberintro;
 
   if (test) {
-    memberintro = client.channels.cache.get('871627629831290920');
+    memberintro = client.channels.cache.get(ids.channels.test_landingZone);
   }
   else {
-    memberintro = client.channels.cache.get('833559519611060244');
+    memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
   }
-
-  //memberintro.send(`Please welcome ${member}.`);
-
-  // const embed = new MessageEmbed()
-  // .setColor(0x00ffff)
-  // .setThumbnail(member.displayAvatarURL({ format: 'png' }))
-  // .addField('\u200B', `Welcome ${member}.`, true)
-  // .addField('\u200B', `${member}, when you get a chance, set your <#828724253938942014> so you can see all the channels and review the <#827891914216177685>.`, true);
-  //
-  // memberintro.send({ embeds: [embed] }).catch(err => { console.log(err) });
 }
 
 
@@ -210,8 +207,6 @@ module.exports.test = function(msglc) {
 
   let urlrx1 = new RegExp("$(http:\/\/|https:\/\/|ftp:\/\/|email:\/\/|file:\/\/)?([a-z0-9]+\.?)+");
 
-  //let urlrx2 = new RegExp("([a-z0-9]+\.)+(com|co|org|edu|gov|biz|info)$");
-
   let urlrx2 = new RegExp("([a-z0-9]+\.)+(com|co|org|edu|gov|biz|info|js|gif|png|jpg|jpeg)$");
 
   let words = msglc.string.split(' ');
@@ -230,126 +225,48 @@ module.exports.test = function(msglc) {
 }
 
 
-module.exports.monitor_test = function(msglc) {
-  result = new Object();
-  result.quoted = false;
+module.exports.verify = async function (client, member, agerole) {
+  if (member.roles.cache.has(ids.roles.verified)) return;
 
-  for (let i = 0; i < data.homophobic.length; i++) {
+  const previousmember = member.roles.cache.has(ids.roles.member);
 
-    found = msglc.normal.indexOf(data.homophobic[i]);
-    qfound = msglc.normal.indexOf('"' + data.homophobic[i] + '"');
+  const rolesToRemove = [
+    ids.roles.newcomer,
+    ids.roles.newcomerMuted,
+    ids.roles.newcomerBadid,
+    ids.roles.newcomerReminded,
+    ids.roles.newcomerSpoke,
+    ids.roles.newcomerKicked,
+  ];
 
-    if (found > -1) {
-      if (!this.except(msglc.normal, data.homophobic[i])) {
-        result.type = 'homophobic language';
-        result.rule = data.homophobic[i];
-        if (qfound > -1 && qfound == (found - 1)) {
-          result.quoted = true
-        }
+  const rolesToAdd = [
+    ids.roles.verified,
+    ids.roles.member,
+  ];
 
-        return result;
-      }
-    }
+  if (agerole) {
+    // Handles both a Role object and a raw role ID string
+    rolesToAdd.push(agerole.id ?? agerole);
   }
 
-  for (let i = 0; i < data.racist.length; i++) {
-    found = msglc.normal.indexOf(data.racist[i]);
-    qfound = msglc.normal.indexOf('"' + data.racist[i] + '"');
+  // Calculate the exact final list of role IDs for a single API request
+  const updatedRoles = new Set(member.roles.cache.keys());
+  rolesToRemove.forEach((id) => updatedRoles.delete(id));
+  rolesToAdd.forEach((id) => updatedRoles.add(id));
 
-    if (found > -1) {
-      if (!this.except(msglc.normal, data.racist[i])) {
-        result.type = 'racist language';
-        result.rule = data.racist[i];
-        if (qfound > -1 && qfound == (found - 1)) {
-          result.quoted = true
-        }
-        return result;
-      }
-    }
-  }
-
-  for (let i = 0; i < data.profane.length; i++) {
-    if (msglc.normal.includes(data.profane[i])) {
-      if (!this.except(msglc.normal, data.profane[i])) {
-        result.type = 'profanity';
-        result.rule = data.profane[i];
-        return result;
-      }
-    }
-  }
-
-  if (msglc.string.length > 2200) {
-    result.type = 'excessive length';
-    result.rule = msglc.string.length;
-    return result;
-  }
-
-  if (msglc.string.length > 40 && msglc.uppercase) {
-    result.type = 'all upper case';
-    result.rule = msglc.string.length;
-    return result;
-  }
-
-
-  let urlrx1 = new RegExp("$(http:\/\/|https:\/\/|ftp:\/\/|email:\/\/|file:\/\/)?([a-z0-9]+\.?)+");
-
-  let urlrx2 = new RegExp("([a-z0-9]+\.)+(com|co|org|edu|gov|biz|info|gg)$");
-
-  let words = msglc.string.split(' ');
-
-  for (let i = 0; i < words.length; i++) {
-    if (urlrx1.test(words[i]) || urlrx2.test(words[i])) {
-      result.type = 'URL or file links';
-      result.rule = words[i];
-      return result;
-    }
-  }
-
-  result.type = 'none';
-  result.rule = 'none';
-  return result;
-}
-
-
-module.exports.verify = function(client,member,agerole){
-
-  const guild = client.guilds.cache.get('827888294100074516');
-
-  if (member.roles.cache.has(verifiedRole)) {
-  }
-  else {
-    let previousmember = member.roles.cache.has(memberRole);
-
-    let role = guild.roles.cache.get(verifiedRole);
-    member.roles.add(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(newcomerRole);
-    member.roles.remove(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(memberRole);
-    member.roles.add(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(mutedRole);
-    member.roles.remove(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(badidRole);
-    member.roles.remove(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(remindedRole);
-    member.roles.remove(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(spokeRole);
-    member.roles.remove(role).catch(err => console.log(err));
-    role = guild.roles.cache.get(kickedRole);
-    member.roles.remove(role).catch(err => console.log(err));
-
-    if (agerole){
-      member.roles.add(agerole).catch(err => console.log(err));
-    }
-
-    this.welcomeembed(client,member,previousmember);
-
+  try {
+    await member.roles.set([...updatedRoles]);
+    this.welcomeembed(client, member, previousmember);
     this.message_cleanup(client);
+  } catch (err) {
+    console.error('Failed to update member roles during verification:', err);
   }
-}
+};
+
 
 
 module.exports.welcomeembed = function(client,member,previousmember){
-  memberintro = client.channels.cache.get('833559519611060244');
+  memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
 
   if (previousmember) {
     const welcome = new EmbedBuilder()
@@ -357,7 +274,7 @@ module.exports.welcomeembed = function(client,member,previousmember){
       .setThumbnail(member.user.displayAvatarURL({ format: 'png' }))
       .addFields(
         { name: '\u200B', value: `Welcome back ${member}.`, inline: true },
-        { name: '\u200B', value: `You may have to reset some of your <#828724253938942014> so you can see all of the channels. Also please review the <#827891914216177685> since it might have changed.`, inline: true },
+        { name: '\u200B', value: `You may have to reset some of your <#${ids.channels.roles}> so you can see all of the channels. Also please review the <#${ids.channels.etiquette}> since it might have changed.`, inline: true },
       )
       .setTimestamp();
 
@@ -369,7 +286,7 @@ module.exports.welcomeembed = function(client,member,previousmember){
       .setThumbnail(member.user.displayAvatarURL({ format: 'png' }))
       .addFields(
         { name: '\u200B', value: `Welcome ${member}.`, inline: true },
-        { name: '\u200B', value: `When you get a chance, set your <#828724253938942014> so you can see all of the channels. Also please review the <#827891914216177685>.`, inline: true },
+        { name: '\u200B', value: `When you get a chance, set your <#${ids.channels.roles}> so you can see all of the channels. Also please review the <#${ids.channels.etiquette}>.`, inline: true },
       )
       .setTimestamp();
 
@@ -388,7 +305,7 @@ module.exports.autoverify = async function(client,member){
   i = db.db.autoverify.findIndex(xav => xav.userid === member.id);
 
   if(i > -1){
-    guild = client.guilds.cache.get('827888294100074516');
+    guild = client.guilds.cache.get(ids.gayMenMeditating);
     try {
       member = await guild.members.fetch(db.db.autoverify[i].userid);
       console.log(JSON.stringify(member,null,2));
@@ -424,18 +341,20 @@ module.exports.automod = async function(message, test = false) {
   let pfx;
 
   if (test) {
-    mods = message.client.channels.cache.get('871628022388764672');
-    dels = message.client.channels.cache.get('871628022388764672');
+    mods = message.client.channels.cache.get(ids.channels.test_systemMessages);
+    dels = message.client.channels.cache.get(ids.channels.test_systemMessages);
     pfx = 'test_';
+    if(message.member.roles.cache.has(ids.roles.test_verified)){
+      return {type:"already verified",rule:"none",selfie:"not-required"};
+    }
   }
   else {
-    mods = message.client.channels.cache.get('827889605994872863');
-    dels = message.client.channels.cache.get('874900065142046720');
+    mods = message.client.channels.cache.get(ids.channels.systemMessages);
+    dels = message.client.channels.cache.get(ids.channels.landingZoneLog);
     pfx = '';
-  }
-
-  if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}verified`)) {
-    return {type:"verified",rule:"none",selfie:"not-required"};
+    if(message.member.roles.cache.has(ids.roles.verified)){
+      return {type:"already verified",rule:"none",selfie:"not-required"};
+    }
   }
 
   if (!Object.hasOwn(this.violators, message.author.id)) {
@@ -444,22 +363,31 @@ module.exports.automod = async function(message, test = false) {
     this.violators[message.author.id].username = message.author.username;
   }
 
-  const nsrole = message.guild.roles.cache.find(rolen => rolen.name === 'newcomer-spoke');
+  const nsrole = message.guild.roles.cache.get(ids.roles.newcomerSpoke);
   message.member.roles.add(nsrole).catch(err => console.log(err));
 
-  const ncrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer`);
-  const nmrole = message.guild.roles.cache.find(rolen => rolen.name === `${pfx}newcomer-muted`);
+  let ncrole;
+  let nmrole;
+
+  if (test) {
+    ncrole = message.guild.roles.cache.get(ids.roles.test_newcomer);
+    nmrole = message.guild.roles.cache.get(ids.roles.test_newcomerMuted);
+  } else {
+    ncrole = message.guild.roles.cache.get(ids.roles.newcomer);
+    nmrole = message.guild.roles.cache.get(ids.roles.newcomerMuted);
+  }
+
 
   if (message.embeds.length > 0) {
     const sentMessage = await message.reply("Messages with embeds are not allowed in this channel.").catch(err => console.log(err));
     await message.author.send("Messages with embeds are not allowed in Gay+ Men Meditating #landing-zone.").catch(err => console.log(err));
 
-    message.delete().catch(err => console.log(err));
+    await delmsg(message);
 
     this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
 
-    setTimeout(() => {
-      sentMessage.delete().catch(err => console.log(err));
+    setTimeout(async () => {
+      await delmsg(sentMessage);
     }, 5000);
 
     dels.send(`${message.author} tried to post a message with embeds.`).catch(err => console.log(err));
@@ -472,12 +400,12 @@ module.exports.automod = async function(message, test = false) {
     const sentMessage = await message.reply("Messages with attachments are not allowed in this channel.").catch(err => console.log(err));
     await message.author.send("Messages with attachments are not allowed in Gay+ Men Meditating #landing-zone.").catch(err => console.log(err));
 
-    message.delete().catch(err => console.log(err));
+    await delmsg(message);
 
     this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
 
-    setTimeout(() => {
-      sentMessage.delete().catch(err => console.log(err));
+    setTimeout(async () => {
+      await delmsg(sentMessage);
     }, 5000);
 
     dels.send(`${message.author} tried to post a message with attachments.`).catch(err => console.log(err));
@@ -495,9 +423,9 @@ module.exports.automod = async function(message, test = false) {
     await message.member.roles.remove(ncrole).catch(err => console.log(err));
   }
 
-  if (message.member.roles.cache.some(rolen => rolen.name === `${pfx}newcomer-muted`)) {
+  if (nmrole && message.member.roles.cache.has(nmrole.id)) {
     await member.roles.remove(ncrole).catch(err => console.log(err));
-    await message.delete().catch(err => console.log(err));
+    await delmsg(message);
     return {type:"muted",rule:"none",selfie:"not-required"};
   }
 
@@ -539,7 +467,7 @@ module.exports.automod = async function(message, test = false) {
   let agerole = null;
 
   if (memberdb.memberdb[message.author.id].detectedage > 17){
-    agerole = message.guild.roles.cache.get('828732299390353448');
+    agerole = message.guild.roles.cache.get(ids.roles.age18);
     console.log(`Calculated age role: ${agerole.name}`);
   }
 
@@ -565,7 +493,7 @@ module.exports.automod = async function(message, test = false) {
 
     this.verify(message.client,message.member,agerole);
 
-    message.delete().catch(err => console.log(err));
+    await delmsg(message);
 
     this.welcomeDM(message.author, message.client);
 
@@ -579,9 +507,7 @@ module.exports.automod = async function(message, test = false) {
     return automod;
   }
 
-  message.delete()
-    .then(msgx => console.log(`Deleted message from ${msgx.author.username}`))
-    .catch(err => console.log(err));
+  await delmsg(message);
 
   mods.send(`${message.author} wrote ${automod.type} in ${message.channel.name} and their message was deleted.`).catch(err => console.log(err));
 
@@ -602,11 +528,6 @@ module.exports.automod = async function(message, test = false) {
       message.author.send(messages.muted.content).catch(err => console.log(err));
 
       if (automod.type === 'homophobic language') {
-          // const embed = new MessageEmbed()
-          // .setColor(0x00ffff)
-          // .addField('\u200B', `[Click here for more information!](https://jalendu.marqandrew.repl.co/ga?id=${message.author.id}&tag=${message.author.tag})`);
-          //
-          // message.author.send({ embeds: [embed] }).catch(console.error);
       }
 
       message.author.send(messages.muted_end.content).catch(err => console.log(err));
@@ -665,83 +586,84 @@ module.exports.message_cleanup = async function(client, output) {
 
   var cleanup_log = '';
 
-  const landing_zone = client.channels.cache.get('851056727419256902');
+  const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
-  const bot_heartbeat = client.channels.cache.get('1296694268202844180');
+  try {
+    const messages = await landing_zone.messages.fetch({ limit: 100 });
 
-  //const nowx = new Date();
-
-  //bot_heartbeat.send('<:heart_rainbow_flag:880767689017155635> ' + nowx.toISOString()).catch(err => console.log(err));
-
-  await landing_zone.messages.fetch({ limit: 100 }).then(messages => {
-    messages.forEach(message => {
-      if (message.type === 'CHANNEL_PINNED_MESSAGE') {
-        cleanup_log = cleanup_log + 'CHANNEL_PINNED_MESSAGE deleted';
-        message.delete().catch(err => console.log(err));
+    for (const message of messages.values()) {
+      // 1. Delete pinned system notifications (v14 enum)
+      if (message.type === MessageType.ChannelPinnedMessage) {
+        cleanup_log += '\nCHANNEL_PINNED_MESSAGE deleted';
+        await delmsg(message);
+        continue;
       }
-      else if (message.embeds[0]) {
-        if (message.embeds[0].title === 'Gay+ Men Meditating') {
-        }
+
+      // 2. Skip specific embed or bot messages
+      if (message.embeds[0]?.title === 'Gay+ Men Meditating' || message.author.bot) {
+        continue;
       }
-      else if (message.author.bot) {
-      }
-      else if (!message.pinned) {
 
-        currenttime = new Date();
-        const age = new Date(currenttime - message.createdTimestamp) / (24 * 60 * 60 * 1000);
+      // 3. Process unpinned user messages
+      if (!message.pinned) {
+        const ageInDays = (Date.now() - message.createdTimestamp) / (24 * 60 * 60 * 1000);
+        cleanup_log += `\nMessage by ${message.author} "${message.content.substring(0, 50)}"`;
 
-        cleanup_log = cleanup_log + `\nMessage by ${message.author} "${message.content.substring(0, 50)}"`;
-
-        if (age > 3) {
-
-          cleanup_log = cleanup_log + '-is more than 3 days old - delete.';
-          message.delete().catch(err => console.log(err));
+        if (ageInDays > 3) {
+          cleanup_log += ' - is more than 3 days old - delete.';
+          await delmsg(message);
+          continue; // Stop here so we don't try to delete it twice
         }
 
-        const author = message.author.id;
         const mention = message.mentions.users.first();
 
-        message.guild.members.fetch(author).then(member => {
-          if (member.roles.cache.some(rolen => rolen.name === 'moderator')) {
-            cleanup_log = cleanup_log + '\n- is from a moderator - check mentions:';
+        try {
+          const member = await message.guild.members.fetch(message.author.id);
+
+          if (member.roles.cache.has(ids.roles.test_verified)) {
+            continue; // Or handle testverifiedRole as needed
+          }
+
+          if (member.roles.cache.has(ids.roles.moderator)) {
+            cleanup_log += '\n- is from a moderator - check mentions:';
+
             if (mention) {
-              message.guild.members.fetch(mention).then(mention => {
-                if (mention.roles.cache.some(rolen => rolen.name === 'moderator')) {
-                  cleanup_log = cleanup_log + '\n- - mentions a moderator - wait.';
+              try {
+                const mentionedMember = await message.guild.members.fetch(mention.id);
+
+                if (mentionedMember.roles.cache.has(ids.roles.moderator)) {
+                  cleanup_log += '\n- - mentions a moderator - wait.';
+                } else if (mentionedMember.roles.cache.has(ids.roles.verified)) {
+                  cleanup_log += '\n- - mentions a verified member - delete.';
+                  await delmsg(message);
+                } else {
+                  cleanup_log += '\n- - mentions an unverified newcomer - wait.';
                 }
-                else if (mention.roles.cache.some(rolen => rolen.name === 'verified')) {
-                  cleanup_log = cleanup_log + '\n- - mentions a verified member - delete.';
-                  message.delete().catch(err => console.log(err));
-                }
-                else {
-                  cleanup_log = cleanup_log + '\n- - mentions an unverified newcomer - wait.';
-                }
-              })
-              .catch(err => {
-                cleanup_log = cleanup_log + '\n- - mentions an non-member - delete.';
-                message.delete().catch(err => console.log(err));
-              });
+              } catch {
+                cleanup_log += '\n- - mentions a non-member - delete.';
+                await delmsg(message);
+              }
             }
+          } else if (member.roles.cache.has(ids.roles.verified)) {
+            cleanup_log += '\n- is from a verified member - delete.';
+            await delmsg(message);
+          } else if (member.roles.cache.has(ids.roles.newcomerMuted)) {
+            cleanup_log += '\n- is from a muted newcomer - delete.';
+            await delmsg(message);
+          } else {
+            cleanup_log += '\n- is from an unverified newcomer - wait.';
           }
-          else if (member.roles.cache.some(rolen => rolen.name === 'verified')) {
-            cleanup_log = cleanup_log + '\n- is from a verified member - delete.';
-            message.delete().catch(err => console.log(err));
-          }
-          else if (member.roles.cache.some(rolen => rolen.name === 'newcomer-muted')) {
-            cleanup_log = cleanup_log + '\n- is from a muted newcomer - delete.';
-            message.delete().catch(err => console.log(err));
-          }
-          else {
-            cleanup_log = cleanup_log + '\n- is from an unverified newcomer - wait.';
-          }
-        })
-        .catch(err => {
-          cleanup_log = cleanup_log + '\n- is from a non-member - delete.';
-          message.delete().catch(err => console.log(err));
-        });
+        } catch {
+          // Only triggers if author actually left the server (Unknown Member)
+          cleanup_log += '\n- is from a non-member - delete.';
+          await delmsg(message);
+        }
       }
-    });
-  }).catch(err => { console.log(err) });
+    }
+  } catch (err) {
+    console.log(err);
+  }
+
 
   if (cleanup_log) {
     cleanup_log = '__Landing zone message cleanup__' + cleanup_log;
@@ -766,7 +688,7 @@ module.exports.data = function(message) {
   const list = args[2];
   const term = args.slice(3).join(' ');
 
-  const log = message.client.channels.cache.get('874900065142046720');
+  const log = message.client.channels.cache.get(ids.channels.landingZoneLog);
 
   let reply = '';
 
@@ -935,413 +857,4 @@ module.exports.data = function(message) {
   else {
     message.reply(`unknown command '${command}'`).catch(err => console.log(err));
   }
-}
-
-
-module.exports.monitors = {};
-
-module.exports.monitoring = function(message) {
-
-  const monitor_log = message.client.channels.cache.get('1079913414236852254');
-
-  const sitting_times = message.client.channels.cache.get('834018953834922005');
-
-  //const mods = message.client.channels.cache.get('837570108745580574');
-  const mods = message.client.channels.cache.get('875696170448613417');
-
-  const ignored_channels = ['851056727419256902', '828722989750026250', '887168812632391740', '887168976742912001', '827889605994872863', '1077328400068378654', '827891914216177685', '828724253938942014', '837570108745580574', '874900065142046720', '1079913414236852254', '893381267364663386', '856721735600439306', '880223898413695046'];
-
-  const bot_commands = ['add', 'del', 'vccam', 'vcr10'];
-
-  const command = message.content.split(' ')[0];
-
-  if (message.author.bot) {
-    if (message.author.id === '882824571143721040' && message.channel.id === '1079913414236852254' && bot_commands.includes(command)) {
-    }
-    else {
-      return;
-    }
-  }
-
-  db.get('monitors')
-  .then(value => {
-    this.monitors = JSON.parse(value, reviver);
-
-    if (message.channel.id === '1079913414236852254') {
-      let command = message.content.split(' ')[0].toLowerCase();
-
-      if (command === 'add') {
-        let mention = message.mentions.users.first();
-
-        if (!mention) {
-          if (!message.author.bot) {
-            message.reply('You have to mention someone');
-          }
-        }
-        else {
-          if (this.monitors[mention.id]) {
-            if (!message.author.bot) {
-              message.reply(`<@${mention}> was already being monitored`);
-            }
-          }
-          else {
-            const user = new Object();
-            user.name = mention.username;
-            user.added_time = Date.now();
-            this.monitors[mention.id] = user;
-            if (!message.author.bot) {
-              message.reply(`<@${mention}> is now being monitored`);
-            }
-          }
-        }
-      }
-      else if (command === 'del') {
-        let mention = message.mentions.users.first();
-
-        if (!mention) {
-          if (!message.author.bot) {
-            message.reply('You have to mention someone');
-          }
-        }
-        else {
-          if (this.monitors[mention.id]) {
-            delete this.monitors[mention.id];
-            if (!message.author.bot) {
-              message.reply(`${mention} was deleted from monitoring`);
-            }
-          }
-          else {
-            if (!message.author.bot) {
-              message.reply(`<@${mention}> was't being monitored`);
-            }
-          }
-        }
-      }
-      else if (command === 'list') {
-        let mention = message.mentions.users.first();
-
-        if (!mention) {
-          if (!message.content.split(' ')[1] || message.content.split(' ')[1].toLowerCase() === 'all') {
-            if (!message.author.bot) {
-              message.reply('Listed to the console.');
-              console.log(JSON.stringify(this.monitors, null, 2));
-            }
-          }
-          else {
-            if (!message.author.bot) {
-              message.reply('You have to mention someone or list all or just list');
-            }
-          }
-        }
-        else {
-          if (this.monitors[mention.id]) {
-            if (!message.author.bot) {
-              message.reply(JSON.stringify(this.monitors[mention.id], null, 2));
-            }
-          }
-          else {
-            if (!message.author.bot) {
-              message.reply(`${mention} isn't being monitored`);
-            }
-          }
-        }
-      }
-      else if (command === 'vcr10') {
-        const violation = 1 * message.content.split(' ')[10];
-        if (!isNaN(violation) && violation > 120) {
-          const camid = message.content.split(' ')[1];
-
-          if (!this.monitors[camid]) {
-            const cammer = new Object();
-            cammer.name = message.content.split(' ')[2];
-            cammer.added_time = Date.now();
-            this.monitors[camid] = cammer;
-          }
-
-          this.monitors[camid].vcr10 = (this.monitors[camid].vcr10 || 0) + 1;
-
-          monitor_log.send(`Violation (${this.monitors[camid].vcr10}) <@${camid}>, <#827891914216177685> rule 10.`).catch(console.error);
-
-          if (this.monitors[camid].vcr10 === 1) {
-              //sitting_times.send(`Reminder (${this.monitors[camid].vcr10}) <@${camid}>, <#827891914216177685> rule 10. (If you are in the nude meditation or yoga rooms, you must have your camera on, be nude, showing your face, genitals optional.)`);
-            monitor_log.send(`Reminder (${this.monitors[camid].vcr10}) <@${camid}>, <#827891914216177685> rule 10. (If you are in the nude meditation or yoga rooms, you must have your camera on, be nude, showing your face, genitals optional.)`).catch(console.error);
-          }
-          else {
-              //sitting_times.send(`Reminder (${this.monitors[camid].vcr10}) <@${camid}>, <#827891914216177685> rule 10.`);
-            monitor_log.send(`Reminder (${this.monitors[camid].vcr10}) <@${camid}>, <#827891914216177685> rule 10.`).catch(console.error);
-          }
-        }
-      }
-      else if (command === 'vccam') {
-        mention = message.mentions.users.first();
-        camid = mention.id;
-        if (this.monitors[camid]) {
-          camtime = 1 * message.content.split(' ')[9];
-          if (!isNaN(camtime)) {
-            this.monitors[camid].camtime = (this.monitors[camid].camtime || 0) + camtime;
-            if (camtime > 300 || this.monitors[camid].camtime > 600) {
-              message.reply(`<@${camid}> trusted because of cam use.`);
-              delete this.monitors[camid];
-            }
-          }
-        }
-      }
-      else {
-        if (!message.author.bot) { message.reply('Commands are add @username, del @username, list @username|all'); }
-      }
-    }
-    else if (this.monitors[message.author.id] && !ignored_channels.includes(message.channel.id)) {
-      const test = this.monitor_test(this.msglc(message));
-      monitor_log.send(`${message.channel.name}: ${message.author}\n${message.content.substring(0, 50)}\n${test.type}:${test.rule}`).catch(console.error);
-
-      this.monitors[message.author.id][test.type] = (this.monitors[message.author.id][test.type] || 0) + 1;
-
-      if (test.type === 'profanity') {
-        this.monitors[message.author.id].hits = (this.monitors[message.author.id].hits || 0) + 1;
-        this.monitors[message.author.id].profanity_warnings = (this.monitors[message.author.id].profanity_warnings || 0) + 1;
-
-        if (this.monitors[message.author.id].profanity_warnings === 1) {
-          message.reply(`Excuse me ${message.author}, please refrain from profanity (like ${test.rule}) at least until you are more familiar with the ethos of this server.`);
-          monitor_log.send(`${message.author} warned about profanity`).catch(console.error);
-        }
-        else if (this.monitors[message.author.id].profanity_warnings === 2) {
-          message.reply(`I've mentioned this before ${message.author}. Please refrain from profanity (like ${test.rule}) at least until you are more familiar with the ethos of this server. You may get a timeout if it happens again.`);
-          monitor_log.send(`${message.author} warned again about profanity`).catch(console.error);
-        }
-        else if (this.monitors[message.author.id].profanity_warnings > 2) {
-          let timeout = this.monitors[message.author.id].profanity_warnings - 2;
-          message.channel.send(`${timeout} hour timeout for ${message.author} for repeated profanity.`).catch(console.error);
-          message.member.timeout(timeout * 60 * 60 * 1000)
-          .then(() => { monitor_log.send(`${message.author} ${timeout} hour timeout for repeated profanity`); })
-          .catch(console.log);
-          message.delete().catch(err => console.log(err));
-        }
-      }
-      else if (test.type === 'homophobic language' || test.type === 'racist language') {
-        this.monitors[message.author.id].hits = (this.monitors[message.author.id].hits || 0) + 1;
-        message.channel.send(`${message.author}, racist or homophobic language from a new member raises doubts about your intentions here. You have been given a 12 hour timeout for ${test.type} so that the <@&836489212625682462> s can review your message.`).catch(console.error);
-        message.member.timeout(12 * 60 * 60 * 1000)
-        .then(() => { monitor_log.send(`${message.author} 12 hour timeout for ${test.type}`); })
-        .catch(console.log);
-        message.delete().catch(err => console.log(err));
-      }
-      else if (test.type === 'none' || test.type === 'verify') {
-        if ((this.monitors[message.author.id].none || 0) + (this.monitors[message.author.id].verify || 0) - (this.monitors[message.author.id].hits || 0) > 5) {
-          monitor_log.send(`${message.author} was trusted by use ${(this.monitors[message.author.id].none || 0)} + ${(this.monitors[message.author.id].verify || 0)} - ${(this.monitors[message.author.id].hits || 0)} > 5`).catch(console.error);
-          delete this.monitors[message.author.id];
-        }
-      }
-    }
-
-
-    db.set('monitors', JSON.stringify(this.monitors))
-    .then(() => {
-    })
-    .catch(err => {
-      console.log(err);
-    });
-  })
-.catch(err => { console.log(err) });
-}
-
-
-module.exports.monitor_maint = function(client) {
-
-  const guild = client.guilds.cache.get('827888294100074516');
-
-  const monitor_log = client.channels.cache.get('1079913414236852254');
-
-  db.get('monitors')
-  .then(value => {
-    this.monitors = JSON.parse(value, reviver);
-
-    let count = 0;
-    for (const id in this.monitors) {
-      const member = guild.members.cache.get(id);
-      count = count + 1;
-      if (!member) {
-        monitor_log.send(`<@${id}> is no longer a member so deleted`).catch(err => { console.log(err) });
-        delete this.monitors[id];
-      }
-    }
-
-    console.log(filename + `${count} members being monitored.`)
-
-    db.set('monitors', JSON.stringify(this.monitors))
-    .then(() => {
-    })
-    .catch(err => {
-      console.log(err);
-    });
-
-  })
-  .catch(err => { console.log(err) });
-}
-
-
-
-module.exports.gate = function(client, reset) {
-
-  const guild = client.guilds.cache.get('827888294100074516');
-
-  const gate = client.channels.cache.get('1083591396704915466');
-
-  gate.messages.fetch({ limit: 100 }).then(messages => {
-
-    if (reset) {
-      messages.forEach(message => {
-        message.delete().catch(console.error);
-      });
-
-      const now = new Date();
-
-      const heartbeat = '<:heart_rainbow_flag:880767689017155635> ' + now.toISOString();
-
-      const welcomeEmbed = new MessageEmbed()
-      .setColor(0x0099FF)
-      .setTitle('Welcome to Gay+ Men Meditating')
-
-      .setAuthor({ name: '\u200B', iconURL: guild.iconURL() })
-      .setDescription("G+MM is a group for gay+ (gay+bi+pan+curious+msm) male identifying adults interested in subjects including meditation, mindfulness, yoga, gay men's spirituality, embodiment, body positivity, spiritual sexuality and more.\n\nYou must be **verified age 18+** to join this group (some channels may have nudity or sex acts).\n\nVerification is handled independantly by the Ripple Verification server (link below). Contact the moderators here if for some good reason you cannot verify through Ripple.\n\nIf you are seeing this channel, you **have NOT been verified**. To know why and what you have to do to get verified, scroll down to a message below.")
-      .addFields(
-        { name: '\u200B', value: '**Server Stats (members/online) - pending**' },
-        { name: 'Verified', value: '0/0', inline: true },
-        { name: 'Unverified', value: '0/0', inline: true },
-        { name: 'Mods', value: '0/0', inline: true },
-        { name: '\u200B', value: `${heartbeat}` },
-        );
-
-      gate.send({ embeds: [welcomeEmbed] })
-      .then(gate.send('https://discord.gg/GYacNvcAUB'))
-      .catch(console.error);
-
-      //let newcomers = guild.roles.resolve('851071523543973928').members;
-
-      //client.guilds.cache.get('827888294100074516').members.cache.map(member => member.id)
-
-      guild.members.cache.forEach(member => {
-        if (member.roles.cache.has('851071523543973928')) {
-          //console.log(member);
-          this.av(client, member);
-        }
-      })
-
-      //for (const newcomer of newcomers) {
-      // guild.members.fetch(newcomer).then(member => {
-      //   console.log(member.user);
-      // });
-      //console.log(newcomer.roles.cache);
-      //}
-    }
-    else {
-
-      const header = messages.find(msg => msg.embeds[0] && msg.embeds[0].title === 'Welcome to Gay+ Men Meditating');
-
-      if (header) {
-
-        const newembed = new MessageEmbed(header.embeds[0]);
-
-        const now = new Date();
-
-        const heartbeat = '<:heart_rainbow_flag:880767689017155635> ' + now.toISOString();
-
-        const verified = header.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.find(r => r.name === 'verified')).size;
-
-        const unverified = header.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.find(r => r.name === 'newcomer')).size;
-
-        const online = header.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'verified')).size;
-
-        const unverifiedol = header.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'newcomer')).size;
-
-        const mods = header.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.find(r => r.name === 'moderator')).size;
-
-        const modsol = header.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'moderator')).size;
-
-        newembed.fields[0].value = '**Server Stats (members/online)**';
-        newembed.fields[1].value = `${verified}/${online}`;
-        newembed.fields[2].value = `${unverified}/${unverifiedol}`;
-        newembed.fields[3].value = `${mods}/${modsol}`;
-        newembed.fields[4].value = `${heartbeat}`;
-
-        header.edit({ embeds: [newembed] }).catch(console.error);
-      }
-    }
-  }).catch(err => { console.log(err) });
-}
-
-
-module.exports.av_embed = function(client, member, status) {
-
-  const gate = client.channels.cache.get('1083591396704915466');
-
-  gate.messages.fetch({ limit: 100 }).then(messages => {
-
-    messages.forEach(message => {
-      if (message.embeds[0] && message.embeds[0].fields[1] && message.embeds[0].fields[1].value === `ID ${member.id}`) {
-        message.delete().catch(console.error);
-      }
-    });
-
-    if (status) {
-      const embed = new MessageEmbed()
-      .setColor(0x00ffff)
-      .setThumbnail(member.user.displayAvatarURL({ format: 'png', size: 512, dynamic: true }))
-      .addFields(
-        { name: `\u200B`, value: `${member} ${status}` },
-        { name: `\u200B`, value: `ID ${member.id}`, inline: true }
-        );
-
-      gate.send({ embeds: [embed] }).catch(console.error);
-    }
-  });
-}
-
-
-module.exports.av = function(client, newmember) {
-
-  if (newmember.roles.cache.has('836590097318019092')) { // Verified
-    newmember.roles.remove('851071523543973928'); //newcomer
-    this.av_embed(client, newmember);
-  }
-  else {
-    if (newmember.roles.cache.has('1084402795651809290')) { // av_verified
-      if (newmember.roles.cache.has('1083545220890771486')) { // av_male
-        newmember.roles.add('836590097318019092'); // Verified
-        newmember.roles.add('828732299390353448'); //Age 18+
-        newmember.roles.add('888303776451149844'); //member
-        newmember.roles.add('897259252031291464'); //qotw
-        newmember.roles.remove('851071523543973928'); //newcomer
-        this.av_embed(client, newmember);
-
-        memberintro = client.channels.cache.get('833559519611060244');
-
-        const embed = new MessageEmbed()
-        .setColor(0x00ffff)
-        .setThumbnail(newmember.displayAvatarURL({ format: 'png' }))
-        .addFields(
-          { name: '\u200B', value: `Welcome ${newmember}.`, inline: true }
-          );
-
-        memberintro.send({ embeds: [embed] }).catch(err => { console.log(err) });
-
-      }
-      else if (newmember.roles.cache.has('1084415546679894116')) { // av_female
-        this.av_embed(client, newmember, 'You are 18+ verified as female (fem or MtoF). This is a men only group.');
-      }
-      else if (newmember.roles.cache.has('1083545220890771486')) { // av_nb
-        this.av_embed(client, newmember, 'You are 18+ verified with non-binary or fluid gender. This is a men only group. Please contact a moderator.');
-      }
-      else {
-        this.av_embed(client, newmember, 'You are 18+ verified with undefined gender. This is a men only group. Please contact a moderator.');
-      }
-    }
-    else {
-      this.av_embed(client, newmember, 'You are not 18+ verified. If you have recently been verified then send ".verify", otherwise join the Ripple Verification server (link above) and follow the instructions there.');
-    }
-  }
-}
-
-
-module.exports.gtest = function(message) {
-  return this.monitor_test(this.msglc(message));
 }

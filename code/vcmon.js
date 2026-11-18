@@ -1,4 +1,7 @@
 
+let { version } = require('../environment.json');
+
+let { ids } = require('../config.json');
 //const Database = require("@replit/database");
 
 //const db = new Database();
@@ -199,7 +202,7 @@ module.exports.usagecount = function(client, channelId, start, end, duration) {
     //return;
   }
 
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   const channel = guild.channels.cache.get(channelId);
 
@@ -255,21 +258,28 @@ module.exports.usagecount = function(client, channelId, start, end, duration) {
 }
 
 module.exports.sitting_times = function(client, member) {
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   //const sitting_times = client.channels.cache.get('834018953834922005');
-  const sitting_times = client.channels.cache.get('871627629831290920');
+  const sitting_times = client.channels.cache.get(ids.channels.test_landingZone);
 }
 
 
 module.exports.log = function(client, member) {
   //console.log('vcmon update - log');
 
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
-  const logs = client.channels.cache.get('880223898413695046');
+  let logs;
 
-  const monitor = client.channels.cache.get('1079913414236852254');
+  if(version === "prod"){
+    logs = client.channels.cache.get(ids.channels.videoChannelLogging);
+  }
+  else {
+    logs = client.channels.cache.get(ids.channels.serverStatisticsTest);
+  }
+
+  //const monitor = client.channels.cache.get('1079913414236852254');
 
   const channel = guild.channels.cache.get(member.channelId);
 
@@ -349,8 +359,8 @@ module.exports.log = function(client, member) {
 
       //console.log(JSON.stringify(session));
 
-      const meditation = ['827890804701003827', '827991599304015922'];
-      const yoga = ['878067342888808448', '1458315563930484879', '878067707889713193'];
+      const meditation = [ids.channels.meditationRoom, ids.channels.nudeMeditationRoom];
+      const yoga = [ids.channels.yogaRoom, ids.channels.nudeYogaRoom, ids.channels.yogaDemonstrationRoom];
 
       if (session.selfVideo_duration / 1000 > 300){
         if (meditation.includes(channel.id)) {
@@ -381,7 +391,7 @@ module.exports.log = function(client, member) {
       //logs.send(tab).catch(err => { console.log(err) });
     }
 
-    const vcr10_channels = ['827991599304015922', '878067707889713193', '879950904848179232'];
+    const vcr10_channels = [ids.channels.nudeMeditationRoom, ids.channels.nudeYogaRoom, ids.channels.test];
 
     for (const [cammerid, cammer] of Object.entries(this.vcmon_sessions[member.channelId])) {
       cammer_start = new Date(cammer.selfVideo_on);
@@ -433,11 +443,11 @@ module.exports.log = function(client, member) {
 
 module.exports.session_start = function(client, member) {
   //console.log('vcmon update - session_start');
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   const mem = guild.members.cache.get(member.id);
 
-  const sitting_times = client.channels.cache.get('834018953834922005');
+  const sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
 
   const channel = guild.channels.cache.get(member.channelId);
 
@@ -629,11 +639,18 @@ module.exports.update = function(client, oldmember, newmember) {
 
 
 module.exports.check_camera_on = function(client) {
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
-  const logs = client.channels.cache.get('880223898413695046');
+  let logs;
 
-  const channels = ['827890804701003827','878067342888808448','827991599304015922','878067707889713193','835771866064093184','879950904848179232'];
+  if(version === "prod"){
+    logs = client.channels.cache.get(ids.channels.videoChannelLogging);
+  }
+  else {
+    logs = client.channels.cache.get(ids.channels.serverStatisticsTest);
+  }
+
+  const channels = [ids.channels.meditationRoom,ids.channels.nudeMeditationRoom,ids.channels.otherRoom,ids.channels.yogaRoom,ids.channels.nudeYogaRoom,ids.channels.test];
 
   for(channelId in this.vcmon_sessions){
     if(channels.includes(channelId)){
@@ -643,12 +660,11 @@ module.exports.check_camera_on = function(client) {
           this.vcmon_sessions[channelId][memberId].rejoin = new Date();
         }
         joinelapsed = (new Date() - new Date(this.vcmon_sessions[channelId][memberId].rejoin)) / (1000);
-        //console.log(this.vcmon_sessions[channelId][memberId].rejoin);
         member = guild.members.cache.get(memberId);
         if(member.voice.channel && !member.voice.selfVideo && joinelapsed > 30){
           if(!this.vcmon_sessions[channelId][memberId].warned){
             this.vcmon_sessions[channelId][memberId].warned = true;
-            channel.send(`<@${memberId}> please turn your camera on. The server <#827891914216177685> requires it in this channel.`).catch(err => { console.log(err) });
+            channel.send(`<@${memberId}> please turn your camera on. The server <#${ids.channels.etiquette}> requires it in this channel.`).catch(err => { console.log(err) });
           }
           else if(!this.vcmon_sessions[channelId][memberId].removed){
             member.voice.disconnect(`Camera is required to be turned on in ${channel.name}.`).catch(err => { console.log(err) });
@@ -667,7 +683,7 @@ module.exports.check_camera_on = function(client) {
     }
 
 
-    const streamers = ['1418484258992820254'];
+    const streamers = [ids.channels.cinema];
 
     for(channelId in this.vcmon_sessions){
       if(streamers.includes(channelId)){
@@ -685,10 +701,6 @@ module.exports.check_camera_on = function(client) {
         }
       }
     }
-
-
-    //if streaming then set a flag
-    //if flag is set and no longer streaming, remove.
   }
 }
 
@@ -696,52 +708,59 @@ module.exports.check_camera_on = function(client) {
 module.exports.ping = function(client, oldState, newState) {
   if (newState.channelId && newState.channelId !== oldState.channelId) {
 
-    const sitting_times = client.channels.cache.get('834018953834922005');
+    let sitting_times;
+
+    if(version === "prod"){
+      sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
+    }
+    else {
+      sitting_times = client.channels.cache.get(ids.channels.serverStatisticsTest);
+    }
 
     let pingrole = '';
 
     //hangout-room
-    if(newState.channelId === '827888294100074520'){
-      pingrole = pingrole + '<@&1232309879260057622>';
+    if(newState.channelId === ids.channels.hangoutRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingHangoutRoom}>`;
     }
     //meditation-room
-    else if(newState.channelId === '827890804701003827'){
-      pingrole = pingrole + '<@&1232309118526689373>';
+    else if(newState.channelId === ids.channels.meditationRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingMeditationRoom}>`;
     }
     //yoga-room
-    else if(newState.channelId === '878067342888808448'){
-      pingrole = pingrole + '<@&1232309665207943168>';
+    else if(newState.channelId === ids.channels.yogaRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingYogaRoom}>`;
     }
     //yoga-demonstration-room
-    else if(newState.channelId === '1458315563930484879'){
-      pingrole = pingrole + '<@&1568481923435733052>';
+    else if(newState.channelId === ids.channels.yogaDemonstrationRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingYogaDemonstrationRoom}>`;
     }
     //scheduled-room
-    else if(newState.channelId === '827993501920657479'){
-      pingrole = pingrole + '<@&1232310035355406386>';
+    else if(newState.channelId === ids.channels.scheduledRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingScheduledRoom}>`;
     }
     //nude-meditation-rooms
-    else if(newState.channelId === '827991599304015922'){
-      pingrole = pingrole + '<@&1232310173092155464>';
+    else if(newState.channelId === ids.channels.nudeMeditationRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingNudeMeditationRoom}>`;
     }
     //nude-yoga-rooms
-    else if(newState.channelId === '878067707889713193'){
-      pingrole = pingrole + '<@&1232310305498071061>';
+    else if(newState.channelId === ids.channels.nudeYogaRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingNudeYogaRoom}>`;
     }
     //other-room
-    else if(newState.channelId === '835771866064093184'){
-      pingrole = pingrole + '<@&1232310461500883005>';
+    else if(newState.channelId === ids.channels.otherRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingOtherRoom}>`;
     }
     //self-expression-room
-    else if(newState.channelId === '1403499160514334872'){
-      pingrole = pingrole + '<@&1568482313166258257>';
+    else if(newState.channelId === ids.channels.selfExpressionRoom){
+      pingrole = pingrole + `<@&${ids.roles.pingSelfExpressionRoom}>`;
     }
     //cinema
-    else if(newState.channelId === '1418484258992820254'){
-      pingrole = pingrole + '<@&1568482490941972480>';
+    else if(newState.channelId === ids.channels.cinema){
+      pingrole = pingrole + `<@&${ids.roles.pingCinema}>`;
     }
 
-    if (newState.member.roles.cache.has('1551461654565224448')) {
+    if (newState.member.roles.cache.has(ids.roles.privateRoomJoins)) {
       console.log(`${newState.member.displayName} has private room entry.`);
     } else {
       sitting_times.send(`${newState.member.displayName} has joined the ${newState.channel.name} ${pingrole}`).catch(err => { console.log(err) });

@@ -1,4 +1,7 @@
-const fs = require('fs');
+
+let { version } = require('../environment.json');
+
+let { ids } = require('../config.json');const fs = require('fs');
 
 const db = require('../code/text_database.js');
 
@@ -591,7 +594,7 @@ module.exports.question = async function(channel, index, attach=true) {
   if (this.qotds.questions[index].attachment && attach) {
     const question = new EmbedBuilder()
       .setColor('Random')
-      .setDescription(`Question of the Week <@&897259252031291464>`)
+      .setDescription(`Question of the Week <@&${ids.roles.qotw}>`)
       .setImage(`${this.qotds.questions[index].attachment}`)
       .addFields(
         { name: '\u200B', value: `${q}${this.qotds.questions[index].question}${q}`, inline: false },
@@ -606,7 +609,7 @@ module.exports.question = async function(channel, index, attach=true) {
   else {
     const question = new EmbedBuilder()
       .setColor('Random')
-      .setDescription(`Question of the Week <@&897259252031291464>`)
+      .setDescription(`Question of the Week <@&${ids.roles.qotw}>`)
       .addFields(
         { name: '\u200B', value: `${q}${this.qotds.questions[index].question}${q}`, inline: false },
       );
@@ -628,8 +631,8 @@ module.exports.ask = async function(client, force = false, test = false) {
 
   var channeld;
 
-  if (test) {
-    channelid = '871627629831290920';
+  if (version === "test") {
+    channelid = ids.channels.serverStatisticsTest;
   }
   else {
     channelid = this.qotds.channelid;

@@ -1,3 +1,6 @@
+let { version } = require('../environment.json');
+
+let { ids } = require('../config.json');
 
 const { ChannelType, PermissionsBitField, Invite, PermissionFlagsBits } = require('discord.js');
 
@@ -11,8 +14,6 @@ const crypto = require('crypto');
 
 const db = require('../code/text_database.js');
 
-const version = 'prod';
-
 module.exports.fullSpamScan = false;
 
 module.exports.newcomer_report = '';
@@ -23,24 +24,23 @@ module.exports.newcomers = function(client) {
 
   newcomer_report = newcomer_report + '\n' + '__Newcomers reminder and exclusion.__\n';
 
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   const init = new Date('2021-08-17T12:00:00+06:00');
 
-  const mods = client.channels.cache.get('827889605994872863');
+  const mods = client.channels.cache.get(ids.channels.systemMessages);
 
-  const newcomer = guild.roles.cache.find(rolen => rolen.name === 'newcomer');
-  const newcomer_muted = guild.roles.cache.find(rolen => rolen.name === 'newcomer-muted');
-  const newcomer_badid = guild.roles.cache.find(rolen => rolen.name === 'newcomer-badid');
-  const newcomer_reminded = guild.roles.cache.find(rolen => rolen.name === 'newcomer-reminded');
-  const newcomer_kicked = guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
-  const member_role = guild.roles.cache.find(rolen => rolen.name === 'member');
+  const newcomer = guild.roles.cache.get(ids.roles.newcomer);
+  const newcomer_muted = guild.roles.cache.get(ids.roles.newcomerMuted);
+  const newcomer_badid = guild.roles.cache.get(ids.roles.newcomerBadid);
+  const newcomer_reminded = guild.roles.cache.get(ids.roles.newcomerReminded);
+  const newcomer_kicked = guild.roles.cache.get(ids.roles.newcomerKicked);
+  const member_role = guild.roles.cache.get(ids.roles.member);
 
-
-  let muted = guild.roles.resolve('875625871967404063').members;
+  let muted = guild.roles.resolve(ids.roles.newcomerMuted).members;
 
   for (const member of muted) {
-    if (!member[1].bot && !member[1].roles.cache.some(rolen => rolen.name === 'verified')) {
+    if (!member[1].bot && (!member[1].roles.cache.has(ids.roles.verified))) {
       let joined = member[1].joinedTimestamp;
 
       if (joined < init) {
@@ -60,27 +60,26 @@ module.exports.newcomers = function(client) {
   }
 
 
-  let members = guild.roles.resolve('851071523543973928').members;
+  let members = guild.roles.resolve(ids.roles.newcomer).members;
 
   for (const member of members) {
-
-    if (!member[1].bot && !member[1].roles.cache.some(rolen => rolen.name === 'verified')) {
+    if (!member[1].bot && !member[1].roles.cache.has(ids.roles.verified)) {
 
       let spoke = '';
 
-      if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-spoke')) {
+      if (member[1].roles.cache.has(ids.roles.newcomerSpoke)) {
         spoke = ' *';
       }
 
       let muted = '';
 
-      if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-muted')) {
+      if (member[1].roles.cache.has(ids.roles.newcomerMuted)) {
         muted = ' +';
       }
 
       let exmember = '';
 
-      if (member[1].roles.cache.some(rolen => rolen.name === 'member')) {
+      if (member[1].roles.cache.has(ids.roles.member)) {
         exmember = ' #';
       }
 
@@ -95,14 +94,14 @@ module.exports.newcomers = function(client) {
 
       if (joinelapsed > 7) {
         newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> kicked : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
-        if (!member[1].roles.cache.some(rolen => rolen.name === 'newcomer-kicked')) {
+        if (!member[1].roles.cache.has(ids.roles.newcomerKicked)) {
           member[1].roles.add(newcomer_kicked).catch(err => console.log(err));
           mods.send(`${member[1].user} has been removed (7 days after joining).`).catch(err => console.log(err));
         }
         member[1].kick('Entry requirements unsatisfied after 7 days').catch(err => console.log(err));
       }
       else if (joinelapsed > 1) {
-        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-badid')) {
+        if (member[1].roles.cache.has(ids.roles.newcomerBadid)) {
           newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> kicked : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
           member[1].roles.add(newcomer_kicked).catch(err => console.log(err));
           mods.send(`Bad ID newcomer ${member[1].user} has been removed.`).catch(err => console.log(err));
@@ -110,7 +109,7 @@ module.exports.newcomers = function(client) {
         }
         else {
           newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> reminded : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
-          if (!member[1].roles.cache.some(rolen => rolen.name === 'newcomer-reminded')) {
+          if (!member[1].roles.cache.has(ids.roles.newcomerReminded)) {
             member[1].roles.add(newcomer_reminded).catch(err => console.log(err));
 
             var fileContent = fs.readFileSync('./data/messages.json');
@@ -123,10 +122,10 @@ module.exports.newcomers = function(client) {
       }
       else {
         newcomer_report = newcomer_report + '\n' + `${member[1].user.username}` + ' --> waiting : ' + joinelapsed.toFixed(1) + ' days.' + spoke + muted + exmember;
-        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-reminded')) {
+        if (member[1].roles.cache.has(ids.roles.newcomerReminded)) {
           member[1].roles.remove(newcomer_reminded).catch(err => console.log(err));
         }
-        if (member[1].roles.cache.some(rolen => rolen.name === 'newcomer-kicked')) {
+        if (member[1].roles.cache.has(ids.roles.newcomerKicked)) {
           member[1].roles.remove(newcomer_kicked).catch(err => console.log(err));
         }
       }
@@ -150,7 +149,7 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
   fileContent = fs.readFileSync('./data/vc_channels.json');
   const vc_channels = JSON.parse(fileContent);
 
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   //let categories = await guild.channels.cache.filter(channel => channel.type === 'GUILD_CATEGORY');
   let categories = await guild.channels.cache.filter(channel => channel.type === ChannelType.GuildCategory);
@@ -258,15 +257,14 @@ function wrap24(n) {
 
 
 module.exports.vcstats = async function(client, restart) {
-//async function vcstats(client, restart) {
 
   let output;
 
   if(version === "prod"){
-    output = client.channels.cache.get('1561891645379706990');
+    output = client.channels.cache.get(ids.channels.serverStatistics);
   }
   else {
-    output = client.channels.cache.get('1569561831616548874');
+    output = client.channels.cache.get(ids.channels.serverStatisticsTest);
   }
 
   oldmessages = new Array();
@@ -624,7 +622,7 @@ function containsConcealedInvite(text) {
 
 module.exports.eventSpam = async function (client) {
 
-  const guild = await client.guilds.fetch('827888294100074516');
+  const guild = await client.guilds.fetch(ids.gayMenMeditating);
 
   if (!guild) return;
 
@@ -638,9 +636,8 @@ module.exports.eventSpam = async function (client) {
     return;
   }
 
-  const landingZoneLog = await client.channels.fetch('874900065142046720').catch(() => null);
+  const landingZoneLog = await client.channels.fetch(ids.channels.landingZoneLog).catch(() => null);
 
-  // Use for...of instead of .forEach() so async actions run sequentially and safely
   for (const event of events.values()) {
     const fieldsToScan = [
       event.name,
@@ -702,7 +699,7 @@ module.exports.spamscan = async function(client, force) {
   console.log(`Spam scan running.`)
 
   try {
-    const guild = await client.guilds.fetch('827888294100074516');
+    const guild = await client.guilds.fetch(ids.gayMenMeditating);
 
     //const channels = await guild.channels.fetch();
     const channels = guild.channels.cache;
@@ -718,7 +715,7 @@ module.exports.spamscan = async function(client, force) {
           //   continue;
           // }
 
-          const role = await guild.roles.fetch('836590097318019092');
+          const role = await guild.roles.fetch(ids.roles.verified);
           const permissions = channel.permissionsFor(role);
 
           const hasWriteAccess = permissions.has([

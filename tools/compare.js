@@ -4,17 +4,22 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { createTwoFilesPatch, diffLines } = require('diff');
 
+const excludes = ['data', 'db', 'devcode', 'node_modules', 'environment.json', 'todo.txt'];
+const excludeSet = new Set(excludes);
+
+//&& entry.name.endsWith('.js')
 
 function getJsFileMap(baseDir, currentDir = baseDir, map = new Map()) {
   const entries = fs.readdirSync(currentDir, { withFileTypes: true });
 
   for (const entry of entries) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    if (excludeSet.has(entry.name) || entry.name.startsWith('.')) continue;
 
     const fullPath = path.join(currentDir, entry.name);
     if (entry.isDirectory()) {
       getJsFileMap(baseDir, fullPath, map);
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+    }
+    else if (entry.isFile()) {
       const relativePath = path.relative(baseDir, fullPath);
       const hash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
       map.set(relativePath, hash);

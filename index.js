@@ -1,7 +1,9 @@
 
+console.time('Total Initialisation Time');
+
 let { version } = require('./environment.json');
 
-let { token, testtoken } = require('./config.json');
+let { token, testtoken, ids } = require('./config.json');
 
 let username = 'Jalendu';
 
@@ -23,6 +25,8 @@ const dns = require('node:dns');
 dns.setDefaultResultOrder('ipv4first');
 
 const { Agent } = require('undici');
+
+console.timeEnd('Total Login Time');
 
 console.log('Creating Client');
 
@@ -83,7 +87,7 @@ client.on('debug', (info) => {
 
 client.on('warn', (info) => console.log(`[WARN] ${info}`));
 
-client.on('error', (error) => console.error(`[ERROR]`, error));
+client.on('error', (error) => console.log(`[ERROR] ${error}`));
 
 client.on('shardConnect', (shardId, guilds) => {
   console.log(`[PROGRESS] Shard ${shardId} connected to Discord.`);
@@ -93,7 +97,6 @@ client.on('shardReady', (shardId) => {
   console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
 });
 
-//const fs = require('fs');
 
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 
@@ -133,15 +136,6 @@ var qotd = require('./code/qotd.js');
 
 qotd.qotd('init');
 
-const verifiedRole = '836590097318019092';
-const newcomerRole = '851071523543973928';
-const memberRole = '888303776451149844';
-const mutedRole = '875625871967404063';
-const badidRole = '1296347199914901516';
-const remindedRole = '877784942107578438';
-const spokeRole = '877790440106123315';
-const kickedRole = '877790440106123315';
-
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -157,6 +151,7 @@ function getElapsedTime(start, end) {
 }
 
 let timers;
+
 try {
   timers = JSON.parse(readFileSync('./data/timers.json', 'utf8'), reviver);
 } catch (err) {
@@ -164,8 +159,7 @@ try {
   timers = {};
 }
 
-console.log(timers);
-
+console.timeEnd('Total Initialisation Time');
 console.time('Total Login Time');
 
 client.once(Events.ClientReady, async (readyClient) => {
@@ -183,8 +177,7 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000 * 60);
 
-	const bot_commands = await client.channels.cache.get('834013095805452318');
-	const owner = await client.users.fetch('679465390841135126');
+	const owner = await client.users.fetch(ids.members.owner);
 
 	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
 
@@ -195,14 +188,14 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	memberdb.fullload(client);
 
-	checkminutes = 24 * 60;
-	checkthe_interval = checkminutes * 60 * 1000;
-
 	maint.newcomers(client);
 	maint.budelete("data");
 	maint.budelete("db");
 	automod.message_cleanup(client);
 	qotd.ask(client);
+
+	checkminutes = 24 * 60;
+	checkthe_interval = checkminutes * 60 * 1000;
 
 	setInterval(function() {
 		maint.newcomers(client);
@@ -227,7 +220,6 @@ client.once(Events.ClientReady, async (readyClient) => {
 	setInterval(function() {
 		vcmon.check_camera_on(client);
 		heartbeat();
-
 		timers.bot_heartbeat_time = new Date();
 	  writeFileSync('./data/timers.json', JSON.stringify(timers));
 	}, checkthe_interval);
@@ -238,7 +230,6 @@ client.once(Events.ClientReady, async (readyClient) => {
 	setInterval(function() {
 		maint.spamscan(client, false);
 	}, checkthe_interval);
-
 });
 
 
@@ -255,7 +246,7 @@ async function dismsg(message,note){
 	  let msg = await message.channel.send('```' + note + '```').catch(err => console.log(err));
 	  setTimeout(() => { if (msg) msg.delete().catch(err => console.log(err)) }, 3000);
   } catch (error) {
-	  console.error("Error:", error);
+		console.log(`Error: ${error}`);
   }
 }
 
@@ -330,10 +321,10 @@ client.on('messageCreate', async message => {
 
   if (message.author.bot) return;
 
-	let guild, member, moderator, dm, channel_name, admin, channelid;
+	let guild, member, dm, channel_name, channelid;
 
 	if (message.channel.type === ChannelType.DM) {
-		guild = client.guilds.cache.get('827888294100074516');
+		guild = client.guilds.cache.get(ids.gayMenMeditating);
 		mem = await guild.members.fetch(message.author.id);
 		if (!mem) return;
 		dm = true;
@@ -348,12 +339,10 @@ client.on('messageCreate', async message => {
 		channelid = message.channel.id;
 	}
 
-	moderator = (mem.roles.cache.some(rolen => rolen.name === 'moderator'));
+	const moderator = mem.roles.cache.has(ids.roles.moderator);
+	const admin = mem.roles.cache.has(ids.roles.admin);
 
-	admin = (mem.roles.cache.some(rolen => rolen.name === 'admin'));
-
-	const ownerid = '679465390841135126';
-  const owner = await client.users.fetch(ownerid).catch(() => null);
+  const owner = await client.users.fetch(ids.members.owner).catch(() => null);
 
 	if (dm){
 		if (message.content.startsWith('.qo')) {
@@ -361,13 +350,13 @@ client.on('messageCreate', async message => {
 		}
 		else if (message.content.startsWith('#')) {
 			if (message.content.startsWith('#a')) {
-				anon(client,message,'1501841612202835968');
+				anon(client,message,ids.channels.anonymousMessages);
 			}
 			else if (message.content.startsWith('#q')) {
-				anon(client,message,'900243601303420988');
+				anon(client,message,ids.channels.qotw);
 			}
 			else if (message.content.startsWith('#p')) {
-				anon(client,message,'1287492763268681831');
+				anon(client,message,ids.channels.polls);
 			}
 			else {
 				message.reply(`Anonymous messages must begin with #a for the anonymous messages channel or #q for the qotw channel or #p for the polls channel.`).catch(err => console.log(err));
@@ -448,7 +437,7 @@ client.on('messageCreate', async message => {
 			}
 		}
 
-		if(member && !member.roles.cache.has(verifiedRole)) {
+		if(member && !member.roles.cache.has(ids.roles.verified)) {
 			automod.verify(client,member,agerole);
 		}
 		else {
@@ -491,7 +480,7 @@ client.on('messageCreate', async message => {
 		if (message) message.delete().catch(err => console.log(err));
 	}
 	else if (message.content.startsWith('.data')) {
-		if(!moderator && version === 'prod'){
+		if(!moderator){
 			dismsg(message,'.data is for moderators only.')
 			return;
 		}
@@ -548,8 +537,8 @@ client.on('messageCreate', async message => {
 			return;
 		}
 
-		maint.channels(client,'836590097318019092','887168812632391740');
-		maint.channels(client,'828732299390353448','887168976742912001');
+		maint.channels(client,ids.roles.verified,ids.channels.channelsDirectory);
+		maint.channels(client,ids.roles.age18,ids.channels.adultChannelsDirectory);
   }
 	else if (message.content.startsWith('.qo')) {
 		qotd.qotd(message, moderator, admin);
@@ -566,7 +555,7 @@ client.on('messageCreate', async message => {
 		var fileContent = readFileSync('./data/welcome.json');
 		welcome = JSON.parse(fileContent);
 
-		const landing_zone = client.channels.cache.get('851056727419256902');
+		const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
 		const fetched = await landing_zone.messages.fetch({ limit: 100 });
 
@@ -612,23 +601,42 @@ client.on('messageCreate', async message => {
 		if (message) message.delete().catch(err => console.log(err));
 	}
 
-
-	if(message.channel.name === 'landing-zone') {
-		console.log(JSON.stringify(automod.automod(message),null,2));
+	if(message.channel.id === ids.channels.landingZone) {
+		console.log(JSON.stringify(await automod.automod(message),null,2));
 	}
-	else if (message.channel.name === 'test_landing-zone') {
-		console.log(JSON.stringify(automod.automod(message, true),null,2));
+	else if (message.channel.id === ids.channels.test_landingZone) {
+		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
 
 	maint.spamcheck(message);
 });
 
 
+client.on('messageUpdate', async (oldMessage, newMessage) => {
+  if (newMessage.partial) {
+    try {
+      await newMessage.fetch();
+    } catch (err) {
+      if (err?.code === 10008) return;
+      return;
+    }
+  }
+
+  if (newMessage.author?.bot) return;
+
+  if (newMessage.channel.id === ids.channels.landingZone) {
+    if (newMessage.member?.roles.cache.has(ids.roles.verified)) return;
+    console.log(JSON.stringify(await automod.automod(newMessage), null, 2));
+  } else if (newMessage.channel.id === ids.channels.test_landingZone) {
+    if (newMessage.member?.roles.cache.has(ids.roles.test_verified)) return;
+    console.log(JSON.stringify(await automod.automod(newMessage, true), null, 2));
+  }
+});
+
+
 client.on('voiceStateUpdate', (oldState, newState) => {
-	if(version === 'prod'){
-		vcmon.ping(client, oldState, newState);
-  	vcmon.update(client, oldState, newState);
-	}
+	vcmon.ping(client, oldState, newState);
+  vcmon.update(client, oldState, newState);
 });
 
 
@@ -644,22 +652,22 @@ client.on('voiceStateUpdate', (oldState, newState) => {
 
 async function heartbeat(){
 
-  const landing_zone = client.channels.cache.get('851056727419256902');
+  const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
   await landing_zone.messages.fetch({ limit: 30 }).then(messages => {
     messages.forEach(message => {
       if (message.embeds[0]) {
         if (message.embeds[0].title === 'Gay+ Men Meditating') {
 
-          const verified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.find(r => r.name === 'verified')).size;
+					const verified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.has(ids.roles.verified)).size;
 
-          const unverified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.find(r => r.name === 'newcomer')).size;
+					const unverified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.has(ids.roles.newcomer)).size;
 
-          const online = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'verified')).size;
+          const online = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.verified)).size;
 
-          const unverifiedol = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'newcomer')).size;
+          const unverifiedol = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.newcomer)).size;
 
-          const mods = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.find(r => r.name === 'moderator')).size;
+					const mods = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.moderator)).size;
 
           const now = new Date();
 
@@ -687,38 +695,38 @@ client.on('guildMemberAdd', async member => {
   }
 
   try {
-    const mods = await client.channels.fetch('827889605994872863');
-    const landing_zone = await client.channels.fetch('851056727419256902');
+    const mods = await client.channels.fetch(ids.channels.systemMessages);
+    const landing_zone = await client.channels.fetch(ids.channels.landingZone);
 
     if (!mods || !landing_zone) {
       console.error("Could not find mods or landing zone channels.");
       return;
     }
 
-    if (member.roles.cache.has(memberRole)) {
+    if (member.roles.cache.has(ids.roles.member)) {
       await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.error);
     }
 
-    await member.roles.add(newcomerRole).catch(err => console.log('Failed to add newcomer role:', err));
+    await member.roles.add(ids.roles.newcomer).catch(err => console.log('Failed to add newcomer role:', err));
 
     const username = member.user.username;
     const displayName = member.displayName;
 
     if (automod.banned(username)) {
-      await member.roles.add([mutedRole, badidRole]).catch(console.error);
-      await member.roles.remove(newcomerRole).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
+      await member.roles.remove(ids.roles.newcomer).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
 			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
     else if (automod.banned(displayName)) {
-      await member.roles.add([mutedRole, badidRole]).catch(console.error);
-      await member.roles.remove(newcomerRole).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
+      await member.roles.remove(ids.roles.newcomer).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
 			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
     else if (automod.badid(username) || automod.badid(displayName)) {
-      await member.roles.add([mutedRole, badidRole]).catch(console.error);
-      await member.roles.remove(newcomerRole).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
+      await member.roles.remove(ids.roles.newcomer).catch(console.error);
       await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.error);
 			await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.error);
     }
@@ -753,7 +761,7 @@ client.on("guildMemberUpdate", (oldMember, newMember) => {
   } else if (oldMember.roles.cache.size < newMember.roles.cache.size) {
     newMember.roles.cache.forEach(role => {
       if (!oldMember.roles.cache.has(role.id)) {
-        console.log(`role ${role} added to ${oldMember}`);
+				console.log(`role ${role.name} added to ${oldMember.user.username}`);
       }
     });
   }
@@ -772,21 +780,39 @@ client.on(Events.GuildScheduledEventUpdate, (oldGuildScheduledEvent, newGuildSch
 });
 
 
-function quit(sig){
-  db.save = true;
-  db.filesave();
-  qotd.qotd('tojson');
-  process.exit();
+let isShuttingDown = false;
+
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log(`Received ${signal}. Shutting down bot cleanly...`);
+
+  // Force exit after 5 seconds if client.destroy() hangs
+  const forceExitTimer = setTimeout(() => {
+    console.error('Shutdown timed out, forcing exit.');
+    process.exit(1);
+  }, 5000);
+  forceExitTimer.unref();
+
+  try {
+    db.save = true;
+    await db.filesave();
+    await qotd.qotd('tojson');
+
+    timers.bot_heartbeat_time = new Date();
+    writeFileSync('./data/timers.json', JSON.stringify(timers, null, 2));
+		console.log(timers.bot_heartbeat_time);
+
+    await client.destroy(); // Disconnects from Discord Gateway cleanly
+    console.log('Shutdown complete.');
+    process.exit(0);
+  } catch (err) {
+    console.error('Error during shutdown:', err);
+    process.exit(1);
+  }
 }
 
-process.on('SIGTERM', () => {
-  quit('SIGTERM');
-})
-
-process.on('SIGINT', () => {
-  quit('SIGINT');
-})
-
-process.on('SIGQUIT', () => {
-  quit('SIGQUIT');
-})
+process.once('SIGTERM', () => shutdown('SIGTERM'));
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGQUIT', () => shutdown('SIGQUIT'));

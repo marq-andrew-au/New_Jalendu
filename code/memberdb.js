@@ -1,4 +1,8 @@
 
+let { version } = require('../environment.json');
+
+let { ids } = require('../config.json');
+
 const fs = require('fs');
 
 const db = require('../code/text_database.js');
@@ -15,9 +19,6 @@ module.exports.path = './data/';
 
 module.exports.load = function(version) {
   let start = new Date();
-//   if (version === "test"){
-//     this.path = './data_test/';
-//   }
   const fileContent = fs.readFileSync(this.path + 'memberdb.json', 'utf8'); // Added 'utf8' encoding for safety
   module.exports.memberdb = JSON.parse(fileContent, reviver);
   let end = new Date();
@@ -56,7 +57,7 @@ module.exports.fullload = async function(client){
   let start = new Date();
   console.log(`Member DB full load running.`)
 
-  const guild = client.guilds.cache.get('827888294100074516');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
   const members = await guild.members.fetch();
 
   kicks = 0;
@@ -110,19 +111,19 @@ module.exports.memdbset = async function(member){
 
 module.exports.rolesfix = function(member){
 
-  const newcomer = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer');
-  const newcomer_muted = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-muted');
-  const newcomer_spoke = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-spoke');
-  const newcomer_reminded = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-reminded');
-  const newcomer_kicked = member.guild.roles.cache.find(rolen => rolen.name === 'newcomer-kicked');
-  const member_role = member.guild.roles.cache.find(rolen => rolen.name === 'member');
+  const newcomer = member.guild.roles.cache.get(ids.roles.newcomer);
+  const newcomer_muted = member.guild.roles.cache.get(ids.roles.newcomerMuted);
+  const newcomer_spoke = member.guild.roles.cache.get(ids.roles.newcomerSpoke);
+  const newcomer_reminded = member.guild.roles.cache.get(ids.roles.newcomerReminded);
+  const newcomer_kicked = member.guild.roles.cache.get(ids.roles.newcomerKicked);
+  const member_role = member.guild.roles.cache.get(ids.roles.member);
 
   if (!this.memberdb[member.id]) {
     this.memberdb[member.id] = {};
   }
 
   if(!member.user.bot){
-    if(member.roles.cache.some(rolen => rolen.name === 'verified')){
+    if(member.roles.cache.has(ids.roles.verified)){
       member.roles.remove(newcomer).catch(err => console.log(err));
       member.roles.remove(newcomer_muted).catch(err => console.log(err));
       member.roles.remove(newcomer_reminded).catch(err => console.log(err));
@@ -130,24 +131,24 @@ module.exports.rolesfix = function(member){
       member.roles.remove(newcomer_spoke).catch(err => console.log(err));
       member.roles.add(member_role).catch(err => console.log(err));
 
-      if (member.roles.cache.has('828732070280953896')) {
-        if(this.memberdb[member.id].agerole !== '828732070280953896'){
+      if (member.roles.cache.has(ids.roles.age1417)) {
+        if(this.memberdb[member.id].agerole !== ids.roles.age1417){
           this.memberdb[member.id].ageroletime = new Date();
         }
-        this.memberdb[member.id].agerole = '828732070280953896';
+        this.memberdb[member.id].agerole = ids.roles.age1417;
       }
-      else if (member.roles.cache.has('828732299390353448')) {
-        if(this.memberdb[member.id].agerole !== '828732299390353448'){
+      else if (member.roles.cache.has(ids.roles.age18)) {
+        if(this.memberdb[member.id].agerole !== ids.roles.age18){
           this.memberdb[member.id].ageroletime = new Date();
         }
-        this.memberdb[member.id].agerole = '828732299390353448';
+        this.memberdb[member.id].agerole = ids.roles.age18;
       }
       else {
         if (this.memberdb[member.id].agerole !== undefined){
           if (this.memberdb[member.id].agerole === 'Not Set' && this.memberdb[member.id].ageroletime < oneMonthAgo){
             this.memberdb[member.id].agerole = 'Reminded';
             this.memberdb[member.id].ageroletime = new Date();
-            member.send("Please set your age role on Gay+ Men Meditating <#828724253938942014>." +
+            member.send(`Please set your age role on Gay+ Men Meditating <#${ids.channels.roles}>.` +
             " We have implemented a policy where the age role must be set." +
             " Although your age is not verified, we assume your honestly but" +
             " if it is found that you have misrepresented your age, you will be banned." +
@@ -181,7 +182,7 @@ module.exports.rolesfix = function(member){
       }
     }
     else {
-      if(!member.roles.cache.some(rolen => rolen.name === 'newcomer-muted')){
+      if(!member.roles.cache.has(ids.roles.newcomerMuted)){
         member.roles.add(newcomer).catch(err => console.log(err));
         this.memberdb[member.id].agerole = 'Not Set';
         this.memberdb[member.id].ageroletime = new Date();
@@ -197,8 +198,8 @@ module.exports.rolesfix = function(member){
 
 module.exports.activity = function(client, member, activity){
 
-  const guild = client.guilds.cache.get('827888294100074516');
-  const sitting_times = client.channels.cache.get('834018953834922005');
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
+  const sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
 
   if(!Object.hasOwn(this.memberdb, member.id)){
     this.memberdb[member.id] = new Object();
@@ -240,13 +241,13 @@ module.exports.activity = function(client, member, activity){
     this.memberdb[member.id]["consecutive_" + activity + "_days"] = this.memberdb[member.id]["consecutive_" + activity + "_days"] + 1;
     this.memberdb[member.id]["current_" + activity + "_day"] = new Date(activityday);
 
-    if (member.roles.cache.has('1561680744701497496')
+    if (member.roles.cache.has(ids.roles.practiceProgressDms)
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
       member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
     }
 
-    if (member.roles.cache.has('1568532825274060880')
+    if (member.roles.cache.has(ids.roles.practiceProgressPings)
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
       sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);

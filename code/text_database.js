@@ -24,10 +24,7 @@ function reviver(key, value) {
 module.exports.load = function(version){
   let start = new Date();
   let text;
-//   if (version === "test"){
-//     this.path = './db_test';
-//   }
-  
+
   text = fs.readFileSync(this.path + '/db.json');
   this.db = JSON.parse(text, reviver);
   let end = new Date();
@@ -102,9 +99,6 @@ module.exports.filesave = function(force=false){
     let end = new Date();
 
     console.log(filename + 'db database saved in ' + (end - date)/1000 + ' s');
-  }
-  else {
-    //console.log(filename + 'db database not saved');
   }
 }
 
