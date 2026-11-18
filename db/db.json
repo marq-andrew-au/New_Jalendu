@@ -2484,23 +2484,6 @@
         "removed": true,
         "timeout": true
       }
-    },
-    "827991599304015922": {
-      "757289900914638953": {
-        "username": "Fred (Lekkerisimo)",
-        "start": "2026-11-18T22:52:17.770Z",
-        "rejoin": "2026-11-18T22:52:17.770Z",
-        "end": null,
-        "selfVideo": true,
-        "streaming": false,
-        "wasStreaming": false,
-        "selfVideo_on": "2026-11-18T22:52:21.367Z",
-        "selfVideo_off": null,
-        "duration": 0,
-        "selfVideo_duration": 0,
-        "warned": false,
-        "removed": false
-      }
     }
   },
   "vcmon_usage": {
@@ -2938,7 +2921,7 @@
       "2026-11-18T21:00:00.000Z": 111777,
       "2026-11-18T21:30:00.000Z": 2343507,
       "2026-11-18T22:00:00.000Z": 108709,
-      "2026-11-18T22:30:00.000Z": 12755
+      "2026-11-18T22:30:00.000Z": 344640
     },
     "1403499160514334872": {
       "name": "self-expression-room",
