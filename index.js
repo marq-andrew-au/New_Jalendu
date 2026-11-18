@@ -26,8 +26,6 @@ dns.setDefaultResultOrder('ipv4first');
 
 const { Agent } = require('undici');
 
-console.timeEnd('Total Login Time');
-
 console.log('Creating Client');
 
 console.time('DNS Lookup');
