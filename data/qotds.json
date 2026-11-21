@@ -1,7 +1,7 @@
 {
   "active": true,
   "channelid": "900243601303420988",
-  "lastasktime": "2026-11-12T10:38:28.879Z",
+  "lastasktime": "2026-11-19T23:41:03.152Z",
   "intervaldays": 7,
   "maxasked": 1,
   "nextid": 137,
@@ -359,14 +359,14 @@
     {
       "id": 98,
       "question": "What do you think about aromatherapy? Have you tried it? Any success?",
-      "asked": 0,
+      "asked": 1,
       "replies": 0,
       "addedby": "marq_andrew",
       "status": "approved",
       "reviewedby": "marq_andrew",
-      "askedtime": "2023-05-20T06:59:43.557Z",
+      "askedtime": "2026-11-19T23:41:03.152Z",
       "random": 0.2278322700655604,
-      "messageid": "1109374884469018674"
+      "messageid": "1573120957319483403"
     },
     {
       "id": 29,
@@ -1547,5 +1547,5 @@
     }
   ],
   "starttime": "2025-06-06T23:55:57.470Z",
-  "reminded": true
+  "reminded": false
 }

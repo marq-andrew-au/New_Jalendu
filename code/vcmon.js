@@ -2,6 +2,9 @@
 let { version } = require('../environment.json');
 
 let { ids } = require('../config.json');
+
+const { EmbedBuilder } = require('discord.js');
+
 //const Database = require("@replit/database");
 
 //const db = new Database();
@@ -266,7 +269,6 @@ module.exports.sitting_times = function(client, member) {
 
 
 module.exports.log = function(client, member) {
-  //console.log('vcmon update - log');
 
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
@@ -276,10 +278,8 @@ module.exports.log = function(client, member) {
     logs = client.channels.cache.get(ids.channels.videoChannelLogging);
   }
   else {
-    logs = client.channels.cache.get(ids.channels.serverStatisticsTest);
+    logs = client.channels.cache.get(ids.channels.test_systemMessages);
   }
-
-  //const monitor = client.channels.cache.get('1079913414236852254');
 
   const channel = guild.channels.cache.get(member.channelId);
 
@@ -300,17 +300,11 @@ module.exports.log = function(client, member) {
         title = 'Session in ' + channel.name + ' has ended.\n';
 
         const cols = new Array();
-        // cols[0] = 'Member';
-        // cols[1] = 'Joined';
-        // cols[2] = 'Duration';
-        // cols[3] = 'Camera';
-        // cols[4] = '%';
 
         cols[0] = 'Member';
         cols[1] = 'Joined';
         cols[2] = 'Duration';
         cols[3] = 'Camera';
-        // cols[4] = '%';
         cols[4] = '';
 
         rows.push(cols);
@@ -320,8 +314,7 @@ module.exports.log = function(client, member) {
       mem = guild.members.cache.get(id);
 
       const cols = new Array();
-      cols[0] = session.username.slice(0, 15);
-      //cols[0] = session.username;
+      cols[0] = session.username.slice(0, 12);
       cols[1] = session.start.toLocaleTimeString('en-US', { hour12: false });
       try {
         cols[2] = format(session.duration);
@@ -329,17 +322,13 @@ module.exports.log = function(client, member) {
       catch (err) {
         cols[2] = '0';
       }
-      // try {
-      //   cols[3] = format(session.selfVideo_duration);
-      // }
-      // catch (err) {
-      //   cols[3] = '0';
-      // }
-      // cols[4] = (session.selfVideo_duration / session.duration)
-      //   .toLocaleString(undefined, { style: 'percent', minimumFractionDigits: 2 });
 
-      cols[3] = (session.selfVideo_duration / session.duration)
-        .toLocaleString(undefined, { style: 'percent', minimumFractionDigits: 2 });
+      const camRatio = session.duration > 0 ? (session.selfVideo_duration / session.duration) : 0;
+      cols[3] = camRatio.toLocaleString(undefined, {
+        style: 'percent',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      });
 
       cols[4] = '';
 
@@ -357,8 +346,6 @@ module.exports.log = function(client, member) {
 
       rows.push(cols);
 
-      //console.log(JSON.stringify(session));
-
       const meditation = [ids.channels.meditationRoom, ids.channels.nudeMeditationRoom];
       const yoga = [ids.channels.yogaRoom, ids.channels.nudeYogaRoom, ids.channels.yogaDemonstrationRoom];
 
@@ -374,64 +361,22 @@ module.exports.log = function(client, member) {
       memberdb.activity(client,mem,'allvc');
     }
 
-    const config = {
-      // columnDefault: {
-      //   width: 10,
-      // },
-      header: {
-        alignment: 'center',
-        content: `${title}`,
-      },
-    }
-
     if (!init) {
-      const tab = table(rows,config);
-      //logs.send('```' + title + tab + '```').catch(err => { console.log(err) });
-      logs.send('```' + tab + '```').catch(err => { console.log(err) });
-      //logs.send(tab).catch(err => { console.log(err) });
-    }
 
-    const vcr10_channels = [ids.channels.nudeMeditationRoom, ids.channels.nudeYogaRoom, ids.channels.test];
+      const lines = rows.slice(1).map(cols => {
+        const status = cols[4] ? ` ${cols[4]}` : '';
+        const shortJoined = cols[1].slice(0, 5);
+        return `**${cols[0]}**${status} — \`${shortJoined}\` • \`${cols[2]}\` • 📹 \`${cols[3]}\``;
+      });
 
-    for (const [cammerid, cammer] of Object.entries(this.vcmon_sessions[member.channelId])) {
-      cammer_start = new Date(cammer.selfVideo_on);
-      cammer_end = new Date(cammer.selfVideo_off);
-      camtime = (cammer_end - cammer_start) / 1000;
-      if (camtime > 0) {
-        //monitor.send(`vccam <@${cammerid}> ${cammer.username} cam on session in ${channel.id} ${channel.name} ${camtime} s`).catch(err => { console.log(err) });
-      }
-      for (const [watcherid, watcher] of Object.entries(this.vcmon_sessions[member.channelId])) {
-        if (cammerid !== watcherid) {
-          if (cammer_end >= cammer_start) {
-            watcher_start = new Date(watcher.start);
-            watcher_end = new Date(watcher.end);
+      const embed = new EmbedBuilder()
+        .setTitle(`Session in ${channel.name} has ended`)
+        .setColor('Random')
+        .setDescription(lines.join('\n').slice(0, 4096))
+        .setFooter({ text: `Joined • Duration • Camera | ${rows.length - 1} member(s)` })
+        .setTimestamp();
 
-            watcher_cam_start = new Date(watcher.selfVideo_on);
-            watcher_cam_end = new Date(watcher.selfVideo_off);
-
-            if (watcher_end >= watcher_start) {
-              //console.log(`cammer ${cammerid} ${cammer.username} ${cammer_start} - ${cammer_start}`);
-              //console.log(`watcher ${watcherid} ${watcher.username} ${watcher_start} - ${watcher_end}`);
-              //console.log(`watcher cam ${watcherid} ${watcher.username} ${watcher_cam_start} - ${watcher_cam_end}`);
-
-              let overlap = (Math.max(0, Math.min(watcher_end, cammer_end) - Math.max(watcher_start, cammer_start) + 1) / 1000);
-
-              let cam_overlap = (Math.max(0, Math.min(watcher_cam_end, cammer_end) - Math.max(watcher_cam_start, cammer_start) + 1) / 1000);
-
-              watcher.violation = Math.max((watcher.violation || 0), + overlap - cam_overlap);
-
-              //console.log(`${watcher.username} overlap ${overlap} cam_overlap ${cam_overlap} violation ${+ overlap - cam_overlap} watcher.violation ${watcher.violation}`);
-
-            }
-          }
-        }
-      }
-    }
-
-    for (const [watcherid, watcher] of Object.entries(this.vcmon_sessions[member.channelId])) {
-      if (watcher.violation > 0 && vcr10_channels.includes(channel.id)) {
-        //monitor.send(`vcr10 ${watcherid} ${watcher.username} watching x in ${channel.id} ${channel.name} violation time ${watcher.violation} s`).catch(err => { console.log(err) });
-      }
+      logs.send({ embeds: [embed] }).catch(err => console.error(err));
     }
 
     this.vcmon_sessions[member.channelId] = {};
@@ -602,7 +547,12 @@ module.exports.session_end = function(client, member) {
 
   this.log(client, member);
 
-  this.usagecount(client, member.channelId, session.start, session.end, session.selfVideo_duration);
+  if(member.channelId === ids.channels.cinema && member.id === ids.members.antinous) {
+    console.log(`${session.username}} in cinema not counted in usage.`)
+  }
+  else {
+    this.usagecount(client, member.channelId, session.start, session.end, session.selfVideo_duration);
+  }
 }
 
 
@@ -647,7 +597,7 @@ module.exports.check_camera_on = function(client) {
     logs = client.channels.cache.get(ids.channels.videoChannelLogging);
   }
   else {
-    logs = client.channels.cache.get(ids.channels.serverStatisticsTest);
+    logs = client.channels.cache.get(ids.channels.test_systemMessages);
   }
 
   const channels = [ids.channels.meditationRoom,ids.channels.nudeMeditationRoom,ids.channels.otherRoom,ids.channels.yogaRoom,ids.channels.nudeYogaRoom,ids.channels.test];
@@ -714,7 +664,7 @@ module.exports.ping = function(client, oldState, newState) {
       sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
     }
     else {
-      sitting_times = client.channels.cache.get(ids.channels.serverStatisticsTest);
+      sitting_times = client.channels.cache.get(ids.channels.test_systemMessages);
     }
 
     let pingrole = '';

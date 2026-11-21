@@ -134,6 +134,8 @@ var qotd = require('./code/qotd.js');
 
 qotd.qotd('init');
 
+const vlc = require('./code/vlc.js');
+
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -544,6 +546,9 @@ client.on('messageCreate', async message => {
 	else if (message.content.startsWith('.vcmon')) {
 		vcmon.commands(message);
 	}
+	else if (message.content.startsWith('.vlc')) {
+		vlc.message(message);
+	}
 	else if (message.content.startsWith('.welcome')) {
 		if(!admin){
 			dismsg(message,'.welcome is for admin only.')
@@ -635,6 +640,7 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
 client.on('voiceStateUpdate', (oldState, newState) => {
 	vcmon.ping(client, oldState, newState);
   vcmon.update(client, oldState, newState);
+	vlc.cinema(newState);
 });
 
 
@@ -748,12 +754,11 @@ client.on('guildMemberAdd', async member => {
 });
 
 
-
 client.on("guildMemberUpdate", (oldMember, newMember) => {
   if (oldMember.roles.cache.size > newMember.roles.cache.size) {
     oldMember.roles.cache.forEach(role => {
       if (!newMember.roles.cache.has(role.id)) {
-        console.log(`role ${role} removed from ${newMember}`);
+				console.log(`role ${role.name} removed from ${oldMember.user.username}`);
       }
     });
   } else if (oldMember.roles.cache.size < newMember.roles.cache.size) {

@@ -1,10 +1,12 @@
 {
-  "token": "prod bot token",
-  "testtoken": "dev bot token",
+  "token": "*******************",
+  "testtoken": ""*******************",
+  "vlcpw": "****************",
   "ids": {
     "gayMenMeditating": "827888294100074516",
     "members": {
-      "owner": "679465390841135126"
+      "owner": "679465390841135126",
+      "antinous": "1226043516430323742"
     },
     "roles": {
       "verified": "836590097318019092",

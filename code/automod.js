@@ -265,8 +265,16 @@ module.exports.verify = async function (client, member, agerole) {
 
 
 
-module.exports.welcomeembed = function(client,member,previousmember){
-  memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
+module.exports.welcomeembed = function(client,member,previousmember) {
+
+  let memberintro;
+
+  if (environment === "prod") {
+    memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
+  }
+  else {
+    memberintro = client.channels.cache.get(ids.channels.test_systemMessages);
+  }
 
   if (previousmember) {
     const welcome = new EmbedBuilder()
