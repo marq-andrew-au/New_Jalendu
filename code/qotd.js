@@ -632,7 +632,7 @@ module.exports.ask = async function(client, force = false, test = false) {
   var channeld;
 
   if (version === "test") {
-    channelid = ids.channels.serverStatisticsTest;
+    channelid = ids.channels.test_systemMessages;
   }
   else {
     channelid = this.qotds.channelid;

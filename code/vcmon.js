@@ -376,7 +376,7 @@ module.exports.log = function(client, member) {
         .setFooter({ text: `Joined • Duration • Camera | ${rows.length - 1} member(s)` })
         .setTimestamp();
 
-      logs.send({ embeds: [embed] }).catch(err => console.error(err));
+      logs.send({ embeds: [embed] }).catch(err => console.log(err));
     }
 
     this.vcmon_sessions[member.channelId] = {};

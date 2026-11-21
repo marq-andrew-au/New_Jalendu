@@ -36,7 +36,7 @@ module.exports.save = function(){
 
   fs.writeFile(this.path + 'memberdb.json', JSON.stringify(this.memberdb, null, 2), 'utf8', (err) => {
     if (err) {
-      console.error("An error occurred while writing JSON Object to File.", err);
+      console.log("An error occurred while writing JSON Object to File." + err);
       return;
     }
   });
@@ -66,7 +66,7 @@ module.exports.fullload = async function(client){
     try {
       this.memdbset(member);
     } catch (err) {
-      console.error(err);
+      console.log(err);
     }
   }
 
@@ -244,13 +244,13 @@ module.exports.activity = function(client, member, activity){
     if (member.roles.cache.has(ids.roles.practiceProgressDms)
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
-      member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
+      member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.log);
     }
 
     if (member.roles.cache.has(ids.roles.practiceProgressPings)
       && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
       && (activity === "meditation" || activity === "yoga")) {
-      sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.error);
+      sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.log);
     }
   }
   else if(activityday.getTime() === bot_nextDay.getTime() || activitydaym2.getTime() === bot_nextDay.getTime()){

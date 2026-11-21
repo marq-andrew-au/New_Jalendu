@@ -175,11 +175,11 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	writeFileSync('./data/timers.json', JSON.stringify(timers));
 
-	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000 * 60);
+	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000);
 
 	const owner = await client.users.fetch(ids.members.owner);
 
-	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} minutes.`).catch(err => console.log(err));
+	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} seconds.`).catch(err => console.log(err));
 
 	client.user.setUsername(username);
 
@@ -294,7 +294,7 @@ async function anon(client,message,channelid){
 
   writeFileSync('./data/aliases.json', JSON.stringify(aliases, null, 2), 'utf8', (err) => {
     if (err) {
-      console.error("An error occurred while writing JSON Object to File.", err);
+			console.log("An error occurred while writing JSON Object to File." + err);
       return;
     }
   });
@@ -515,7 +515,7 @@ client.on('messageCreate', async message => {
 				let msg = await message.channel.send('```usage: .avatar @member```').catch(err => console.log(err));
 				setTimeout(() => { if (msg) msg.delete().catch(err => console.log(err)) }, 3000);
 			} catch (error) {
-				console.error("Error:", error);
+				console.log("Error:" + error);
 			}
 			return;
 		}
@@ -563,14 +563,14 @@ client.on('messageCreate', async message => {
 		const fetched = await landing_zone.messages.fetch({ limit: 100 });
 
 		if (fetched.size > 0) {
-			landing_zone.bulkDelete(fetched.size).catch(console.error);
+			landing_zone.bulkDelete(fetched.size).catch(console.log);
 		}
 
 		landing_zone.send({ embeds: [welcome] })
 			.then((msg) => {
 				msg.pin();
 			})
-			.catch(console.error);
+			.catch(console.log);
 
 		const info = new EmbedBuilder()
 			.setColor(0x0099FF)
@@ -578,7 +578,7 @@ client.on('messageCreate', async message => {
 			.setDescription('Server statistics pending...')
 			.setThumbnail(message.guild.iconURL({ dynamic: true }));
 
-		landing_zone.send({ embeds: [info] }).catch(console.error);
+		landing_zone.send({ embeds: [info] }).catch(console.log);
 	}
 	else if (message.content.startsWith('.spamscan')) {
 		maint.spamscan(client, true);
@@ -703,12 +703,12 @@ client.on('guildMemberAdd', async member => {
     const landing_zone = await client.channels.fetch(ids.channels.landingZone);
 
     if (!mods || !landing_zone) {
-      console.error("Could not find mods or landing zone channels.");
+      console.log("Could not find mods or landing zone channels.");
       return;
     }
 
     if (member.roles.cache.has(ids.roles.member)) {
-      await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.error);
+      await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.log);
     }
 
     await member.roles.add(ids.roles.newcomer).catch(err => console.log('Failed to add newcomer role:', err));
@@ -717,22 +717,22 @@ client.on('guildMemberAdd', async member => {
     const displayName = member.displayName;
 
     if (automod.banned(username)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
-      await member.roles.remove(ids.roles.newcomer).catch(console.error);
-      await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
-			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
+      await member.roles.remove(ids.roles.newcomer).catch(console.log);
+      await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.log);
+			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.log);
     }
     else if (automod.banned(displayName)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
-      await member.roles.remove(ids.roles.newcomer).catch(console.error);
-      await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.error);
-			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
+      await member.roles.remove(ids.roles.newcomer).catch(console.log);
+      await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.log);
+			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.log);
     }
     else if (automod.badid(username) || automod.badid(displayName)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.error);
-      await member.roles.remove(ids.roles.newcomer).catch(console.error);
-      await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.error);
-			await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.error);
+      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
+      await member.roles.remove(ids.roles.newcomer).catch(console.log);
+      await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.log);
+			await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.log);
     }
     else {
 			const embed = new EmbedBuilder()
@@ -740,7 +740,7 @@ client.on('guildMemberAdd', async member => {
 				.setColor('Random')
 				.setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 }));
 
-			await mods.send({ embeds: [embed] }).catch(console.error);
+			await mods.send({ embeds: [embed] }).catch(console.log);
 
       automod.autoverify(client, member);
     }
@@ -749,7 +749,7 @@ client.on('guildMemberAdd', async member => {
     memberdb.save();
 
   } catch (error) {
-    console.error('Error handling guildMemberAdd:', error);
+		console.log('Error handling guildMemberAdd:' + error);
   }
 });
 
@@ -793,7 +793,7 @@ async function shutdown(signal) {
 
   // Force exit after 5 seconds if client.destroy() hangs
   const forceExitTimer = setTimeout(() => {
-    console.error('Shutdown timed out, forcing exit.');
+    console.log('Shutdown timed out, forcing exit.');
     process.exit(1);
   }, 5000);
   forceExitTimer.unref();
@@ -811,7 +811,7 @@ async function shutdown(signal) {
     console.log('Shutdown complete.');
     process.exit(0);
   } catch (err) {
-    console.error('Error during shutdown:', err);
+		console.log('Error during shutdown:' + err);
     process.exit(1);
   }
 }

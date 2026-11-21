@@ -183,7 +183,7 @@ module.exports.commands = async function(args) {
       return `💁🏽‍♂️ .vlc play #/pause/skip/nowplaying/list | **Now Playing:** ${title} (${status.state})`;
     }
   } catch (err) {
-    console.error(err);
+    console.log(err);
     return '❌ Could not reach VLC. Make sure VLC is open with the Web interface enabled.';
   }
 }

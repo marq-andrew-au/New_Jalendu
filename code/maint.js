@@ -402,7 +402,7 @@ module.exports.budelete = async function(folder) {
 
   fs.readdir(directoryPath, (err, files) => {
     if (err) {
-      console.error('Error reading directory:', err);
+      console.log('Error reading directory:' + err);
       return;
     }
 
@@ -417,7 +417,7 @@ module.exports.budelete = async function(folder) {
 
           fs.unlink(filePath, (unlinkErr) => {
             if (unlinkErr) {
-              console.error(`Failed to delete ${file}:`, unlinkErr);
+              console.log(`Failed to delete ${file}:` + unlinkErr);
             } else {
               console.log(`Deleted old file: ${file}`);
             }

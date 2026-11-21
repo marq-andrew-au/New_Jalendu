@@ -57,7 +57,7 @@ module.exports.welcomeDM = function(member, client, test = false) {
   var fileContent = fs.readFileSync('./data/messages.json');
   messages = JSON.parse(fileContent);
 
-  member.send(messages.welcomedm.content).catch(console.error);
+  member.send(messages.welcomedm.content).catch(console.log);
 
   var memberintro;
 
@@ -259,7 +259,7 @@ module.exports.verify = async function (client, member, agerole) {
     this.welcomeembed(client, member, previousmember);
     this.message_cleanup(client);
   } catch (err) {
-    console.error('Failed to update member roles during verification:', err);
+    console.log('Failed to update member roles during verification:' + err);
   }
 };
 
@@ -269,7 +269,7 @@ module.exports.welcomeembed = function(client,member,previousmember) {
 
   let memberintro;
 
-  if (environment === "prod") {
+  if (version === "prod") {
     memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
   }
   else {
@@ -332,7 +332,7 @@ module.exports.autoverify = async function(client,member){
       db.db.autoverify.splice(i, 1);
       db.save = true;
     } catch (error) {
-      console.error('Could not find or fetch the member:', error);
+      console.log('Could not find or fetch the member:' + error);
     }
   }
 }
@@ -748,7 +748,7 @@ module.exports.data = function(message) {
 
     message.reply(`${data[list].length}: ${data[list][data[list].length - 1]}`).catch(err => console.log(err));
 
-    log.send(`${message.author} added ${term} to ${list}`).catch(console.error);
+    log.send(`${message.author} added ${term} to ${list}`).catch(console.log);
   }
   else if (command === 'delete') {
     if (!data[list]) {
@@ -766,7 +766,7 @@ module.exports.data = function(message) {
       return;
     }
 
-    log.send(`${message.author} deleted ${data[list][term - 1]} from ${list}`).catch(console.error);
+    log.send(`${message.author} deleted ${data[list][term - 1]} from ${list}`).catch(console.log);
 
     if (data[list][term - 1].substring(0, 3) !== '^v^') {
       data[list][term - 1] = '^v^' + data[list][term - 1];
@@ -802,7 +802,7 @@ module.exports.data = function(message) {
       fs.writeFileSync('./data/data.json', JSON.stringify(data, null, 2), 'utf-8');
       reply = reply + `\ndata saved to data.json`;
 
-      log.send(`${message.author} saved changes permanently`).catch(console.error);
+      log.send(`${message.author} saved changes permanently`).catch(console.log);
 
       this.setup();
     }
@@ -811,13 +811,13 @@ module.exports.data = function(message) {
     }
 
     if (reply) {
-      message.channel.send(reply).catch(console.error);
+      message.channel.send(reply).catch(console.log);
     }
   }
   else if (command === 'revert') {
     this.setup();
 
-    log.send(`${message.author} reverted to the previously saved data`).catch(console.error);
+    log.send(`${message.author} reverted to the previously saved data`).catch(console.log);
   }
   else if (command === 'backups') {
     fs.readdirSync('./data/').forEach(file => {
@@ -828,7 +828,7 @@ module.exports.data = function(message) {
       }
     });
     if (reply) {
-      message.channel.send(reply).catch(console.error);
+      message.channel.send(reply).catch(console.log);
     }
   }
   else if (command === 'restore') {
@@ -851,7 +851,7 @@ module.exports.data = function(message) {
 
       reply = reply + `\ndata restored from data_bu_${list}.json.`;
 
-      log.send(`${message.author} restored from the ${list} backup`).catch(console.error);
+      log.send(`${message.author} restored from the ${list} backup`).catch(console.log);
     }
     catch (err) {
       reply = reply + `\ndata not restored from backup ${list}. Maybe it doesn't exist?`;
@@ -859,7 +859,7 @@ module.exports.data = function(message) {
     }
 
     if (reply) {
-      message.channel.send(reply).catch(console.error);
+      message.channel.send(reply).catch(console.log);
     }
   }
   else {
