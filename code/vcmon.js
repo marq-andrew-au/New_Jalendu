@@ -315,7 +315,11 @@ module.exports.log = function(client, member) {
 
       const cols = new Array();
       cols[0] = session.username.slice(0, 12);
-      cols[1] = session.start.toLocaleTimeString('en-US', { hour12: false });
+      //cols[1] = session.start.toLocaleTimeString('en-US', { hour12: false });
+
+      let joinUnix = Math.floor(new Date(session.start).getTime() / 1000);
+      cols[1] = `<t:${joinUnix}:t>`;
+
       try {
         cols[2] = format(session.duration);
       }
@@ -365,8 +369,10 @@ module.exports.log = function(client, member) {
 
       const lines = rows.slice(1).map(cols => {
         const status = cols[4] ? ` ${cols[4]}` : '';
-        const shortJoined = cols[1].slice(0, 5);
-        return `**${cols[0]}**${status} — \`${shortJoined}\` • \`${cols[2]}\` • 📹 \`${cols[3]}\``;
+        //const shortJoined = cols[1].slice(0, 5);
+        const shortJoined = cols[1];
+        //return `**${cols[0]}**${status} — \`${shortJoined}\` • \`${cols[2]}\` • 📹 \`${cols[3]}\``;
+        return `**${cols[0]}**${status} — ${shortJoined} • \`${cols[2]}\` • 📹 \`${cols[3]}\``;
       });
 
       const embed = new EmbedBuilder()
