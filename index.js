@@ -136,6 +136,8 @@ qotd.qotd('init');
 
 const vlc = require('./code/vlc.js');
 
+const bumps = require('./code/bumps.js');
+
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -222,6 +224,7 @@ client.once(Events.ClientReady, async (readyClient) => {
 		heartbeat();
 		timers.bot_heartbeat_time = new Date();
 	  writeFileSync('./data/timers.json', JSON.stringify(timers));
+		bumps.remind(client);
 	}, checkthe_interval);
 
 	checkminutes = 10;
@@ -318,6 +321,10 @@ async function anon(client,message,channelid){
 
 client.on('messageCreate', async message => {
 	if (!message) return;
+
+	if (message.channel?.id === ids.channels.botCommands){
+		bumps.bumps(message);
+	}
 
   if (message.author.bot) return;
 
@@ -624,6 +631,10 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
       return;
     }
   }
+
+	if (newMessage.channel?.id === ids.channels.botCommands){
+		bumps.bumps(newMessage);
+	}
 
   if (newMessage.author?.bot) return;
 

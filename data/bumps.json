@@ -1,0 +1,61 @@
+{
+  "235148962103951360": {
+    "botname": "Carl-bot",
+    "perUser": true,
+    "senders": {
+      "679465390841135126": {
+        "count": 20,
+        "name": "marq_andrew",
+        "lasttime": "2026-11-23T04:33:52.778Z",
+        "successes": 4,
+        "remindertime": "2026-11-23T10:33:52.778Z",
+        "reminded": false
+      }
+    },
+    "replies": {
+      "You're on cooldown": {
+        "reset": false,
+        "rebumpMinutes": 360,
+        "success": false
+      },
+      "You've successfully bumped this server": {
+        "reset": true,
+        "rebumpMinutes": 360,
+        "success": true
+      },
+      "unknown_reply": {
+        "reset": true,
+        "rebumpMinutes": 120,
+        "success": false
+      }
+    },
+    "bumptime": "2026-11-23T04:33:52.778Z"
+  },
+  "302050872383242240": {
+    "botname": "DISBOARD",
+    "perUser": false,
+    "senders": {
+      "679465390841135126": {
+        "count": 12,
+        "name": "marq_andrew",
+        "lasttime": "2026-11-23T04:00:39.823Z",
+        "successes": 8
+      }
+    },
+    "replies": {
+      "DISBOARD: The Public Server List": {
+        "reset": true,
+        "rebumpMinutes": 120,
+        "success": true
+      },
+      "DISBOARD: The Public Server List Bump done": {
+        "reset": true,
+        "rebumpMinutes": 120,
+        "success": false
+      }
+    },
+    "bumptime": "2026-11-23T04:00:39.823Z",
+    "remindertime": "2026-11-23T06:00:39.823Z",
+    "reminded": false
+  }
+}
