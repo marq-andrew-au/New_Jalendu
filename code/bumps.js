@@ -2,6 +2,8 @@ const fs = require('node:fs');
 const fsPromises = require('node:fs/promises');
 const path = require('node:path');
 
+let { version } = require('../environment.json');
+
 const { ids } = require('../config.json');
 
 const bumpsPath = path.join(__dirname, '..', 'data', 'bumps.json');
@@ -224,19 +226,25 @@ async function remind(client) {
   let shouldSave = false;
   const now = new Date();
 
+  let botCommandsId = ids.channels.botCommands;
+
+  if (version === 'test') {
+    botCommandsId = ids.channels.test_systemMessages;
+  }
+
   try {
     for (const bot of Object.values(bumps)) {
       if (bot.perUser) {
         for (const [senderid, sender] of Object.entries(bot.senders || {})) {
           if (!sender.reminded && sender.remindertime instanceof Date && now > sender.remindertime) {
-            botCommands ??= await client.channels.fetch(ids.channels.botCommands);
+            botCommands ??= await client.channels.fetch(botCommandsId);
             await botCommands.send(`Reminder to /bump ${bot.botname}: <@${senderid}>`);
             sender.reminded = true;
             shouldSave = true;
           }
         }
       } else if (!bot.reminded && bot.remindertime instanceof Date && now > bot.remindertime) {
-        botCommands ??= await client.channels.fetch(ids.channels.botCommands);
+        botCommands ??= await client.channels.fetch(botCommandsId);
         const mentions = getActiveMentions(bot.senders);
         await botCommands.send(`Reminder to /bump ${bot.botname}: ${mentions}`.trim());
         bot.reminded = true;

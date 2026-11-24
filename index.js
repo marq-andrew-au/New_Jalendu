@@ -322,15 +322,24 @@ async function anon(client,message,channelid){
 client.on('messageCreate', async message => {
 	if (!message) return;
 
+	if (message.partial) {
+		try {
+			await message.fetch();
+		} catch (err) {
+			if (err?.code === 10008) return;
+			return;
+		}
+	}
+
 	if (message.channel?.id === ids.channels.botCommands){
 		bumps.bumps(message);
 	}
 
-  if (message.author.bot) return;
+	if (message.author?.bot) return;
 
 	let guild, member, dm, channel_name, channelid;
 
-	if (message.channel.type === ChannelType.DM) {
+	if (!message.guild) {
 		guild = client.guilds.cache.get(ids.gayMenMeditating);
 		mem = await guild.members.fetch(message.author.id);
 		if (!mem) return;
@@ -392,19 +401,19 @@ client.on('messageCreate', async message => {
 		}
 		else if (message.content.startsWith('.refresh stats')) {
 			if(!moderator){
-			  message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
 			}
 			maint.vcstats(client, true);
 		}
 		else if (message.content.startsWith('.spamscan')) {
 			if(!moderator){
-				message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
 			}
 			maint.spamscan(client, true);
 		}
 		else if (message.content.startsWith('.spam')) {
 			if(!moderator){
-				message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
 			}
 			maint.spamdata(message);
 		}
@@ -412,7 +421,7 @@ client.on('messageCreate', async message => {
 			message.reply(`Hello ${message.author}. I am a bot. I only understand what I have been programmed to understand. I don't understand your message.`).catch(err => console.log(err));
 		}
 
-    if (message.author.id !== ownerid) {
+		if (message.author.id !== ids.members.owner) {
 		  owner.send(`${message.author} sent a message to the bot > ${message.content}`).catch(err => console.log(err));
 		}
 
@@ -612,9 +621,11 @@ client.on('messageCreate', async message => {
 	}
 
 	if(message.channel.id === ids.channels.landingZone) {
+		if (message.member?.roles.cache.has(ids.roles.verified)) return;
 		console.log(JSON.stringify(await automod.automod(message),null,2));
 	}
 	else if (message.channel.id === ids.channels.test_landingZone) {
+		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
 
@@ -623,6 +634,8 @@ client.on('messageCreate', async message => {
 
 
 client.on('messageUpdate', async (oldMessage, newMessage) => {
+	if (!newMessage) return;
+
   if (newMessage.partial) {
     try {
       await newMessage.fetch();
@@ -636,7 +649,7 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
 		bumps.bumps(newMessage);
 	}
 
-  if (newMessage.author?.bot) return;
+	if (newMessage.author?.bot || !message.guild) return;
 
   if (newMessage.channel.id === ids.channels.landingZone) {
     if (newMessage.member?.roles.cache.has(ids.roles.verified)) return;

@@ -2,7 +2,7 @@ let { version } = require('../environment.json');
 
 let { ids } = require('../config.json');
 
-const { ChannelType, PermissionsBitField, Invite, PermissionFlagsBits } = require('discord.js');
+const { ChannelType, PermissionsBitField, Invite, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 
 const { createHash } = require('node:crypto');
 
@@ -251,145 +251,126 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
 }
 
 
-function wrap24(n) {
-  return ((n % 24) + 24) % 24;
-}
-
-
 module.exports.vcstats = async function(client, restart) {
-
   let output;
 
-  if(version === "prod"){
+  if (version === "prod") {
     output = client.channels.cache.get(ids.channels.serverStatistics);
-  }
-  else {
+  } else {
     output = client.channels.cache.get(ids.channels.serverStatisticsTest);
   }
 
-  oldmessages = new Array();
-
+  const oldmessages = [];
   const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
 
-  if (fetched.size > 0) {
+  if (fetched && fetched.size > 0) {
     if (restart) {
       await output.bulkDelete(fetched.size).catch(err => console.log(err));
     }
-  }
-  else {
+  } else {
     restart = true;
   }
 
-  if(!restart){
+  if (!restart && fetched) {
     fetched.forEach(message => {
       oldmessages.unshift(message.id);
     });
   }
 
-  let vcstats = new Array();
+  const vcstats = [];
   let gtotal = 0;
   let gmax = 0;
-  for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
-    totals = new Object();
-    totals.name = vc.name;
-    totals.id = channelId;
-    totals.total = 0;
 
-    totals.hourly = new Array(24).fill(0);
-    totals.hourlyMax = 0;
+  for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
+    const cinemaCutoff = new Date('2027-11-01T00:00:00Z').getTime();
+
+    if (channelId === ids.channels.cinema && Date.now() < cinemaCutoff) continue;
+
+    const totals = {
+      name: vc.name,
+      id: channelId,
+      total: 0,
+      hourly: new Array(24).fill(0),
+      hourlyMax: 0
+    };
 
     for (const [id, duration] of Object.entries(vc)) {
-      let time = new Date(id);
       if (id !== 'name') {
-        totals.total = totals.total + (duration || 0);
-
-        totals.hourly[time.getUTCHours()] = totals.hourly[time.getUTCHours()] + (duration || 0);
-
-        totals.hourlyMax = Math.max(totals.hourlyMax,totals.hourly[time.getUTCHours()]);
-
-        gmax = Math.max(gmax,totals.hourly[time.getUTCHours()]);
+        const time = new Date(id);
+        const utcHour = time.getUTCHours();
+        totals.total += (duration || 0);
+        totals.hourly[utcHour] += (duration || 0);
+        totals.hourlyMax = Math.max(totals.hourlyMax, totals.hourly[utcHour]);
+        gmax = Math.max(gmax, totals.hourly[utcHour]);
       }
     }
 
-    gtotal = gtotal + totals.total;
-
+    gtotal += totals.total;
     vcstats.push(totals);
   }
 
   vcstats.sort((a, b) => b.total - a.total);
 
-  result = "MOST POPULAR VOICE CHANNELS";
-  usage = "";
+  // 1. Build the "Most Popular Voice Channels" summary embed
+  const summaryLines = [];
+  const maxBarLength = 12; // Keeps bars on a single line on mobile
 
   for (const stat of vcstats) {
-    stat.percent = stat.total / gtotal;
+
+    stat.percent = gtotal > 0 ? stat.total / gtotal : 0;
 
     stat.formattedPercent = new Intl.NumberFormat('en-US', {
       style: 'percent',
       maximumFractionDigits: 1
     }).format(stat.percent);
 
-    stat.rightAligned = stat.formattedPercent.padStart(6, ' ');
+    const displayName = stat.name === 'cinema' ? `${stat.name} *` : stat.name;
+    summaryLines.push(`**${displayName}** — \`${stat.formattedPercent}\``);
 
-    if (stat.name === 'cinema'){
-      stat.name = stat.name + ' *';
-    }
+    // 2. Build the 24-hour usage bar chart for each channel
 
-    result = result + '\n' + stat.name.padEnd(25, ' ') + stat.rightAligned;
-
-    stat.usage = `${stat.name} Hourly Usage.`;
-    stat.usage = stat.usage + `\nUT IN AU WC EC`;
+    const maxBarLength = 30; // Safe at any width since these are plain Unicode text characters
+    const hourlyLines = [];
+    const now = new Date();
 
     for (let i = 0; i < stat.hourly.length; i++) {
-      UT = String(i).padStart(2, '0') + " ";
-      IN = String(wrap24(i + 5)).padStart(2, '0') + " ";
-      AU = String(wrap24(i + 10)).padStart(2, '0') + " ";
-      WC = String(wrap24(i - 7)).padStart(2, '0') + " ";
-      EC = String(wrap24(i - 4)).padStart(2, '0') + " ";
+      const unixHour = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), i, 0, 0) / 1000);
+      const scale = gmax > 0 ? Math.trunc(maxBarLength * (stat.hourly[i] / gmax)) : 0;
 
-      scale = Math.trunc(24 * stat.hourly[i]/gmax); //stat.hourly[i]/stat.hourlyMax
+      const filled = stat.hourly[i] === 0 ? 0 : Math.max(1, scale);
+      const bar = '█'.repeat(filled) + '░'.repeat(maxBarLength - filled + 1);
 
-      if (stat.hourly[i] === 0){
-        bar = "";
-      }
-      else if (scale === 0){
-        bar = "."
-      }
-      else {
-        bar = "*".repeat(scale);
-      }
-
-      // stat.usage = stat.usage + '\n' +
-      // UT + IN + AU + WC + EC +
-      // "|" + "*".repeat(30 * stat.hourly[i]/stat.hourlyMax);
-
-      stat.usage = stat.usage + '\n' +
-      UT + IN + AU + WC + EC +
-      "|" + bar;
+      hourlyLines.push(`\`${bar}\` <t:${unixHour}:t>`);
     }
 
-    stat.usage = stat.usage + '\n' + "Based on usage over the last year.";
-    stat.usage = stat.usage + '\n' + "UTC, India, Australia (Brisbane), USA West Coast, East Coast.";
+    stat.embed = new EmbedBuilder()
+      .setTitle(`${displayName} — Hourly Usage`)
+      .setColor(0x5865F2)
+      .setDescription(hourlyLines.join('\n'))
+      .setFooter({ text: 'Based on usage over the last year • Times shown in your local timezone' });
   }
 
-  result = result + '\n' + "Based on usage over the last year. * cinema is distorted.";
+  const summaryEmbed = new EmbedBuilder()
+    .setTitle('MOST POPULAR VOICE CHANNELS')
+    .setColor(0x5865F2)
+    .setDescription(summaryLines.join('\n') || 'No usage data available.')
+    .setFooter({ text: 'Based on usage over the last year. (Cinema temporarily excluded.)' });
 
-  if(restart || oldmessages.length < 1){
-    output.send("```" + result + "```").catch(err => { console.log(err) });
-  }
-  else{
-    output.messages.edit(oldmessages[0], "```" + result + "```").catch(err => { console.log(err) });
+  if (restart || oldmessages.length < 1) {
+    await output.send({ embeds: [summaryEmbed] }).catch(err => console.log(err));
+  } else {
+    await output.messages.edit(oldmessages[0], { content: '', embeds: [summaryEmbed] }).catch(err => console.log(err));
   }
 
-  for (let i = 0; i < 4; i++) {
-    if(restart || oldmessages.length < i + 1){
-      output.send("```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
+  const limit = Math.min(4, vcstats.length);
+  for (let i = 0; i < limit; i++) {
+    if (restart || oldmessages.length <= i + 1) {
+      await output.send({ embeds: [vcstats[i].embed] }).catch(err => console.log(err));
+    } else {
+      await output.messages.edit(oldmessages[i + 1], { content: '', embeds: [vcstats[i].embed] }).catch(err => console.log(err));
     }
-    else {
-      output.messages.edit(oldmessages[i + 1], "```" + vcstats[i].usage + "```").catch(err => { console.log(err) });
-    }
   }
-}
+};
 
 
 module.exports.budelete = async function(folder) {

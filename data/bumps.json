@@ -4,12 +4,20 @@
     "perUser": true,
     "senders": {
       "679465390841135126": {
-        "count": 20,
+        "count": 32,
         "name": "marq_andrew",
-        "lasttime": "2026-11-23T04:33:52.778Z",
-        "successes": 4,
-        "remindertime": "2026-11-23T10:33:52.778Z",
+        "lasttime": "2026-11-24T04:46:14.640Z",
+        "successes": 7,
+        "remindertime": "2026-11-24T10:46:14.640Z",
         "reminded": false
+      },
+      "1226043516430323742": {
+        "count": 12,
+        "name": "antinous_30209",
+        "lasttime": "2026-11-24T04:46:30.106Z",
+        "remindertime": "2026-11-24T10:46:30.106Z",
+        "reminded": false,
+        "successes": 2
       }
     },
     "replies": {
@@ -29,17 +37,22 @@
         "success": false
       }
     },
-    "bumptime": "2026-11-23T04:33:52.778Z"
+    "bumptime": "2026-11-24T04:46:30.106Z"
   },
   "302050872383242240": {
     "botname": "DISBOARD",
     "perUser": false,
     "senders": {
       "679465390841135126": {
-        "count": 12,
+        "count": 26,
         "name": "marq_andrew",
-        "lasttime": "2026-11-23T04:00:39.823Z",
+        "lasttime": "2026-11-24T04:46:16.248Z",
         "successes": 8
+      },
+      "1226043516430323742": {
+        "count": 2,
+        "name": "antinous_30209",
+        "lasttime": "2026-11-23T14:26:47.986Z"
       }
     },
     "replies": {
@@ -54,8 +67,8 @@
         "success": false
       }
     },
-    "bumptime": "2026-11-23T04:00:39.823Z",
-    "remindertime": "2026-11-23T06:00:39.823Z",
+    "bumptime": "2026-11-24T04:46:16.248Z",
+    "remindertime": "2026-11-24T06:46:16.248Z",
     "reminded": false
   }
 }
