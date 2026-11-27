@@ -5,6 +5,9 @@ let { version } = require('./environment.json');
 
 let { token, testtoken, ids } = require('./config.json');
 
+const welcome = require('./data/welcome.json');
+const neutralNames = require('./data/neutralNames.json');
+
 let username = 'Jalendu';
 
 if (version === 'test') {
@@ -35,7 +38,8 @@ dns.lookup('discord.com', (err, address) => {
   console.log(`Resolved to: ${address}`);
 });
 
-const { Client, Events, GatewayIntentBits, EmbedBuilder, ChannelType, Partials, Invite } = require('discord.js');
+const { Client, Events, GatewayIntentBits, EmbedBuilder, ChannelType, Partials,
+	 Invite, time, TimestampStyles } = require('discord.js');
 
 const client = new Client({
 	intents: [
@@ -262,10 +266,6 @@ function shuffle(array) {
   return array;
 }
 
-
-var fileContent = readFileSync('./data/neutralNames.json');
-let neutralNames = JSON.parse(fileContent);
-//neutralNames.neutralNames = shuffle(neutralNames.neutralNames);
 
 fileContent = readFileSync('./data/aliases.json');
 let aliases = JSON.parse(fileContent);
@@ -571,30 +571,43 @@ client.on('messageCreate', async message => {
 			return;
 		}
 
-		var fileContent = readFileSync('./data/welcome.json');
-		welcome = JSON.parse(fileContent);
+		let landing_zone;
 
-		const landing_zone = client.channels.cache.get(ids.channels.landingZone);
+		if (version === 'prod') {
+			landing_zone = client.channels.cache.get(ids.channels.landingZone);
+		}
+		else {
+			landing_zone = client.channels.cache.get(ids.channels.test_landingZone);
+		}
 
 		const fetched = await landing_zone.messages.fetch({ limit: 100 });
 
-		if (fetched.size > 0) {
-			landing_zone.bulkDelete(fetched.size).catch(console.log);
+		const targetMessage = fetched.find(
+			msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title?.startsWith('**Welcome to Gay+ Men Meditating!**')
+		);
+
+		if (!targetMessage) {
+			if (fetched.size > 0) {
+				await landing_zone.bulkDelete(fetched.size).catch(console.log);
+			}
+
+			await landing_zone.send({ embeds: [welcome] })
+				.then((msg) => {
+					msg.pin();
+				})
+				.catch(console.log);
+
+			const info = new EmbedBuilder()
+				.setColor(0x0099FF)
+				.setTitle('Gay+ Men Meditating')
+				.setDescription('Server statistics pending...')
+				.setThumbnail(message.guild.iconURL({ dynamic: true }));
+
+			await landing_zone.send({ embeds: [info] }).catch(console.log);
 		}
-
-		landing_zone.send({ embeds: [welcome] })
-			.then((msg) => {
-				msg.pin();
-			})
-			.catch(console.log);
-
-		const info = new EmbedBuilder()
-			.setColor(0x0099FF)
-			.setTitle('Gay+ Men Meditating')
-			.setDescription('Server statistics pending...')
-			.setThumbnail(message.guild.iconURL({ dynamic: true }));
-
-		landing_zone.send({ embeds: [info] }).catch(console.log);
+		else {
+			await targetMessage.edit({ embeds: [welcome] });
+		}
 	}
 	else if (message.content.startsWith('.spamscan')) {
 		maint.spamscan(client, true);
@@ -649,7 +662,7 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
 		bumps.bumps(newMessage);
 	}
 
-	if (newMessage.author?.bot || !message.guild) return;
+	if (newMessage.author?.bot || !newMessage.guild) return;
 
   if (newMessage.channel.id === ids.channels.landingZone) {
     if (newMessage.member?.roles.cache.has(ids.roles.verified)) return;
@@ -678,42 +691,73 @@ client.on('voiceStateUpdate', (oldState, newState) => {
 // }
 
 
-async function heartbeat(){
+async function heartbeat() {
 
-  const landing_zone = client.channels.cache.get(ids.channels.landingZone);
+	let landingZone;
 
-  await landing_zone.messages.fetch({ limit: 30 }).then(messages => {
-    messages.forEach(message => {
-      if (message.embeds[0]) {
-        if (message.embeds[0].title === 'Gay+ Men Meditating') {
+	if (version === 'prod') {
+		landingZone = client.channels.cache.get(ids.channels.landingZone);
+	}
+	else {
+		landingZone = client.channels.cache.get(ids.channels.test_landingZone);
+	}
 
-					const verified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.has(ids.roles.verified)).size;
+  if (!landingZone?.isTextBased()) return;
 
-					const unverified = message.guild.members.cache.filter(member => !member.user.bot && member.roles.cache.has(ids.roles.newcomer)).size;
+  try {
+		const lzmessages = await landingZone.messages.fetch({ limit: 30 });
 
-          const online = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.verified)).size;
+    // Find the specific bot message directly instead of looping through all 30
+		const targetMessage = lzmessages.find(
+      msg => msg.author.id === client.user.id && msg.embeds[0]?.title === 'Gay+ Men Meditating'
+    );
 
-          const unverifiedol = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.newcomer)).size;
+    if (!targetMessage) return;
 
-					const mods = message.guild.members.cache.filter(member => !member.user.bot && member.presence && member.presence.status !== 'offline' && member.roles.cache.has(ids.roles.moderator)).size;
+    // Single-pass count over guild members for better performance
+    let verified = 0;
+    let unverified = 0;
+    let online = 0;
+    let unverifiedOnline = 0;
+    let modsOnline = 0;
 
-          const now = new Date();
+    for (const member of targetMessage.guild.members.cache.values()) {
+      if (member.user.bot) continue;
 
-          const heartbeat = '<:heart_rainbow_flag:880767689017155635> ' + now.toISOString();
+      const isOnline = Boolean(member.presence && member.presence.status !== 'offline');
 
-          const info = new EmbedBuilder()
-          .setColor(12320813)
-          .setTitle('Gay+ Men Meditating')
-          .setDescription(`Verified members: ${verified}, Online: ${online}\nUnverified members: ${unverified}, Online: ${unverifiedol}\nModerators online: ${mods}\n \n${heartbeat}`)
-          .setThumbnail(message.guild.iconURL({ dynamic: true }));
-
-					if (message.author.id === client.user.id) {
-          	message.edit({ embeds: [info] }).catch(err => { console.log(err) });
-					}
-        }
+      if (member.roles.cache.has(ids.roles.verified)) {
+        verified++;
+        if (isOnline) online++;
       }
-		});
-	});
+      if (member.roles.cache.has(ids.roles.newcomer)) {
+        unverified++;
+        if (isOnline) unverifiedOnline++;
+      }
+      if (isOnline && member.roles.cache.has(ids.roles.moderator)) {
+        modsOnline++;
+      }
+    }
+
+    const now = new Date();
+    const exactTime = time(now, TimestampStyles.ShortDateMediumTime);
+    const relativeTime = time(now, TimestampStyles.RelativeTime);
+
+    const info = new EmbedBuilder()
+      .setColor(12320813)
+      .setTitle('Gay+ Men Meditating')
+      .setDescription(
+        `Verified members: ${verified}, Online: ${online}\n` +
+        `Unverified members: ${unverified}, Online: ${unverifiedOnline}\n` +
+        `Moderators online: ${modsOnline}\n\n` +
+        `<:heart_rainbow_flag:880767689017155635> ${exactTime} (${relativeTime})`
+      )
+      .setThumbnail(targetMessage.guild.iconURL()); // Note: { dynamic: true } is deprecated in v14; iconURL() returns animated URLs automatically
+
+    await targetMessage.edit({ embeds: [info] });
+  } catch (err) {
+    console.error('Heartbeat update failed:', err);
+  }
 }
 
 

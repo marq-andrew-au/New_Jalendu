@@ -4,7 +4,7 @@ let { ids } = require('../config.json');
 
 const fs = require('fs');
 
-//const { MessageEmbed } = require('discord.js');
+const messages = require('../data/messages.json');
 
 const { EmbedBuilder, MessageType } = require('discord.js');
 
@@ -54,8 +54,6 @@ module.exports.setup = function() {
 
 
 module.exports.welcomeDM = function(member, client, test = false) {
-  var fileContent = fs.readFileSync('./data/messages.json');
-  messages = JSON.parse(fileContent);
 
   member.send(messages.welcomedm.content).catch(console.log);
 
@@ -529,9 +527,6 @@ module.exports.automod = async function(message, test = false) {
       message.member.roles.add(nmrole).catch(err => console.log(err));
       message.member.roles.remove(ncrole).catch(err => console.log(err));
 
-      var fileContent = fs.readFileSync('./data/messages.json');
-      messages = JSON.parse(fileContent);
-
       message.author.send(messages.muted.content).catch(err => console.log(err));
 
       if (automodResult.type === 'homophobic language') {
@@ -596,9 +591,9 @@ module.exports.message_cleanup = async function(client, output) {
   const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
   try {
-    const messages = await landing_zone.messages.fetch({ limit: 100 });
+    const lzmessages = await landing_zone.messages.fetch({ limit: 100 });
 
-    for (const message of messages.values()) {
+    for (const message of lzmessages.values()) {
       // 1. Delete pinned system notifications (v14 enum)
       if (message.type === MessageType.ChannelPinnedMessage) {
         cleanup_log += '\nCHANNEL_PINNED_MESSAGE deleted';

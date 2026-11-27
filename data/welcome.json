@@ -1,19 +1,24 @@
 {
   "type": "rich",
-  "title": "**Welcome to Gay+ Men Meditating!**  <:yoga:880724849889259570>",
-  "description": "We are a safe and friendly group of gay+ men interested in practicing meditation or yoga. To join, you have to properly answer these questions:",
-  "color": 12320813,
+  "title": "Welcome to Gay+ Men Meditating! <:gmmlogo:1575576837604774028>",
+  "description": "We are a safe and friendly community of gay+ men practicing meditation and yoga together. To gain access to the server, please introduce yourself by answering the questions below.",
+  "color": 15105570,
+  "thumbnail": {
+    "url": "https://media.discordapp.net/attachments/875696170448613417/1575728710416465981/logo_larger.webp?ex=6b0a5738&is=6b0905b8&hm=4618d5c0b7e05962461a0c13b25a656a8a7f4cbf756efcaf28c26acec1fde868&format=webp"
+  },
   "fields": [
     {
-      "value": "**1**. Tell us something about yourself (age, gender, sexuality, location etc.)\n**2**. If you have any, describe your experience with meditation or yoga.\n**3**. Tell us why you want to join this group.\n\nInclude @moderator in your message so we will be notified of your answers.*",
-      "name": "\u200B",
+      "name": "📋 Introduction Questions",
+      "value": "**1.** Tell us a bit about yourself *(age, gender, sexuality, general location, etc.)*.\n**2.** What is your experience with meditation or yoga, if any?\n**3.** Why would you like to join this group?",
+      "inline": false
+    },
+    {
+      "name": "📩 How to Submit",
+      "value": "• Post your answers right here in <#851056727419256902> and include <@&836489212625682462> so our team is notified.\n• *Prefer privacy?* You can directly message an online moderator instead.",
       "inline": false
     }
   ],
-  "thumbnail": null,
-  "image": null,
   "footer": {
-    "text": "\u200B\n*You can directly message a moderator if you prefer. We will review your answers as soon as possible. #landing-zone is auto-moderated, so please keep your answers brief, proper-cased and free of links or any terms of abuse.",
-    "iconURL": null
+    "text": "Tip: This channel is auto-moderated — please keep your message brief, use normal capitalization, and avoid links."
   }
 }

@@ -109,27 +109,25 @@ module.exports.memdbset = async function(member){
 
 
 
-module.exports.rolesfix = function(member){
+module.exports.rolesfix = async function(member){
 
-  const newcomer = member.guild.roles.cache.get(ids.roles.newcomer);
-  const newcomer_muted = member.guild.roles.cache.get(ids.roles.newcomerMuted);
-  const newcomer_spoke = member.guild.roles.cache.get(ids.roles.newcomerSpoke);
-  const newcomer_reminded = member.guild.roles.cache.get(ids.roles.newcomerReminded);
-  const newcomer_kicked = member.guild.roles.cache.get(ids.roles.newcomerKicked);
-  const member_role = member.guild.roles.cache.get(ids.roles.member);
+  const newcomer = await member.guild.roles.cache.get(ids.roles.newcomer);
+  const newcomer_muted = await member.guild.roles.cache.get(ids.roles.newcomerMuted);
+  const newcomer_spoke = await member.guild.roles.cache.get(ids.roles.newcomerSpoke);
+  const newcomer_reminded = await member.guild.roles.cache.get(ids.roles.newcomerReminded);
+  const newcomer_kicked = await member.guild.roles.cache.get(ids.roles.newcomerKicked);
+  const member_role = await member.guild.roles.cache.get(ids.roles.member);
 
-  if (!this.memberdb[member.id]) {
-    this.memberdb[member.id] = {};
-  }
+  this.memberdb[member.id] ??= {};
 
   if(!member.user.bot){
     if(member.roles.cache.has(ids.roles.verified)){
-      member.roles.remove(newcomer).catch(err => console.log(err));
-      member.roles.remove(newcomer_muted).catch(err => console.log(err));
-      member.roles.remove(newcomer_reminded).catch(err => console.log(err));
-      member.roles.remove(newcomer_kicked).catch(err => console.log(err));
-      member.roles.remove(newcomer_spoke).catch(err => console.log(err));
-      member.roles.add(member_role).catch(err => console.log(err));
+      await member.roles.remove(newcomer).catch(err => console.log(err));
+      await member.roles.remove(newcomer_muted).catch(err => console.log(err));
+      await member.roles.remove(newcomer_reminded).catch(err => console.log(err));
+      await member.roles.remove(newcomer_kicked).catch(err => console.log(err));
+      await member.roles.remove(newcomer_spoke).catch(err => console.log(err));
+      await member.roles.add(member_role).catch(err => console.log(err));
 
       if (member.roles.cache.has(ids.roles.age1417)) {
         if(this.memberdb[member.id].agerole !== ids.roles.age1417){
@@ -183,7 +181,7 @@ module.exports.rolesfix = function(member){
     }
     else {
       if(!member.roles.cache.has(ids.roles.newcomerMuted)){
-        member.roles.add(newcomer).catch(err => console.log(err));
+        await member.roles.add(newcomer).catch(err => console.log(err));
         this.memberdb[member.id].agerole = 'Not Set';
         this.memberdb[member.id].ageroletime = new Date();
       }

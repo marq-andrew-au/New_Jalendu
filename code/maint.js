@@ -14,6 +14,9 @@ const crypto = require('crypto');
 
 const db = require('../code/text_database.js');
 
+const vc_channels = require('../data/vc_channels.json');
+const messages = require('../data/messages.json');
+
 module.exports.fullSpamScan = false;
 
 module.exports.newcomer_report = '';
@@ -112,9 +115,6 @@ module.exports.newcomers = function(client) {
           if (!member[1].roles.cache.has(ids.roles.newcomerReminded)) {
             member[1].roles.add(newcomer_reminded).catch(err => console.log(err));
 
-            var fileContent = fs.readFileSync('./data/messages.json');
-            messages = JSON.parse(fileContent);
-
             member[1].send(messages.reminder.content).catch(err => console.log(err));
             mods.send(`${member[1].user} has been reminded of the entry requirements (2 days after joining).`).catch(err => console.log(err));
           }
@@ -146,12 +146,8 @@ module.exports.newcomers = function(client) {
 
 module.exports.channels = async function(client, roleId, outputChannelId) {
 
-  fileContent = fs.readFileSync('./data/vc_channels.json');
-  const vc_channels = JSON.parse(fileContent);
-
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
-  //let categories = await guild.channels.cache.filter(channel => channel.type === 'GUILD_CATEGORY');
   let categories = await guild.channels.cache.filter(channel => channel.type === ChannelType.GuildCategory);
 
   const sections = [];

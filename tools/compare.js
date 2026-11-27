@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { createTwoFilesPatch, diffLines } = require('diff');
 
-const excludes = ['data', 'db', 'devcode', 'node_modules', 'environment.json', 'todo.txt'];
+const excludes = ['data', 'db', 'devcode', 'node_modules', 'environment.json', 'todo.txt', 'unused_data'];
 const excludeSet = new Set(excludes);
 
 //&& entry.name.endsWith('.js')
