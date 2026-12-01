@@ -752,7 +752,8 @@ async function heartbeat() {
         `Moderators online: ${modsOnline}\n\n` +
         `<:heart_rainbow_flag:880767689017155635> ${exactTime} (${relativeTime})`
       )
-      .setThumbnail(targetMessage.guild.iconURL()); // Note: { dynamic: true } is deprecated in v14; iconURL() returns animated URLs automatically
+			//.setThumbnail(targetMessage.guild.iconURL())
+			;
 
     await targetMessage.edit({ embeds: [info] });
   } catch (err) {

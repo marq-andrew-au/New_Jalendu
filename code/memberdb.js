@@ -43,13 +43,6 @@ module.exports.save = function(){
 }
 
 
-const sleep = (ms) => new Promise(res => setTimeout(res, ms));
-
-let kicks = 0;
-let kickAtATime = 2;
-
-const oneMonthAgo = new Date();
-oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
 const twoMonthsAgo = new Date();
 twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
 
@@ -59,20 +52,28 @@ module.exports.fullload = async function(client){
 
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
   const members = await guild.members.fetch();
-
-  kicks = 0;
+  const total = members.size;
+  let current = 0;
+  const width = 30;
 
   for (const [id, member] of members) {
     try {
-      this.memdbset(member);
+      await this.memdbset(member);
     } catch (err) {
-      console.log(err);
+      console.log('\n', err);
     }
+
+    current++;
+
+    const filled = Math.round((current / total) * width);
+    const bar = '█'.repeat(filled) + '-'.repeat(width - filled);
+    const percent = Math.round((current / total) * 100);
+
+    //process.stdout.write(`\r[${bar}] ${percent}% (${current}/${total})`);
   }
 
   for (const [id, member] of Object.entries(this.memberdb)) {
     if(!members.has(id) && !member.bot){
-      //console.log(`${member.username} is no longer a member.`);
       if(Object.hasOwn(member, 'lastactivitytime')){
         if(member.lastactivitytime < twoMonthsAgo){
           delete this.memberdb[id];
@@ -88,110 +89,94 @@ module.exports.fullload = async function(client){
 
   console.log('Member DB full load ran in ' + (end - start)/1000 + ' s');
 
-  this.save();
+  await this.save();
 }
 
 
 module.exports.memdbset = async function(member){
-  if(!Object.hasOwn(this.memberdb, member.id)){
-    this.memberdb[member.id] = new Object();
-  }
+  if (!member.guild.members.cache.has(member.id)) return false;
+
+  this.memberdb[member.id] ??= {};
 
   this.memberdb[member.id].joinedAt = member.joinedAt;
   this.memberdb[member.id].username = member.user.username;
   this.memberdb[member.id].displayName = member.displayName;
   this.memberdb[member.id].nickname = member.nickname;
 
-  this.rolesfix(member);
-
-  //console.log(JSON.stringify(this.memberdb[member.id],null,2))
+  return await this.rolesfix(member);
 }
 
 
-
-module.exports.rolesfix = async function(member){
-
-  const newcomer = await member.guild.roles.cache.get(ids.roles.newcomer);
-  const newcomer_muted = await member.guild.roles.cache.get(ids.roles.newcomerMuted);
-  const newcomer_spoke = await member.guild.roles.cache.get(ids.roles.newcomerSpoke);
-  const newcomer_reminded = await member.guild.roles.cache.get(ids.roles.newcomerReminded);
-  const newcomer_kicked = await member.guild.roles.cache.get(ids.roles.newcomerKicked);
-  const member_role = await member.guild.roles.cache.get(ids.roles.member);
+module.exports.rolesfix = async function(member) {
+  if (!member.guild.members.cache.has(member.id)) return false;
 
   this.memberdb[member.id] ??= {};
 
-  if(!member.user.bot){
-    if(member.roles.cache.has(ids.roles.verified)){
-      await member.roles.remove(newcomer).catch(err => console.log(err));
-      await member.roles.remove(newcomer_muted).catch(err => console.log(err));
-      await member.roles.remove(newcomer_reminded).catch(err => console.log(err));
-      await member.roles.remove(newcomer_kicked).catch(err => console.log(err));
-      await member.roles.remove(newcomer_spoke).catch(err => console.log(err));
-      await member.roles.add(member_role).catch(err => console.log(err));
+  if (member.user.bot) {
+    this.memberdb[member.id].bot = true;
+    return true;
+  }
 
-      if (member.roles.cache.has(ids.roles.age1417)) {
-        if(this.memberdb[member.id].agerole !== ids.roles.age1417){
-          this.memberdb[member.id].ageroletime = new Date();
-        }
-        this.memberdb[member.id].agerole = ids.roles.age1417;
-      }
-      else if (member.roles.cache.has(ids.roles.age18)) {
-        if(this.memberdb[member.id].agerole !== ids.roles.age18){
-          this.memberdb[member.id].ageroletime = new Date();
-        }
-        this.memberdb[member.id].agerole = ids.roles.age18;
-      }
-      else {
-        if (this.memberdb[member.id].agerole !== undefined){
-          if (this.memberdb[member.id].agerole === 'Not Set' && this.memberdb[member.id].ageroletime < oneMonthAgo){
-            this.memberdb[member.id].agerole = 'Reminded';
-            this.memberdb[member.id].ageroletime = new Date();
-            member.send(`Please set your age role on Gay+ Men Meditating <#${ids.channels.roles}>.` +
-            " We have implemented a policy where the age role must be set." +
-            " Although your age is not verified, we assume your honestly but" +
-            " if it is found that you have misrepresented your age, you will be banned." +
-            " You have one more month to set your age role after which you will be removed.")
-            .catch(error => {
-              if (kicks < kickAtATime){
-                member.kick('Blocking important information sent in DM from the Gay+ Men Meditating server bot (compulsory age role not set).').catch(err => console.log(err));
-                kicks = kicks + 1;
-              }
-            });
-          }
-          else if (this.memberdb[member.id].agerole === 'Reminded' && this.memberdb[member.id].ageroletime < oneMonthAgo){
-            this.memberdb[member.id].agerole = 'Kicked (no age role)';
-            this.memberdb[member.id].ageroletime = new Date();
-            if (kicks < kickAtATime){
-              member.kick('Gay+ Men Meditating compulsory age role not set.').catch(err => console.log(err));
-              kicks = kicks + 1;
-            }
-          }
-          else if (this.memberdb[member.id].agerole === 'Kicked (no age role)'){
-            if (kicks < kickAtATime){
-              member.kick('Gay+ Men Meditating compulsory age role not set.').catch(err => console.log(err));
-              kicks = kicks + 1;
-            }
-          }
-        }
-        else {
-          this.memberdb[member.id].agerole = 'Not Set';
-          this.memberdb[member.id].ageroletime = new Date();
-        }
-      }
+  this.memberdb[member.id].bot = false;
+  const currentRoles = member.roles.cache;
+
+  if (currentRoles.has(ids.roles.verified)) {
+    const rolesToRemove = [
+      ids.roles.newcomer,
+      ids.roles.newcomerMuted,
+      ids.roles.newcomerReminded,
+      ids.roles.newcomerKicked,
+      ids.roles.newcomerSpoke
+    ].filter(id => currentRoles.has(id));
+
+    const needsMemberRole = !currentRoles.has(ids.roles.member);
+
+    // Only hit the Discord API if a role actually needs to be added or removed!
+    if (rolesToRemove.length > 0 || needsMemberRole) {
+      const updatedRoles = new Set(currentRoles.keys());
+      rolesToRemove.forEach(id => updatedRoles.delete(id));
+      if (needsMemberRole) updatedRoles.add(ids.roles.member);
+
+      await member.roles.set([...updatedRoles]).catch(err => {
+        if (err.code !== 10007) console.log('\n', err);
+      });
     }
-    else {
-      if(!member.roles.cache.has(ids.roles.newcomerMuted)){
-        await member.roles.add(newcomer).catch(err => console.log(err));
-        this.memberdb[member.id].agerole = 'Not Set';
+
+    if (currentRoles.has(ids.roles.age1417)) {
+      if (this.memberdb[member.id].agerole !== ids.roles.age1417) {
         this.memberdb[member.id].ageroletime = new Date();
       }
+      this.memberdb[member.id].agerole = ids.roles.age1417;
+    } else if (currentRoles.has(ids.roles.age18)) {
+      if (this.memberdb[member.id].agerole !== ids.roles.age18) {
+        this.memberdb[member.id].ageroletime = new Date();
+      }
+      this.memberdb[member.id].agerole = ids.roles.age18;
+    } else {
+      this.memberdb[member.id].agerole = 'Not Set';
+      this.memberdb[member.id].ageroletime = new Date();
     }
-    this.memberdb[member.id].bot = false;
+  } else {
+    const rolesToRemove = [ids.roles.age18, ids.roles.age1417].filter(id => currentRoles.has(id));
+    const needsNewcomer = !currentRoles.has(ids.roles.newcomerMuted) && !currentRoles.has(ids.roles.newcomer);
+
+    // Again, skip the API completely if their roles are already clean
+    if (rolesToRemove.length > 0 || needsNewcomer) {
+      const updatedRoles = new Set(currentRoles.keys());
+      rolesToRemove.forEach(id => updatedRoles.delete(id));
+      if (needsNewcomer) updatedRoles.add(ids.roles.newcomer);
+
+      await member.roles.set([...updatedRoles]).catch(err => {
+        if (err.code !== 10007) console.log('\n', err);
+      });
+    }
+
+    this.memberdb[member.id].agerole = 'Not Set';
+    this.memberdb[member.id].ageroletime = new Date();
   }
-  else {
-    this.memberdb[member.id].bot = true;
-  }
-}
+
+  return true;
+};
 
 
 module.exports.activity = function(client, member, activity){
