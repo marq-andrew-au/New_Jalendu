@@ -4,6 +4,8 @@ let { ids } = require('../config.json');
 
 const fs = require('fs');
 
+const util = require('node:util');
+
 const messages = require('../data/messages.json');
 
 const { EmbedBuilder, MessageType } = require('discord.js');
@@ -312,31 +314,31 @@ module.exports.autoverify = async function(client,member){
 
   if(i > -1){
     guild = client.guilds.cache.get(ids.gayMenMeditating);
-    try {
-      member = await guild.members.fetch(db.db.autoverify[i].userid);
-      console.log(JSON.stringify(member,null,2));
-      if(db.db.autoverify[i].agerole){
-        const agerole = guild.roles.cache.get(db.db.autoverify[i].agerole);
-        if(agerole){
-          this.verify(client,member,agerole);
-        }
-        else{
-          this.verify(client,member);
-        }
+    if(db.db.autoverify[i].agerole){
+      const agerole = guild.roles.cache.get(db.db.autoverify[i].agerole);
+      if(agerole){
+        this.verify(client,member,agerole);
       }
-      else {
+      else{
         this.verify(client,member);
       }
-      db.db.autoverify.splice(i, 1);
-      db.save = true;
-    } catch (error) {
-      console.log('Could not find or fetch the member:' + error);
     }
+    else {
+      this.verify(client,member);
+    }
+    db.db.autoverify.splice(i, 1);
+    db.save = true;
   }
 }
 
+const SEVERE_SPAM_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog|services\.zangi\.com|zangi\.com|mega\.nz)\/\S+/i;
+const ANY_LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z]{2,})+\/\S*/i;
 
 module.exports.automod = async function(message, test = false) {
+
+  const dump = util.inspect(message, { depth: 3, maxArrayLength: null });
+  const dumpPath = path.join(__dirname, '../data/lz_message_dump.txt');
+  fs.appendFileSync(dumpPath, dump + '\n' + '-'.repeat(60) + '\n', 'utf8');
 
   if (message.system) return {type:"system",rule:"none",selfie:"not-required"}
 
@@ -384,6 +386,14 @@ module.exports.automod = async function(message, test = false) {
     badContent = true;
     badContentType = 'from bots';
   }
+  else if (SEVERE_SPAM_REGEX.test(message.content)){
+    badContent = true;
+    badContentType = 'with high-risk links';
+  }
+  else if (ANY_LINK_REGEX.test(message.content)){
+    badContent = true;
+    badContentType = 'with links';
+  }
   else if (message.embeds?.length > 0) {
     badContent = true;
     badContentType = 'with embeds';
@@ -410,10 +420,21 @@ module.exports.automod = async function(message, test = false) {
   }
 
   if (badContent) {
-    const sentMessage = await message.reply(`Messages ${badContentType} are not allowed in this channel.`).catch(err => console.log(err));
-    await message.author.send(`Messages ${badContentType} are not allowed in this channel.`).catch(err => console.log(err));
-
     await delmsg(message);
+
+    if (badContentType !== 'with high-risk links') {
+      const sentMessage = await message.channel
+        .send({ content: `${message.author}, messages ${badContentType} are not allowed in this channel.`, allowedMentions: { users: [message.author.id] } })
+        .catch(err => console.log(err));
+
+      await message.author
+        .send(`Messages ${badContentType} are not allowed in this channel.`)
+        .catch(() => {});
+
+      if (sentMessage) {
+        setTimeout(() => delmsg(sentMessage), 10000);
+      }
+    }
 
     this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
 
@@ -421,11 +442,9 @@ module.exports.automod = async function(message, test = false) {
       await delmsg(sentMessage);
     }, 10000);
 
-    dels.send(`${message.author} tried to post a message ${badContentType}.`).catch(err => console.log(err));
+    await dels.send(`${message.author} submitted messages ${badContentType} to <#${message.channel.id}> which were immediately deleted.`).catch(err => console.log(err));
 
     console.log(JSON.stringify(this.violators, null, 2));
-
-    return {type:badContentType, rule:"none", selfie:"not-required"};
   }
 
   if (this.violators[message.author.id].count > 2){
@@ -437,6 +456,10 @@ module.exports.automod = async function(message, test = false) {
     await message.member.roles.remove(ncrole).catch(err => console.log(err));
     await delmsg(message);
     return {type:"muted",rule:"none",selfie:"not-required"};
+  }
+
+  if (badContent) {
+    return {type:badContentType, rule:"none", selfie:"not-required"};
   }
 
   const automodResult = this.test(this.msglc(message));
@@ -594,14 +617,12 @@ module.exports.message_cleanup = async function(client, output) {
     const lzmessages = await landing_zone.messages.fetch({ limit: 100 });
 
     for (const message of lzmessages.values()) {
-      // 1. Delete pinned system notifications (v14 enum)
       if (message.type === MessageType.ChannelPinnedMessage) {
         cleanup_log += '\nCHANNEL_PINNED_MESSAGE deleted';
         await delmsg(message);
         continue;
       }
 
-      // 2. Skip specific embed or bot messages
       if (message.embeds[0]?.title === 'Gay+ Men Meditating' || message.author.bot) {
         continue;
       }
@@ -614,31 +635,31 @@ module.exports.message_cleanup = async function(client, output) {
         if (ageInDays > 3) {
           cleanup_log += ' - is more than 3 days old - delete.';
           await delmsg(message);
-          continue; // Stop here so we don't try to delete it twice
+          continue;
         }
 
         const mention = message.mentions.users.first();
 
         try {
-          const member = await message.guild.members.fetch(message.author.id);
-
-          if (member.roles.cache.has(ids.roles.test_verified)) {
-            continue; // Or handle testverifiedRole as needed
-          }
+          const member = message.member
+            ?? message.guild.members.cache.get(message.author.id)
+            ?? await message.guild.members.fetch(message.author.id);
 
           if (member.roles.cache.has(ids.roles.moderator)) {
             cleanup_log += '\n- is from a moderator - check mentions:';
 
             if (mention) {
               try {
-                const mentionedMember = await message.guild.members.fetch(mention.id);
-
+                const mentionedMember = message.guild.members.cache.get(mention.id)
+                  ?? await message.guild.members.fetch(mention.id);
                 if (mentionedMember.roles.cache.has(ids.roles.moderator)) {
                   cleanup_log += '\n- - mentions a moderator - wait.';
-                } else if (mentionedMember.roles.cache.has(ids.roles.verified)) {
+                }
+                else if (mentionedMember.roles.cache.has(ids.roles.verified)) {
                   cleanup_log += '\n- - mentions a verified member - delete.';
                   await delmsg(message);
-                } else {
+                }
+                else {
                   cleanup_log += '\n- - mentions an unverified newcomer - wait.';
                 }
               } catch {
@@ -656,7 +677,6 @@ module.exports.message_cleanup = async function(client, output) {
             cleanup_log += '\n- is from an unverified newcomer - wait.';
           }
         } catch {
-          // Only triggers if author actually left the server (Unknown Member)
           cleanup_log += '\n- is from a non-member - delete.';
           await delmsg(message);
         }

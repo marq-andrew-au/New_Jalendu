@@ -1,7 +1,7 @@
 {
   "active": true,
   "channelid": "900243601303420988",
-  "lastasktime": "2026-11-27T04:26:27.277Z",
+  "lastasktime": "2026-12-04T05:15:04.724Z",
   "intervaldays": 7,
   "maxasked": 1,
   "nextid": 137,
@@ -384,14 +384,14 @@
     {
       "id": 7,
       "question": "Can meditation give you magical, paranormal or supernatural abilities?",
-      "asked": 0,
+      "asked": 1,
       "replies": 0,
       "addedby": "marq_andrew",
       "reviewedby": "marq_andrew",
-      "askedtime": "2023-06-03T07:30:45.083Z",
+      "askedtime": "2026-12-04T05:15:04.724Z",
       "random": 0.2522254355727558,
       "status": "approved",
-      "messageid": "1114456122473058395"
+      "messageid": "1578278447879294987"
     },
     {
       "id": 100,

@@ -179,71 +179,181 @@ module.exports.rolesfix = async function(member) {
 };
 
 
-module.exports.activity = function(client, member, activity){
-
+module.exports.activity = function(client, member, activity) {
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
   const sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
 
-  if(!Object.hasOwn(this.memberdb, member.id)){
-    this.memberdb[member.id] = new Object();
+  const HOUR_MS = 60 * 60 * 1000;
+  const MIN_INCREMENT_GAP = 12 * HOUR_MS; // At least 12h between streak increments
+  const MAX_STREAK_GAP = 48 * HOUR_MS;    // Reset only after 48h+ of inactivity
+
+  if (!Object.hasOwn(this.memberdb, member.id)) {
+    this.memberdb[member.id] = {};
   }
 
-  if (this.memberdb[member.id][activity] === undefined || this.memberdb[member.id][activity] === null) {
-    this.memberdb[member.id][activity] = 0;
+  const userRecord = this.memberdb[member.id];
+
+  // Increment total activity counter
+  if (userRecord[activity] === undefined || userRecord[activity] === null) {
+    userRecord[activity] = 0;
+  }
+  userRecord[activity] += 1;
+
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  const lastTimeKey = `last_${activity}_time`;
+  const lastIncrementKey = `last_${activity}_increment`;
+  const legacyDayKey = `current_${activity}_day`;
+  const streakKey = `consecutive_${activity}_days`;
+
+  // Capture previous timestamps before overwriting last_<activity>_time
+  const prevActivityMs = userRecord[lastTimeKey] ? new Date(userRecord[lastTimeKey]).getTime() : null;
+
+  // Migrate existing users: fall back to previous last_<activity>_time or current_<activity>_day
+  let prevIncrementMs = null;
+  if (userRecord[lastIncrementKey]) {
+    prevIncrementMs = new Date(userRecord[lastIncrementKey]).getTime();
+  } else if (prevActivityMs) {
+    prevIncrementMs = prevActivityMs;
+  } else if (userRecord[legacyDayKey]) {
+    prevIncrementMs = new Date(userRecord[legacyDayKey]).getTime();
   }
 
-  this.memberdb[member.id][activity] = this.memberdb[member.id][activity] + 1;
+  // Update general and activity-specific timestamps
+  userRecord.lastactivitytime = now;
+  userRecord[lastTimeKey] = now;
+  userRecord[`streak_${activity}_reminded`] = false; // Clear reminder flag on new activity
 
-  this.memberdb[member.id].lastactivitytime = new Date();
+  let shouldNotify = false;
 
-  this.memberdb[member.id]["last_" + activity + "_time"] = new Date();
+  // 1. Brand-new user / first time doing this activity
+  if (!prevIncrementMs || !userRecord[streakKey]) {
+    userRecord[streakKey] = 1;
+    userRecord[lastIncrementKey] = now;
+  } else {
+    const timeSinceLastActivity = prevActivityMs ? (nowMs - prevActivityMs) : (nowMs - prevIncrementMs);
+    const timeSinceLastIncrement = nowMs - prevIncrementMs;
 
-  let activityday = new Date(this.memberdb[member.id]["last_" + activity + "_time"]);
-  activityday.setHours(0, 0, 0, 0);
+    // Check if the bot restarted within the last 48 hours (grace period)
+    const botRestartMs = db?.db?.bot_restart_time ? new Date(db.db.bot_restart_time).getTime() : 0;
+    const botRestartedRecently = botRestartMs > 0 && (nowMs - botRestartMs) <= MAX_STREAK_GAP;
 
-  let activitydaym2 = new Date(this.memberdb[member.id]["last_" + activity + "_time"]);
-  activitydaym2.setHours(activitydaym2.getHours() - 2);
-  activitydaym2.setHours(0, 0, 0, 0);
-
-  if(!Object.hasOwn(this.memberdb[member.id], "current_" + activity + "_day")){
-    this.memberdb[member.id]["current_" + activity + "_day"] = new Date(activityday);
-    this.memberdb[member.id]["consecutive_" + activity + "_days"] = 1;
+    if (timeSinceLastActivity > MAX_STREAK_GAP) {
+      if (botRestartedRecently) {
+        // Don't reset if the bot restarted recently; keep streak alive and reset the increment timer
+        userRecord[lastIncrementKey] = now;
+      } else {
+        // Inactive for more than 48 hours -> Reset streak
+        userRecord[streakKey] = 1;
+        userRecord[lastIncrementKey] = now;
+      }
+    } else if (timeSinceLastIncrement >= MIN_INCREMENT_GAP) {
+      // Active within 48h, and at least 12h have passed since last streak point -> Increment
+      userRecord[streakKey] += 1;
+      userRecord[lastIncrementKey] = now;
+      shouldNotify = true;
+    }
+    // Else: active again within the same 12h window -> maintain current streak & lastIncrementKey
   }
 
-  this.memberdb[member.id]["current_" + activity + "_day"] = new Date(this.memberdb[member.id]["current_" + activity + "_day"]);
+  // Keep legacy current_<activity>_day updated just in case other modules read it
+  userRecord[legacyDayKey] = now;
 
-  const nextDay = new Date(this.memberdb[member.id]["current_" + activity + "_day"]);
-  nextDay.setDate(nextDay.getDate() + 1);
+  // Send milestone DMs and channel pings when streak increments past 1
+  if (shouldNotify
+    && userRecord[streakKey] > 1
+    && (activity === "meditation" || activity === "yoga")) {
 
-  const bot_nextDay = new Date(db.db.bot_restart_time);
-  bot_nextDay.setDate(bot_nextDay.getDate() + 1);
-
-  if(this.memberdb[member.id]["current_" + activity + "_day"].getTime() === activityday.getTime()){
-  }
-  else if(activityday.getTime() === nextDay.getTime() || activitydaym2.getTime() === nextDay.getTime()){
-    this.memberdb[member.id]["consecutive_" + activity + "_days"] = this.memberdb[member.id]["consecutive_" + activity + "_days"] + 1;
-    this.memberdb[member.id]["current_" + activity + "_day"] = new Date(activityday);
-
-    if (member.roles.cache.has(ids.roles.practiceProgressDms)
-      && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
-      && (activity === "meditation" || activity === "yoga")) {
-      member.send(`You have practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.log);
+    if (member.roles.cache.has(ids.roles.practiceProgressDms)) {
+      member.send(`You have practiced ${activity} here for ${userRecord[streakKey]} consecutive days.`).catch(console.log);
     }
 
-    if (member.roles.cache.has(ids.roles.practiceProgressPings)
-      && this.memberdb[member.id]["consecutive_" + activity + "_days"] > 1
-      && (activity === "meditation" || activity === "yoga")) {
-      sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${this.memberdb[member.id]["consecutive_" + activity + "_days"]} consecutive days.`).catch(console.log);
+    if (member.roles.cache.has(ids.roles.practiceProgressPings) && sitting_times) {
+      sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${userRecord[streakKey]} consecutive days.`).catch(console.log);
     }
-  }
-  else if(activityday.getTime() === bot_nextDay.getTime() || activitydaym2.getTime() === bot_nextDay.getTime()){
-    //Don't reset if the bot restarted yesterday. We might have missed their session
-    this.memberdb[member.id]["current_" + activity + "_day"] = new Date(activityday);
-  }
-  else {
-    this.memberdb[member.id]["consecutive_" + activity + "_days"] = 1;
-    this.memberdb[member.id]["current_" + activity + "_day"] = new Date(activityday);
   }
 
   this.save();
-}
+};
+
+
+module.exports.checkExpiredStreaks = async function(client) {
+  const HOUR_MS = 60 * 60 * 1000;
+  const REMINDER_GAP = 36 * HOUR_MS;   // Warn after 36h of inactivity (12h left)
+  const MAX_STREAK_GAP = 48 * HOUR_MS; // Reset after 48h of inactivity
+  const nowMs = Date.now();
+
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
+
+  // Check if the bot restarted within the last 48 hours (grace period)
+  const botRestartMs = db?.db?.bot_restart_time ? new Date(db.db.bot_restart_time).getTime() : 0;
+  const botRestartedRecently = botRestartMs > 0 && (nowMs - botRestartMs) <= MAX_STREAK_GAP;
+
+  let changed = false;
+
+  for (const memberId of Object.keys(this.memberdb)) {
+    const userRecord = this.memberdb[memberId];
+    if (!userRecord || typeof userRecord !== 'object') continue;
+
+    for (const key of Object.keys(userRecord)) {
+      if (!key.startsWith('consecutive_') || !key.endsWith('_days')) continue;
+
+      const currentStreak = userRecord[key];
+      if (!currentStreak || currentStreak <= 0) continue;
+
+      const activity = key.slice('consecutive_'.length, -'_days'.length);
+      const remindedKey = `streak_${activity}_reminded`;
+
+      const rawTimestamp = userRecord[`last_${activity}_time`]
+        || userRecord[`last_${activity}_increment`]
+        || userRecord[`current_${activity}_day`];
+
+      if (!rawTimestamp) continue;
+
+      const lastMs = new Date(rawTimestamp).getTime();
+      if (Number.isNaN(lastMs)) continue;
+
+      const elapsedMs = nowMs - lastMs;
+
+      // 1. Expired (48h+): Reset streak unless inside the bot-restart grace window
+      if (elapsedMs > MAX_STREAK_GAP) {
+        if (!botRestartedRecently) {
+          userRecord[key] = 0;
+          userRecord[remindedKey] = false;
+          changed = true;
+        }
+        continue;
+      }
+
+      // 2. Expiring Soon (36h - 48h): Send one reminder DM if eligible
+      if (elapsedMs >= REMINDER_GAP
+        && !userRecord[remindedKey]
+        && currentStreak > 1
+        && (activity === 'meditation' || activity === 'yoga')
+        && guild) {
+
+        // Mark as reminded first so a failed DM doesn't retry every hour
+        userRecord[remindedKey] = true;
+        changed = true;
+
+        try {
+          const member = guild.members.cache.get(memberId) || await guild.members.fetch(memberId).catch(() => null);
+
+          if (member && member.roles.cache.has(ids.roles.practiceProgressDms)) {
+            const hoursLeft = Math.max(1, Math.ceil((MAX_STREAK_GAP - elapsedMs) / HOUR_MS));
+            await member.send(
+              `Heads up! Your **${currentStreak}-day ${activity} streak** will expire in about **${hoursLeft} hours**. Log a session soon to keep it going!`
+            );
+          }
+        } catch (err) {
+          console.log(`Could not send streak reminder DM to ${memberId}:`, err.message);
+        }
+      }
+    }
+  }
+
+  if (changed) {
+    this.save();
+  }
+};

@@ -183,7 +183,8 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000);
 
-	const owner = await client.users.fetch(ids.members.owner);
+	const owner = client.users.cache.get(ids.members.owner)
+  ?? await client.users.fetch(ids.members.owner).catch(() => null);
 
 	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} seconds.`).catch(err => console.log(err));
 
@@ -218,6 +219,7 @@ client.once(Events.ClientReady, async (readyClient) => {
 
   setInterval(function() {
     db.filesave();
+		memberdb.checkExpiredStreaks(client);
   }, checkthe_interval);
 
 	checkminutes = 1;
@@ -305,7 +307,7 @@ async function anon(client,message,channelid){
 	console.log(aliases);
 
 	try {
-    const channel = await client.channels.fetch(channelid);
+    const channel = client.channels.cache.get(channelid) ?? await client.channels.fetch(channelid);
     if (channel.isTextBased()) {
 			const files = Array.from(message.attachments.values());
 			channel.send({
@@ -322,34 +324,32 @@ async function anon(client,message,channelid){
 client.on('messageCreate', async message => {
 	if (!message) return;
 
-	if (message.partial) {
-		try {
-			await message.fetch();
-		} catch (err) {
-			if (err?.code === 10008) return;
-			return;
-		}
-	}
-
 	if (message.channel?.id === ids.channels.botCommands){
 		bumps.bumps(message);
 	}
 
 	if (message.author?.bot) return;
 
-	let guild, member, dm, channel_name, channelid;
+	let guild, mem, dm, channel_name, channelid;
 
 	if (!message.guild) {
 		guild = client.guilds.cache.get(ids.gayMenMeditating);
-		mem = await guild.members.fetch(message.author.id);
-		if (!mem) return;
+		mem = guild.members.cache.get(message.author.id);
+		if (!mem) {
+			try {
+				mem = await guild.members.fetch(message.author.id);
+			} catch {
+				return;
+			}
+		}
 		dm = true;
 		channel_name = 'dm';
 		channelid = '0';
 	}
 	else {
 		guild = message.guild;
-		mem = message.member;
+		mem = message.member ?? guild.members.cache.get(message.author.id);
+		if (!mem) return;
 		dm = false;
 		channel_name = message.channel.name;
 		channelid = message.channel.id;
@@ -357,8 +357,8 @@ client.on('messageCreate', async message => {
 
 	const moderator = mem.roles.cache.has(ids.roles.moderator);
 	const admin = mem.roles.cache.has(ids.roles.admin);
-
-  const owner = await client.users.fetch(ids.members.owner).catch(() => null);
+	const owner = client.users.cache.get(ids.members.owner)
+  	?? await client.users.fetch(ids.members.owner).catch(() => null);
 
 	if (dm){
 		if (message.content.startsWith('.qo')) {
@@ -391,7 +391,7 @@ client.on('messageCreate', async message => {
   			return message.reply("Please provide a valid channel ID or mention.").catch(err => console.log(err));
 			}
 
-			const channel = await client.channels.fetch(channelId).catch(() => null);
+			const channel = client.channels.cache.get(channelId) ?? await client.channels.fetch(channelId);
 
 			if (!channel) {
 				return message.reply(`Channel ${channelId} not found or inaccessible by me.`).catch(() => null);
@@ -411,6 +411,76 @@ client.on('messageCreate', async message => {
 			}
 			maint.spamscan(client, true);
 		}
+		else if (message.content.startsWith('.etiquette')) {
+			if(!moderator){
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
+			maint.postEtiquetteEmbeds(client);
+		}
+		else if (message.content.startsWith('.channels')) {
+			if(!admin){
+				return message.reply(`${message.content} is admin only.`).catch(err => console.log(err));
+			}
+
+			maint.channels(client,ids.roles.verified,ids.channels.channelsDirectory);
+			maint.channels(client,ids.roles.age18,ids.channels.adultChannelsDirectory);
+		}
+		else if (message.content.startsWith('.welcome')) {
+			if(!admin){
+				return message.reply(`${message.content} is admin only.`).catch(err => console.log(err));
+			}
+
+			let landing_zone;
+
+			if (version === 'prod') {
+				landing_zone = client.channels.cache.get(ids.channels.landingZone);
+			}
+			else {
+				landing_zone = client.channels.cache.get(ids.channels.test_landingZone);
+			}
+
+			const fetched = await landing_zone.messages.fetch({ limit: 100 });
+
+			const welcomeMessage = fetched.find(
+				msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title?.startsWith('Welcome to Gay+ Men Meditating!')
+			);
+
+			let infoMessage;
+
+			infoMessage = fetched.find(
+				msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title?.startsWith('Gay+ Men Meditating')
+			);
+
+			const welcomeEmbed = new EmbedBuilder(welcome);
+
+			welcomeEmbed.setThumbnail(landing_zone.guild.iconURL());
+
+			if (!welcomeMessage) {
+				if (fetched.size > 0) {
+          await landing_zone.bulkDelete(fetched.size, true).catch(console.log);
+				}
+
+				await landing_zone.send({ embeds: [welcomeEmbed] })
+					.then((msg) => {
+						msg.pin();
+					})
+					.catch(console.log);
+
+				infoMessage = null;
+			}
+			else {
+				await welcomeMessage.edit({ embeds: [welcomeEmbed] });
+			}
+
+			if(!infoMessage){
+				const info = new EmbedBuilder()
+					.setColor(0x0099FF)
+					.setTitle('Gay+ Men Meditating')
+					.setDescription('Server statistics pending...');
+
+				await landing_zone.send({ embeds: [info] }).catch(console.log);
+			}
+		}
 		else if (message.content.startsWith('.spam')) {
 			if(!moderator){
 				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
@@ -422,7 +492,7 @@ client.on('messageCreate', async message => {
 		}
 
 		if (message.author.id !== ids.members.owner) {
-		  owner.send(`${message.author} sent a message to the bot > ${message.content}`).catch(err => console.log(err));
+			owner?.send(`${message.author} sent a message to the bot > ${message.content}`).catch(err => console.log(err));
 		}
 
 		return;
@@ -435,6 +505,8 @@ client.on('messageCreate', async message => {
 			dismsg(message,'.verify is for moderators only.')
 			return;
 		}
+
+		let member;
 
 		const agerole = message.mentions.roles.first();
 
@@ -459,13 +531,13 @@ client.on('messageCreate', async message => {
 		else {
       if (userid) {
         try {
-          const user = await client.users.fetch(userid);
+          const user = client.users.cache.get(userid) ?? await client.users.fetch(userid).catch(() => null);
 				  if (!Object.hasOwn(db.db,'autoverify')){
 					  db.db.autoverify = new Array();
 				  }
 					av = new Object();
-					av.userid = user.id;
-					av.username = user.username;
+					av.userid = user?.id;
+					av.username = user?.username;
 					if (agerole) {
 					  av.agerole = agerole.id;
 				  }
@@ -504,13 +576,13 @@ client.on('messageCreate', async message => {
 		automod.data(message);
 	}
 	else if (message.content.startsWith('.test')) {
-		result = automod.test(automod.msglc(message));
+		const result = automod.test(automod.msglc(message));
 		message.reply(`${result.type}: ${result.rule}`).catch(err => console.log(err));
 		if (message) message.delete().catch(err => console.log(err));
 	}
 	else if (message.content.startsWith('.autoverify')){
 		if(message.mentions.members.size > 0){
-			member = message.mentions.members.first();
+			const member = message.mentions.members.first();
 		  automod.autoverify(client,member);
 		}
 	}
@@ -547,15 +619,6 @@ client.on('messageCreate', async message => {
 
 		if (message) message.delete().catch(err => console.log(err));
 	}
-	else if (message.content.startsWith('.channels')) {
-		if(!admin){
-			dismsg(message,'.channels is for admin only.')
-			return;
-		}
-
-		maint.channels(client,ids.roles.verified,ids.channels.channelsDirectory);
-		maint.channels(client,ids.roles.age18,ids.channels.adultChannelsDirectory);
-  }
 	else if (message.content.startsWith('.qo')) {
 		qotd.qotd(message, moderator, admin);
 	}
@@ -564,50 +627,6 @@ client.on('messageCreate', async message => {
 	}
 	else if (message.content.startsWith('.vlc')) {
 		vlc.message(message);
-	}
-	else if (message.content.startsWith('.welcome')) {
-		if(!admin){
-			dismsg(message,'.welcome is for admin only.')
-			return;
-		}
-
-		let landing_zone;
-
-		if (version === 'prod') {
-			landing_zone = client.channels.cache.get(ids.channels.landingZone);
-		}
-		else {
-			landing_zone = client.channels.cache.get(ids.channels.test_landingZone);
-		}
-
-		const fetched = await landing_zone.messages.fetch({ limit: 100 });
-
-		const targetMessage = fetched.find(
-			msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title?.startsWith('**Welcome to Gay+ Men Meditating!**')
-		);
-
-		if (!targetMessage) {
-			if (fetched.size > 0) {
-				await landing_zone.bulkDelete(fetched.size).catch(console.log);
-			}
-
-			await landing_zone.send({ embeds: [welcome] })
-				.then((msg) => {
-					msg.pin();
-				})
-				.catch(console.log);
-
-			const info = new EmbedBuilder()
-				.setColor(0x0099FF)
-				.setTitle('Gay+ Men Meditating')
-				.setDescription('Server statistics pending...')
-				.setThumbnail(message.guild.iconURL({ dynamic: true }));
-
-			await landing_zone.send({ embeds: [info] }).catch(console.log);
-		}
-		else {
-			await targetMessage.edit({ embeds: [welcome] });
-		}
 	}
 	else if (message.content.startsWith('.spamscan')) {
 		maint.spamscan(client, true);
@@ -768,8 +787,8 @@ client.on('guildMemberAdd', async member => {
   }
 
   try {
-    const mods = await client.channels.fetch(ids.channels.systemMessages);
-    const landing_zone = await client.channels.fetch(ids.channels.landingZone);
+    const mods = client.channels.cache.get(ids.channels.systemMessages);
+    const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
     if (!mods || !landing_zone) {
       console.log("Could not find mods or landing zone channels.");

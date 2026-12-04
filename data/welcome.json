@@ -1,6 +1,6 @@
 {
   "type": "rich",
-  "title": "Welcome to Gay+ Men Meditating! <:gmmlogo:1575576837604774028>",
+  "title": "Welcome to Gay+ Men Meditating!",
   "description": "We are a safe and friendly community of gay+ men practicing meditation and yoga together. To gain access to the server, please introduce yourself by answering the questions below.",
   "color": 15105570,
   "thumbnail": {
@@ -19,6 +19,6 @@
     }
   ],
   "footer": {
-    "text": "Tip: This channel is auto-moderated — please keep your message brief, use normal capitalization, and avoid links."
+    "text": "Tip: This channel is auto-moderated — please keep your message brief, use normal capitalization and avoid links."
   }
 }

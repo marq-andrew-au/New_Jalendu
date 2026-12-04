@@ -14,6 +14,8 @@ const crypto = require('crypto');
 
 const db = require('../code/text_database.js');
 
+const memberdb = require('../code/memberdb.js');
+
 const vc_channels = require('../data/vc_channels.json');
 const messages = require('../data/messages.json');
 
@@ -144,7 +146,7 @@ module.exports.newcomers = function(client) {
 }
 
 
-module.exports.channels = async function(client, roleId, outputChannelId) {
+module.exports.channelsold = async function(client, roleId, outputChannelId) {
 
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
@@ -244,6 +246,189 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
   }
 
   output.send(content).catch(err => console.log(err));
+}
+
+
+module.exports.channels = async function(client, roleId, outputChannelId) {
+  const guild = client.guilds.cache.get(ids.gayMenMeditating);
+  const categories = guild.channels.cache
+    .filter(channel => channel.type === ChannelType.GuildCategory)
+    .sort((a, b) => a.rawPosition - b.rawPosition);
+
+  const sections = [];
+
+  categories.forEach(category => {
+    const channels = guild.channels.cache
+      .filter(channel => channel.parentId === category.id)
+      .sort((a, b) => a.rawPosition - b.rawPosition);
+
+    const visibleChannels = [];
+
+    channels.forEach(channel => {
+      const permissions = channel.permissionsFor(roleId);
+
+      if (permissions && permissions.has(PermissionsBitField.Flags.ViewChannel)) {
+        const topic =
+          channel.type === ChannelType.GuildText
+            ? channel.topic
+            : vc_channels[channel.name];
+
+        // Omit " : undefined" if a channel has no topic set
+        const line = topic ? `**${channel}** — ${topic}` : `**${channel}**`;
+        visibleChannels.push(line);
+      }
+    });
+
+    if (visibleChannels.length > 0) {
+      sections.push({
+        title: category.name.toUpperCase(),
+        lines: visibleChannels,
+      });
+    }
+  });
+
+  const output = client.channels.cache.get(outputChannelId);
+
+  // Clear previous directory messages (await ensures deletion finishes before posting)
+  const fetched = await output.messages.fetch({ limit: 100 }).catch(console.error);
+  if (fetched && fetched.size > 0) {
+    await output.bulkDelete(fetched, true).catch(console.error);
+  }
+
+  // Optional: Customize accent colors per category name (falls back to Teal)
+  const categoryColors = {
+    'WELCOME': '#F1C40F',
+    'TEXT AND PICTURE CHANNELS': '#1ABC9C',
+    'OPEN VIDEO CHANNELS': '#85929E',
+    '🔞 ADULT TEXT AND PICTURE CHANNELS': '#9B59B6',
+    '🔞 ADULT VIDEO CHANNELS': '#E91E63',
+  };
+
+  // Build one embed per category, splitting safely if a single category exceeds 4,096 chars
+  const allEmbeds = [];
+
+  sections.forEach((section, secIndex) => {
+    const color = categoryColors[section.title] || 'Random';
+    let chunk = '';
+    let part = 1;
+
+    section.lines.forEach(line => {
+      if ((chunk + '\n' + line).length > 4000) {
+        const embed = new EmbedBuilder()
+          .setTitle(part === 1 ? section.title : `${section.title} (cont.)`)
+          .setDescription(chunk.trim())
+          .setColor(color);
+
+        if (secIndex === 0 && part === 1) {
+          embed.setAuthor({ name: 'Channels Directory' });
+        }
+        allEmbeds.push(embed);
+        chunk = line;
+        part++;
+      } else {
+        chunk = chunk ? `${chunk}\n${line}` : line;
+      }
+    });
+
+    if (chunk) {
+      const embed = new EmbedBuilder()
+        .setTitle(part === 1 ? section.title : `${section.title} (cont.)`)
+        .setDescription(chunk.trim())
+        .setColor(color);
+
+      if (secIndex === 0 && part === 1) {
+        embed.setAuthor({ name: 'Channels Directory' });
+      }
+      allEmbeds.push(embed);
+    }
+  });
+
+  // Send embeds in batches respecting Discord's limits (max 10 embeds & 6,000 chars per message)
+  let batch = [];
+  let batchChars = 0;
+
+  for (const embed of allEmbeds) {
+    const embedLength =
+      (embed.data.title?.length || 0) +
+      (embed.data.description?.length || 0) +
+      (embed.data.author?.name?.length || 0);
+
+    if (batch.length === 10 || batchChars + embedLength > 5800) {
+      await output.send({ embeds: batch }).catch(console.error);
+      batch = [];
+      batchChars = 0;
+    }
+
+    batch.push(embed);
+    batchChars += embedLength;
+  }
+
+  if (batch.length > 0) {
+    await output.send({ embeds: batch }).catch(console.error);
+  }
+};
+
+
+function buildStreakHistogramEmbed(memberData, activity, titleLabel = activity) {
+  const fieldName = `consecutive_${activity}_days`;
+  const counts = new Map();
+  let maxStreak = 0;
+  let totalMembers = 0;
+
+  for (const member of Object.values(memberData)) {
+    if (!member || member.bot) continue;
+
+    const streak = Number(member[fieldName] ?? 0);
+    if (streak < 2) continue;
+
+    counts.set(streak, (counts.get(streak) ?? 0) + 1);
+    if (streak > maxStreak) maxStreak = streak;
+    totalMembers++;
+  }
+
+  if (maxStreak < 2) {
+    return new EmbedBuilder()
+      .setTitle(`📊 ${titleLabel} Streak Histogram`)
+      .setDescription('No members currently have a streak of 2 or more consecutive days.')
+      .setColor(0x5865f2)
+      .setTimestamp();
+  }
+
+  const maxCount = Math.max(...counts.values());
+  const maxBarWidth = 18;
+  const dayColWidth = String(maxStreak).length;
+  const countColWidth = String(maxCount).length;
+  const lines = [];
+
+  for (let day = 2; day <= maxStreak; day++) {
+    const count = counts.get(day) ?? 0;
+    const dayLabel = String(day).padStart(dayColWidth, ' ');
+    const countLabel = String(count).padStart(countColWidth, ' ');
+
+    let bar = '';
+    if (count > 0) {
+      const barLength = Math.max(1, Math.round((count / maxCount) * maxBarWidth));
+      bar = '█'.repeat(barLength);
+    }
+
+    if (count === 0) {
+      lines.push(`${dayLabel}d │`);
+    } else {
+      lines.push(`${dayLabel}d │ ${bar} (${countLabel})`);
+    }
+  }
+
+  let chartBody = lines.join('\n');
+  if (chartBody.length > 4000) {
+    chartBody = chartBody.slice(0, 3980) + '\n... (truncated)';
+  }
+
+  return new EmbedBuilder()
+    .setTitle(`📊 ${titleLabel} Consecutive Days Frequency (2+ Days)`)
+    .setDescription(`\`\`\`\n${chartBody}\n\`\`\``)
+    .setFooter({ text: `${totalMembers} member${totalMembers === 1 ? '' : 's'} with active 2+ day streaks` })
+    .setColor(0x5865f2)
+    .setTimestamp();
 }
 
 
@@ -350,7 +535,8 @@ module.exports.vcstats = async function(client, restart) {
     .setTitle('MOST POPULAR VOICE CHANNELS')
     .setColor(0x5865F2)
     .setDescription(summaryLines.join('\n') || 'No usage data available.')
-    .setFooter({ text: 'Based on usage over the last year. (Cinema temporarily excluded.)' });
+    .setFooter({ text: 'Based on usage over the last year. (Cinema temporarily excluded.)' })
+    .setTimestamp();
 
   if (restart || oldmessages.length < 1) {
     await output.send({ embeds: [summaryEmbed] }).catch(err => console.log(err));
@@ -366,6 +552,14 @@ module.exports.vcstats = async function(client, restart) {
       await output.messages.edit(oldmessages[i + 1], { content: '', embeds: [vcstats[i].embed] }).catch(err => console.log(err));
     }
   }
+
+  // const meditationEmbed = buildStreakHistogramEmbed(memberdb.memberdb, 'meditation', 'Meditation');
+  //
+  // if (restart || oldmessages.length < 6) {
+  //   await output.send({ embeds: [meditationEmbed] }).catch(err => console.log(err));
+  // } else {
+  //   await output.messages.edit(oldmessages[0], { content: '', embeds: [meditationEmbed] }).catch(err => console.log(err));
+  // }
 };
 
 
@@ -599,7 +793,8 @@ function containsConcealedInvite(text) {
 
 module.exports.eventSpam = async function (client) {
 
-  const guild = await client.guilds.fetch(ids.gayMenMeditating);
+  const guild = client.guilds.cache.get(ids.gayMenMeditating)
+    ?? await client.guilds.fetch(ids.gayMenMeditating);
 
   if (!guild) return;
 
@@ -613,7 +808,8 @@ module.exports.eventSpam = async function (client) {
     return;
   }
 
-  const landingZoneLog = await client.channels.fetch(ids.channels.landingZoneLog).catch(() => null);
+  const landingZoneLog = client.channels.cache.get(ids.channels.landingZoneLog)
+    ?? await client.channels.fetch(ids.channels.landingZoneLog);
 
   for (const event of events.values()) {
     const fieldsToScan = [
@@ -676,7 +872,7 @@ module.exports.spamscan = async function(client, force) {
   console.log(`Spam scan running.`)
 
   try {
-    const guild = await client.guilds.fetch(ids.gayMenMeditating);
+    const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
     //const channels = await guild.channels.fetch();
     const channels = guild.channels.cache;
@@ -692,7 +888,7 @@ module.exports.spamscan = async function(client, force) {
           //   continue;
           // }
 
-          const role = await guild.roles.fetch(ids.roles.verified);
+          const role = guild.roles.cache.get(ids.roles.verified);
           const permissions = channel.permissionsFor(role);
 
           const hasWriteAccess = permissions.has([
@@ -787,4 +983,64 @@ module.exports.spamscan = async function(client, force) {
 
   let end = new Date();
   console.log(`Spam scan complete in ` + (end - start)/1000 + ' s');
+}
+
+
+module.exports.postEtiquetteEmbeds = async function(client) {
+
+  // 1. Read the .txt file
+  const filePath = path.join(__dirname, '../data/etiquette.txt');
+
+  console.log(filePath);
+  let rawText = fs.readFileSync(filePath, 'utf8');
+
+  const etiquette = client.channels.cache.get(ids.channels.etiquette);
+
+  // 2. Define your section headers and embed colors
+  const sections = [
+    {
+      header: '**General Community Rules**',
+      title: 'Welcome to Gay+ Men Meditating — General Rules',
+      color: '#1ABC9C', // Teal
+    },
+    {
+      header: '**Voice & Video Room Etiquette**',
+      title: 'Voice & Video Room Etiquette',
+      color: '#5865F2', // Blurple
+    },
+    {
+      header: '**Support Channel Etiquette (<#876586095020761128> & <#876889471608553532>)**',
+      title: 'Support Channel Etiquette (<#876586095020761128> & <#876889471608553532>)',
+      color: '#9B59B6', // Lavender
+    },
+  ];
+
+  // 3. Extract each section's body and build the embeds
+  const embeds = sections.map((sec, index) => {
+    const startIdx = rawText.indexOf(sec.header);
+    const bodyStart = startIdx + sec.header.length;
+    const endIdx =
+      index + 1 < sections.length
+        ? rawText.indexOf(sections[index + 1].header)
+        : rawText.length;
+
+    const description = rawText.slice(bodyStart, endIdx).trim();
+
+    const embed = new EmbedBuilder()
+      .setTitle(sec.title)
+      .setDescription(description)
+      .setColor(sec.color);
+
+    if (index === 0) {
+      embed.setAuthor({ name: 'Please review these rules of etiquette' });
+    }
+    if (index === sections.length - 1) {
+      embed.setFooter({ text: 'Thank you for helping keep our space welcoming and mindful.' });
+    }
+
+    return embed;
+  });
+
+  // 4. Send all 3 embeds in one message
+  await etiquette.send({ embeds });
 }

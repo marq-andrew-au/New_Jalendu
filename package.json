@@ -15,7 +15,6 @@
     "discord.js": "14.28.1",
     "format-duration": "3.0.2",
     "pm2": "7.1.2",
-    "table": "6.9.0",
     "undici": "6.29.1"
   },
   "overrides": {

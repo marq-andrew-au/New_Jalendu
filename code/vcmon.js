@@ -15,7 +15,7 @@ const fs = require('fs');
 
 //const table = require('text-table');
 
-const { table } = require('table');
+//const { table } = require('table');
 
 const format = require('format-duration');
 

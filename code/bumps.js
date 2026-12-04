@@ -237,14 +237,16 @@ async function remind(client) {
       if (bot.perUser) {
         for (const [senderid, sender] of Object.entries(bot.senders || {})) {
           if (!sender.reminded && sender.remindertime instanceof Date && now > sender.remindertime) {
-            botCommands ??= await client.channels.fetch(botCommandsId);
+            botCommands ??= client.channels.cache.get(botCommandsId)
+              ?? await client.channels.fetch(botCommandsId);
             await botCommands.send(`Reminder to /bump ${bot.botname}: <@${senderid}>`);
             sender.reminded = true;
             shouldSave = true;
           }
         }
       } else if (!bot.reminded && bot.remindertime instanceof Date && now > bot.remindertime) {
-        botCommands ??= await client.channels.fetch(botCommandsId);
+        botCommands ??= client.channels.cache.get(botCommandsId)
+          ?? await client.channels.fetch(botCommandsId);
         const mentions = getActiveMentions(bot.senders);
         await botCommands.send(`Reminder to /bump ${bot.botname}: ${mentions}`.trim());
         bot.reminded = true;

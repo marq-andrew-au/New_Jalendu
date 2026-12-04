@@ -627,58 +627,52 @@ module.exports.remind = async function(channel) {
 }
 
 
-module.exports.ask = async function(client, force = false, test = false) {
+module.exports.ask = async function (client, force = false, test = false) {
+  const channelid = version === "test"
+    ? ids.channels.test_systemMessages
+    : this.qotds.channelid;
 
-  var channeld;
+  const channel = client.channels.cache.get(channelid)
+    ?? await client.channels.fetch(channelid).catch(() => null);
 
-  if (version === "test") {
-    channelid = ids.channels.test_systemMessages;
+  if (!channel) {
+    console.log(filename + `qotd channel not found: ${channelid}`);
+    return;
   }
-  else {
-    channelid = this.qotds.channelid;
+
+  if (this.qotds.active || force) {
+    const currenttime = new Date();
+    const lastasktime = new Date(this.qotds.lastasktime || 0);
+    const starttime = new Date(this.qotds.starttime);
+
+    const nextasktime = new Date(Math.max(starttime, lastasktime.addDays(this.qotds.intervaldays)));
+    const countdown = (nextasktime - currenttime) / (1000 * 60 * 60 * 24);
+    console.log(filename + `qotd countdown days ${countdown}`);
+
+    this.qotds.reminded = this.qotds.reminded || false;
+
+    if (countdown < 2 && !this.qotds.reminded) {
+      this.remind(channel);
+      this.qotds.reminded = true;
+      this.save();
+    }
+
+    if (countdown < 0 || force) {
+      const index = this.qotds.questions.findIndex(
+        (o) => o.asked < this.qotds.maxasked && o.status === 'approved'
+      );
+      if (index === -1) {
+        console.log(filename + 'qotd has run out of questions');
+      } else {
+        this.qotds.questions[index].asked = this.qotds.maxasked;
+        this.qotds.questions[index].askedtime = currenttime;
+        this.qotds.lastasktime = currenttime;
+        this.qotds.reminded = false;
+
+        this.question(channel, index);
+      }
+    }
+  } else {
+    console.log(filename + 'qotd is inactive');
   }
-
-  client.channels.fetch(channelid)
-    .then(channel => {
-      if (this.qotds.active || force) {
-        const currenttime = new Date();
-        const lastasktime = new Date(this.qotds.lastasktime || 0);
-        const starttime = new Date(this.qotds.starttime);
-
-        nextasktime = new Date(Math.max(starttime, lastasktime.addDays(this.qotds.intervaldays)));
-
-        countdown = (nextasktime - currenttime) / (1000 * 60 * 60 * 24);
-        console.log(filename + `qotd countdown days ${countdown}`);
-
-        this.qotds.reminded = (this.qotds.reminded || false);
-
-        if (countdown < 2 && !this.qotds.reminded) {
-          this.remind(channel);
-          this.qotds.reminded = true;
-          this.save();
-        }
-
-        if (countdown < 0 || force) {
-          const index = this.qotds.questions.findIndex((o) => {
-            if (o.asked < this.qotds.maxasked && o.status === 'approved') {
-              return true;
-            }
-          });
-          if (index === -1) {
-            console.log(filename + 'qotd has run out of questions');
-          }
-          else {
-            this.qotds.questions[index].asked = this.qotds.maxasked;
-            this.qotds.questions[index].askedtime = currenttime;
-            this.qotds.lastasktime = currenttime;
-            this.qotds.reminded = false;
-
-            this.question(channel, index);
-          }
-        }
-      }
-      else {
-        console.log(filename + 'qotd is inactive');
-      }
-    });
-}
+};
