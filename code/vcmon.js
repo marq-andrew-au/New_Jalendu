@@ -382,7 +382,9 @@ module.exports.log = function(client, member) {
         .setFooter({ text: `Joined • Duration • Camera | ${rows.length - 1} member(s)` })
         .setTimestamp();
 
-      logs.send({ embeds: [embed] }).catch(err => console.log(err));
+      if (!member.channel.parentId === ids.channels.adultTempChannels) {
+        logs.send({ embeds: [embed] }).catch(err => console.log(err));
+      }
     }
 
     this.vcmon_sessions[member.channelId] = {};
@@ -554,7 +556,10 @@ module.exports.session_end = function(client, member) {
   this.log(client, member);
 
   if(member.channelId === ids.channels.cinema && member.id === ids.members.antinous) {
-    console.log(`${session.username}} in cinema not counted in usage.`)
+    console.log(`${session.username}} in ${member.channel.name} not counted in usage.`)
+  }
+  else if (member.channel.parentId === ids.channels.adultTempChannels){
+    console.log(`${member.channel.name} not counted in usage.`);
   }
   else {
     this.usagecount(client, member.channelId, session.start, session.end, session.selfVideo_duration);
@@ -718,7 +723,11 @@ module.exports.ping = function(client, oldState, newState) {
 
     if (newState.member.roles.cache.has(ids.roles.privateRoomJoins)) {
       console.log(`${newState.member.displayName} has private room entry.`);
-    } else {
+    }
+    else if (newState.channelId === ids.channels.makeYourOwn){
+      console.log(`${newState.member.displayName} entered ${newState.channel.name} - no ping.`);
+    }
+    else {
       sitting_times.send(`${newState.member.displayName} has joined the ${newState.channel.name} ${pingrole}`).catch(err => { console.log(err) });
     }
   }

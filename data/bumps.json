@@ -4,11 +4,11 @@
     "perUser": true,
     "senders": {
       "679465390841135126": {
-        "count": 100,
+        "count": 106,
         "name": "marq_andrew",
-        "lasttime": "2026-12-04T06:16:13.099Z",
-        "successes": 36,
-        "remindertime": "2026-12-04T12:16:13.099Z",
+        "lasttime": "2026-12-05T10:22:13.887Z",
+        "successes": 39,
+        "remindertime": "2026-12-05T16:22:13.887Z",
         "reminded": false
       },
       "1226043516430323742": {
@@ -16,7 +16,7 @@
         "name": "antinous_30209",
         "lasttime": "2026-12-04T06:17:05.839Z",
         "remindertime": "2026-12-04T12:17:05.839Z",
-        "reminded": false,
+        "reminded": true,
         "successes": 24
       }
     },
@@ -37,29 +37,29 @@
         "success": false
       }
     },
-    "bumptime": "2026-12-04T06:17:05.839Z"
+    "bumptime": "2026-12-05T10:22:13.887Z"
   },
   "302050872383242240": {
     "botname": "DISBOARD",
     "perUser": false,
     "senders": {
       "679465390841135126": {
-        "count": 109,
+        "count": 119,
         "name": "marq_andrew",
-        "lasttime": "2026-12-04T06:16:16.356Z",
-        "successes": 79
+        "lasttime": "2026-12-05T10:22:10.998Z",
+        "successes": 89
       },
       "1226043516430323742": {
-        "count": 8,
+        "count": 10,
         "name": "antinous_30209",
-        "lasttime": "2026-11-30T18:07:12.547Z",
-        "successes": 4
+        "lasttime": "2026-12-05T03:18:05.758Z",
+        "successes": 6
       },
       "1076964611242332271": {
-        "count": 4,
+        "count": 8,
         "name": "johncanon.",
-        "lasttime": "2026-11-30T03:50:46.573Z",
-        "successes": 2
+        "lasttime": "2026-12-04T15:40:57.254Z",
+        "successes": 6
       }
     },
     "replies": {
@@ -74,8 +74,8 @@
         "success": true
       }
     },
-    "bumptime": "2026-12-04T06:16:16.356Z",
-    "remindertime": "2026-12-04T08:16:16.356Z",
+    "bumptime": "2026-12-05T10:22:10.998Z",
+    "remindertime": "2026-12-05T12:22:10.998Z",
     "reminded": false
   }
 }

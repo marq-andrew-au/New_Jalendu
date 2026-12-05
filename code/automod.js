@@ -14,6 +14,8 @@ const db = require('../code/text_database.js');
 
 const memberdb = require('../code/memberdb.js');
 
+const macmessage = require('../code/macmessage.js');
+
 var path = require('path');
 
 var filename = path.basename(__filename) + ': ';
@@ -331,7 +333,47 @@ module.exports.autoverify = async function(client,member){
   }
 }
 
-const SEVERE_SPAM_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog|services\.zangi\.com|zangi\.com|mega\.nz)\/\S+/i;
+
+const SPAM_DOMAINS_PATH = path.join(__dirname, '../data/spam-domains.json');
+
+function buildSevereSpamRegex() {
+  const raw = fs.readFileSync(SPAM_DOMAINS_PATH, 'utf8');
+  const { severeSpamDomains } = JSON.parse(raw);
+
+  if (!Array.isArray(severeSpamDomains) || severeSpamDomains.length === 0) {
+    return /(?!)/; // Matches nothing if the list is empty
+  }
+
+  const escaped = severeSpamDomains
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+  return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})\\/\\S+`, 'i');
+}
+
+// Initial load on startup
+let SEVERE_SPAM_REGEX = buildSevereSpamRegex();
+
+// Watch for edits and hot-reload safely
+let reloadTimeout = null;
+fs.watch(SPAM_DOMAINS_PATH, (eventType) => {
+  if (eventType !== 'change' && eventType !== 'rename') return;
+
+  clearTimeout(reloadTimeout);
+  reloadTimeout = setTimeout(() => {
+    try {
+      SEVERE_SPAM_REGEX = buildSevereSpamRegex();
+      console.log('[AutoMod] Reloaded SEVERE_SPAM_REGEX from spam-domains.json');
+    } catch (err) {
+      // Keeps the previous valid regex active if the JSON is mid-edit or malformed
+      console.error('[AutoMod] Failed to reload spam-domains.json (keeping previous rules):', err.message);
+    }
+  }, 250);
+});
+
+
+//const SEVERE_SPAM_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog|services\.zangi\.com|zangi\.com|mega\.nz)\/\S+/i;
 const ANY_LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z]{2,})+\/\S*/i;
 
 module.exports.automod = async function(message, test = false) {
@@ -434,15 +476,23 @@ module.exports.automod = async function(message, test = false) {
       if (sentMessage) {
         setTimeout(() => delmsg(sentMessage), 10000);
       }
+
+      await dels.send(`${message.author} submitted messages ${badContentType} to <#${message.channel.id}> which were immediately deleted.`).catch(err => console.log(err));
+    }
+    else {
+      if (message.member?.bannable) {
+        await message.guild.members.ban(message.member.id, {
+          deleteMessageSeconds: 604800,
+          reason: 'AutoMod: Posted high-risk spam links'
+        }).catch((err) => console.log('[AutoMod] Instant ban failed:', err));
+      }
+
+      await dels.send(`${message.author} submitted messages ${badContentType} to <#${message.channel.id}> and was therefore banned.`).catch(err => console.log(err));
+
+      //macmessage.sendMacMessage('+61414357483', `A high-risk message was send to #landing-zone by ${message.author.username}.`);
     }
 
     this.violators[message.author.id].count = this.violators[message.author.id].count + 1;
-
-    setTimeout(async () => {
-      await delmsg(sentMessage);
-    }, 10000);
-
-    await dels.send(`${message.author} submitted messages ${badContentType} to <#${message.channel.id}> which were immediately deleted.`).catch(err => console.log(err));
 
     console.log(JSON.stringify(this.violators, null, 2));
   }
@@ -516,6 +566,7 @@ module.exports.automod = async function(message, test = false) {
 
     if (automodResult.selfie === "required") {
       dels.send(`${message.author} was not auto-verified because the account is less than 30 days old.`).catch(err => console.log(err));
+      macmessage.sendMacMessage('+61414357483', `A verifiable message was sent by a new account: ${message.author}.`);
       return automodResult;
     }
 

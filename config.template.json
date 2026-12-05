@@ -1,7 +1,7 @@
 {
-  "token": "*******************",
-  "testtoken": ""*******************",
-  "vlcpw": "****************",
+  "token": "YOUR_SECRET_HERE",
+  "testtoken": "YOUR_SECRET_HERE",
+  "vlcpw": "YOUR_SECRET_HERE",
   "ids": {
     "gayMenMeditating": "827888294100074516",
     "members": {
@@ -42,7 +42,7 @@
     "channels": {
       "landingZone": "851056727419256902",
       "landingZoneLog": "874900065142046720",
-      "test_landingZone": "871627629831290920",
+      "test_landingZone": "1577902808748007474",
       "anonymousMessages": "1501841612202835968",
       "qotw": "900243601303420988",
       "polls": "1287492763268681831",
@@ -68,7 +68,9 @@
       "scheduledRoom": "827993501920657479",
       "selfExpressionRoom": "1403499160514334872",
       "memberIntroductions": "833559519611060244",
-      "botCommands": "834013095805452318"
+      "botCommands": "834013095805452318",
+      "makeYourOwn": "1578674038866321529",
+      "adultTempChannels": "1578678762453733456"
     }
   }
 }

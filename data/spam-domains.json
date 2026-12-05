@@ -1,0 +1,10 @@
+{
+  "severeSpamDomains": [
+    "t.me",
+    "telegram.me",
+    "telegram.dog",
+    "://zangi.com",
+    "zangi.com",
+    "mega.nz"
+  ]
+}

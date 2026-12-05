@@ -142,6 +142,8 @@ const vlc = require('./code/vlc.js');
 
 const bumps = require('./code/bumps.js');
 
+const makeYourOwn = require('./code/makeYourOwn.js');
+
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -192,6 +194,8 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	client.user.setActivity();
 	client.user.setStatus(':rainbow_flag:');
+
+	await makeYourOwn.cleanup(client);
 
 	memberdb.fullload(client);
 
@@ -451,6 +455,12 @@ client.on('messageCreate', async message => {
 				msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title?.startsWith('Gay+ Men Meditating')
 			);
 
+			const warningMessage = fetched.find(
+				msg =>
+					msg.author.id === client.user.id &&
+					msg.embeds?.[0]?.description?.startsWith('```ansi\n\u001b')
+			);
+
 			const welcomeEmbed = new EmbedBuilder(welcome);
 
 			welcomeEmbed.setThumbnail(landing_zone.guild.iconURL());
@@ -466,7 +476,8 @@ client.on('messageCreate', async message => {
 					})
 					.catch(console.log);
 
-				infoMessage = null;
+				infoMessage = false;
+				warningMessage = false;
 			}
 			else {
 				await welcomeMessage.edit({ embeds: [welcomeEmbed] });
@@ -479,6 +490,27 @@ client.on('messageCreate', async message => {
 					.setDescription('Server statistics pending...');
 
 				await landing_zone.send({ embeds: [info] }).catch(console.log);
+			}
+
+			const warningDescription = [
+			  '```ansi',
+				'\u001b[1;33mNew members:\u001b[0;33m We prioritise the privacy and security of our members. ' +
+				'Write only simple text messages in this channel. ' +
+				'Messages with links, attachments etc. will be immediately deleted. ' +
+				'\u001b[0;31mThose with links to known high-risk domains will trigger a ban. ' +
+				'\u001b[0;32mTo get access to all of the members and channels of this group, ' +
+				'please reply to the questions above within 5 days of joining.\u001b[0m' +
+			  '```'
+			].join('\n');
+
+			const warningEmbed = new EmbedBuilder()
+			  .setColor(0xED4245)
+			  .setDescription(warningDescription);
+
+			if (!warningMessage) {
+				await landing_zone.send({ embeds: [warningEmbed] }).catch(console.log);
+			} else if (warningMessage.embeds[0]?.description !== warningDescription) {
+				await warningMessage.edit({ embeds: [warningEmbed] }).catch(console.log);
 			}
 		}
 		else if (message.content.startsWith('.spam')) {
@@ -693,10 +725,11 @@ client.on('messageUpdate', async (oldMessage, newMessage) => {
 });
 
 
-client.on('voiceStateUpdate', (oldState, newState) => {
-	vcmon.ping(client, oldState, newState);
-  vcmon.update(client, oldState, newState);
-	vlc.cinema(newState);
+client.on('voiceStateUpdate', async (oldState, newState) => {
+	await vcmon.ping(client, oldState, newState);
+	await vcmon.update(client, oldState, newState);
+	await vlc.cinema(newState);
+	await makeYourOwn.voiceStateUpdate(oldState, newState);
 });
 
 

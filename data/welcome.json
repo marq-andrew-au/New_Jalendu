@@ -9,16 +9,16 @@
   "fields": [
     {
       "name": "📋 Introduction Questions",
-      "value": "**1.** Tell us a bit about yourself *(age, gender, sexuality, general location, etc.)*.\n**2.** What is your experience with meditation or yoga, if any?\n**3.** Why would you like to join this group?",
+      "value": "**1.** Tell us a bit about yourself *(age, gender, sexuality, etc.)*.\n**2.** What is your experience with meditation or yoga, if any?\n**3.** Why would you like to join this group?",
       "inline": false
     },
     {
       "name": "📩 How to Submit",
-      "value": "• Post your answers right here in <#851056727419256902> and include <@&836489212625682462> so our team is notified.\n• *Prefer privacy?* You can directly message an online moderator instead.",
+      "value": "• Post your answers below in <#851056727419256902> and include <@&836489212625682462> so our mods are notified.\n• *Prefer privacy?* You can directly message an online moderator instead.",
       "inline": false
     }
   ],
   "footer": {
-    "text": "Tip: This channel is auto-moderated — please keep your message brief, use normal capitalization and avoid links."
+    "text": "This channel is auto-moderated — please keep your message brief, use normal capitalization and without links. Please reply within 5 days of joining."
   }
 }
