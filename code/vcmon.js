@@ -382,7 +382,7 @@ module.exports.log = function(client, member) {
         .setFooter({ text: `Joined • Duration • Camera | ${rows.length - 1} member(s)` })
         .setTimestamp();
 
-      if (!member.channel.parentId === ids.channels.adultTempChannels) {
+      if (member.channel?.parentId !== ids.channels.adultTempChannels) {
         logs.send({ embeds: [embed] }).catch(err => console.log(err));
       }
     }

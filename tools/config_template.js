@@ -9,11 +9,14 @@ const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 // Redact sensitive keys while preserving every channel/role ID and structure
 function redactSecrets(obj) {
   const secretKeys = ['token', 'testtoken', 'vlcpw'];
+  const disableEnables = ['vlc', 'macmessage'];
   const copy = Array.isArray(obj) ? [] : {};
 
   for (const [key, value] of Object.entries(obj)) {
     if (secretKeys.some((s) => key.toLowerCase().includes(s.toLowerCase()))) {
       copy[key] = 'YOUR_SECRET_HERE';
+    } else if (disableEnables.some((s) => key.toLowerCase().includes(s.toLowerCase()))) {
+      copy[key] = false;
     } else if (value && typeof value === 'object') {
       copy[key] = redactSecrets(value);
     } else {

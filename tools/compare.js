@@ -4,6 +4,12 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { createTwoFilesPatch, diffLines } = require('diff');
 
+const { execFileSync } = require('child_process');
+
+const scriptPath = path.join(__dirname, 'config_template.js');
+
+execFileSync(process.execPath, [scriptPath], { stdio: 'inherit' });
+
 const excludes = ['data', 'db', 'devcode', 'node_modules', 'environment.json', 'todo.txt', 'unused_data'];
 const excludeSet = new Set(excludes);
 
@@ -56,6 +62,5 @@ function compareDirectories(dirA, dirB) {
     }
   }
 }
-
 
 compareDirectories('../New_Jalendu','.');

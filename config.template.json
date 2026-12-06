@@ -72,5 +72,9 @@
       "makeYourOwn": "1578674038866321529",
       "adultTempChannels": "1578678762453733456"
     }
+  },
+  "enables": {
+    "vlc": false,
+    "macmessage": false
   }
 }
