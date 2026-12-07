@@ -23,6 +23,15 @@ module.exports.load = function(version) {
   module.exports.memberdb = JSON.parse(fileContent, reviver);
   let end = new Date();
   console.log('memberdb loaded in ' + (end - start)/1000 + ' s');
+
+  const rawData = fs.readFileSync('./data/timeZones.json', 'utf8');
+  timeZones = JSON.parse(rawData);
+
+  for (const [i, tz] of timeZones.entries()) {
+    if(this.memberdb[tz.memberId]){
+      this.memberdb[tz.memberId].timeZone = tz.timeZone;
+    }
+  }
 };
 
 
@@ -277,18 +286,71 @@ module.exports.activity = function(client, member, activity) {
   this.save();
 };
 
+/**
+ * Helper: Given a timestamp and an IANA timeZone (e.g. 'America/New_York'),
+ * returns the exact UTC timestamp (in ms) when the NEXT calendar day ends
+ * (midnight at the end of tomorrow + optional grace hours).
+ */
+function getLocalStreakDeadlineMs(lastMs, timeZone, graceHours = 0) {
+  try {
+    // 1. Get the YYYY-MM-DD calendar date of `lastMs` in the user's time zone
+    const dateParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(lastMs));
 
-module.exports.checkExpiredStreaks = async function(client) {
+    const year = Number(dateParts.find((p) => p.type === 'year').value);
+    const month = Number(dateParts.find((p) => p.type === 'month').value);
+    const day = Number(dateParts.find((p) => p.type === 'day').value);
+
+    // 2. The deadline is midnight at the end of the NEXT day (day + 2 at 00:00 + graceHours)
+    // Start with a UTC guess for that target midnight
+    const targetUtcGuess = Date.UTC(year, month - 1, day + 2, graceHours, 0, 0);
+
+    // 3. Measure the user's local offset at that target time (automatically handles DST!)
+    const tzParts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date(targetUtcGuess));
+
+    const getPart = (type) => Number(tzParts.find((p) => p.type === type).value);
+    const tzAsUtc = Date.UTC(
+      getPart('year'),
+      getPart('month') - 1,
+      getPart('day'),
+      getPart('hour') % 24,
+      getPart('minute'),
+      getPart('second')
+    );
+
+    const offsetMs = tzAsUtc - targetUtcGuess;
+    return targetUtcGuess - offsetMs;
+  } catch {
+    return null; // Invalid or unsupported timeZone string
+  }
+}
+
+
+module.exports.checkExpiredStreaks = async function (client) {
   const HOUR_MS = 60 * 60 * 1000;
-  const REMINDER_GAP = 36 * HOUR_MS;   // Warn after 36h of inactivity (12h left)
-  const MAX_STREAK_GAP = 48 * HOUR_MS; // Reset after 48h of inactivity
+  const REMINDER_LEAD_MS = 12 * HOUR_MS; // Warn 12 hours before expiration
+  const FALLBACK_MAX_GAP = 48 * HOUR_MS; // Fallback for users without a timeZone
+  const GRACE_HOURS = 0;                 // Change to 2 if you want a 2-hour post-midnight grace period
   const nowMs = Date.now();
 
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
 
   // Check if the bot restarted within the last 48 hours (grace period)
   const botRestartMs = db?.db?.bot_restart_time ? new Date(db.db.bot_restart_time).getTime() : 0;
-  const botRestartedRecently = botRestartMs > 0 && (nowMs - botRestartMs) <= MAX_STREAK_GAP;
+  const botRestartedRecently = botRestartMs > 0 && (nowMs - botRestartMs) <= FALLBACK_MAX_GAP;
 
   let changed = false;
 
@@ -314,10 +376,16 @@ module.exports.checkExpiredStreaks = async function(client) {
       const lastMs = new Date(rawTimestamp).getTime();
       if (Number.isNaN(lastMs)) continue;
 
-      const elapsedMs = nowMs - lastMs;
+      // Determine exact deadline: local end-of-next-day if timeZone is set, otherwise 48h rolling window
+      const localDeadlineMs = userRecord.timeZone
+        ? getLocalStreakDeadlineMs(lastMs, userRecord.timeZone, GRACE_HOURS)
+        : null;
 
-      // 1. Expired (48h+): Reset streak unless inside the bot-restart grace window
-      if (elapsedMs > MAX_STREAK_GAP) {
+      const deadlineMs = localDeadlineMs ?? (lastMs + FALLBACK_MAX_GAP);
+      const reminderStartMs = deadlineMs - REMINDER_LEAD_MS;
+
+      // 1. Expired: Reset streak unless inside the bot-restart grace window
+      if (nowMs > deadlineMs) {
         if (!botRestartedRecently) {
           userRecord[key] = 0;
           userRecord[remindedKey] = false;
@@ -326,14 +394,13 @@ module.exports.checkExpiredStreaks = async function(client) {
         continue;
       }
 
-      // 2. Expiring Soon (36h - 48h): Send one reminder DM if eligible
-      if (elapsedMs >= REMINDER_GAP
+      // 2. Expiring Soon (within 12 hours of deadline): Send one reminder DM if eligible
+      if (nowMs >= reminderStartMs
         && !userRecord[remindedKey]
         && currentStreak > 1
         && (activity === 'meditation' || activity === 'yoga')
         && guild) {
 
-        // Mark as reminded first so a failed DM doesn't retry every hour
         userRecord[remindedKey] = true;
         changed = true;
 
@@ -341,9 +408,11 @@ module.exports.checkExpiredStreaks = async function(client) {
           const member = guild.members.cache.get(memberId) || await guild.members.fetch(memberId).catch(() => null);
 
           if (member && member.roles.cache.has(ids.roles.practiceProgressDms)) {
-            const hoursLeft = Math.max(1, Math.ceil((MAX_STREAK_GAP - elapsedMs) / HOUR_MS));
+            const hoursLeft = Math.max(1, Math.ceil((deadlineMs - nowMs) / HOUR_MS));
+            const deadlineUnix = Math.floor(deadlineMs / 1000);
+
             await member.send(
-              `Heads up! Your **${currentStreak}-day ${activity} streak** will expire in about **${hoursLeft} hours**. Log a session soon to keep it going!`
+              `Heads up! Your **${currentStreak}-day ${activity} streak** will expire in about **${hoursLeft} hours** (<t:${deadlineUnix}:t> your time). Log a session soon to keep it going!`
             );
           }
         } catch (err) {
@@ -355,5 +424,51 @@ module.exports.checkExpiredStreaks = async function(client) {
 
   if (changed) {
     this.save();
+  }
+};
+
+
+module.exports.tz = async function (message) {
+  const description = message.embeds[0]?.description;
+  if (!description || !description.includes('Please confirm, is this your time zone?')) {
+    return;
+  }
+
+  const words = description.split('**');
+  const timeZone = words[1]?.trim();
+  if (!timeZone) return;
+
+  try {
+    let targetMessage = null;
+    if (message.reference?.messageId) {
+      targetMessage = await message.fetchReference().catch(() => null);
+    }
+    if (!targetMessage) {
+      const previousMessages = await message.channel.messages.fetch({
+        limit: 1,
+        before: message.id,
+      });
+      targetMessage = previousMessages.first();
+    }
+
+    if (!targetMessage || targetMessage.author.bot) return;
+
+    const memberId = targetMessage.author.id;
+
+    if (!this.memberdb[memberId]) {
+      this.memberdb[memberId] = {};
+    }
+
+    console.log(`Detected time zone for ${targetMessage.author.tag}: ${timeZone}`);
+
+    if (this.memberdb[memberId].timeZone) {
+      console.log(`[WARNING] Overwriting already set timezone ${this.memberdb[memberId].timeZone}`);
+    }
+
+    this.memberdb[memberId].timeZone = timeZone;
+
+    this.save();
+  } catch (err) {
+    console.error('Failed to process time zone confirmation:', err);
   }
 };

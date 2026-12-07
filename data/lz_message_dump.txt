@@ -658,3 +658,132 @@
   sharedClientTheme: null
 }
 ------------------------------------------------------------
+<ref *1> Message {
+  channelId: '851056727419256902',
+  guildId: '827888294100074516',
+  id: '1578951362300084448',
+  createdTimestamp: 1796521740270,
+  type: 0,
+  system: false,
+  content: '18 male bisexual \n' +
+    'Meditation I have been doing for a while\n' +
+    'Just to meet people and meditate with people',
+  author: User {
+    id: '802645392424173569',
+    bot: false,
+    system: false,
+    flags: UserFlagsBitField { bitfield: 64 },
+    username: 'rixify_',
+    globalName: 'Rixify',
+    discriminator: '0',
+    avatar: '75945b40be47edd55a291800e4faae46',
+    banner: undefined,
+    accentColor: undefined,
+    avatarDecoration: null,
+    avatarDecorationData: null,
+    collectibles: null,
+    primaryGuild: {
+      identityGuildId: null,
+      identityEnabled: false,
+      tag: null,
+      badge: null
+    }
+  },
+  pinned: false,
+  tts: false,
+  nonce: '1578951361238663168',
+  embeds: [],
+  components: [],
+  attachments: Collection(0) [Map] {},
+  stickers: Collection(0) [Map] {},
+  position: null,
+  roleSubscriptionData: null,
+  resolved: null,
+  editedTimestamp: null,
+  reactions: ReactionManager { message: [Circular *1] },
+  mentions: MessageMentions {
+    everyone: false,
+    users: Collection(0) [Map] {},
+    roles: Collection(0) [Map] {},
+    _members: null,
+    _channels: null,
+    _parsedUsers: null,
+    crosspostedChannels: Collection(0) [Map] {},
+    repliedUser: null
+  },
+  webhookId: null,
+  groupActivityApplication: null,
+  applicationId: null,
+  activity: null,
+  flags: MessageFlagsBitField { bitfield: 0 },
+  reference: null,
+  interactionMetadata: null,
+  interaction: null,
+  poll: null,
+  messageSnapshots: Collection(0) [Map] {},
+  call: null,
+  sharedClientTheme: null
+}
+------------------------------------------------------------
+<ref *1> Message {
+  channelId: '851056727419256902',
+  guildId: '827888294100074516',
+  id: '1579175694519242753',
+  createdTimestamp: 1796575225239,
+  type: 0,
+  system: false,
+  content: '37, male, bi\n' +
+    'Very little meditation experience. \n' +
+    'Looking to connect with like minded men. Make friends, converse and relate.',
+  author: User {
+    id: '1579169055330279455',
+    bot: false,
+    system: false,
+    flags: UserFlagsBitField { bitfield: 0 },
+    username: 'cj026236',
+    globalName: 'CJ',
+    discriminator: '0',
+    avatar: '3084bb3d73a966888196054473a560c2',
+    banner: undefined,
+    accentColor: undefined,
+    avatarDecoration: null,
+    avatarDecorationData: null,
+    collectibles: null,
+    primaryGuild: null
+  },
+  pinned: false,
+  tts: false,
+  nonce: '1579175693944619008',
+  embeds: [],
+  components: [],
+  attachments: Collection(0) [Map] {},
+  stickers: Collection(0) [Map] {},
+  position: null,
+  roleSubscriptionData: null,
+  resolved: null,
+  editedTimestamp: null,
+  reactions: ReactionManager { message: [Circular *1] },
+  mentions: MessageMentions {
+    everyone: false,
+    users: Collection(0) [Map] {},
+    roles: Collection(0) [Map] {},
+    _members: null,
+    _channels: null,
+    _parsedUsers: null,
+    crosspostedChannels: Collection(0) [Map] {},
+    repliedUser: null
+  },
+  webhookId: null,
+  groupActivityApplication: null,
+  applicationId: null,
+  activity: null,
+  flags: MessageFlagsBitField { bitfield: 0 },
+  reference: null,
+  interactionMetadata: null,
+  interaction: null,
+  poll: null,
+  messageSnapshots: Collection(0) [Map] {},
+  call: null,
+  sharedClientTheme: null
+}
+------------------------------------------------------------

@@ -39,7 +39,7 @@ dns.lookup('discord.com', (err, address) => {
 });
 
 const { Client, Events, GatewayIntentBits, EmbedBuilder, ChannelType, Partials,
-	 Invite, time, TimestampStyles } = require('discord.js');
+	 Invite, time, TimestampStyles, ActivityType } = require('discord.js');
 
 const client = new Client({
 	intents: [
@@ -190,10 +190,17 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	owner?.send(`${username} has restarted at ${timers.bot_restart_time}. Down time was ${downtime} seconds.`).catch(err => console.log(err));
 
-	client.user.setUsername(username);
+	if (client.user.username !== username) {
+    await client.user.setUsername(username).catch(console.error);
+  }
 
-	client.user.setActivity();
-	client.user.setStatus(':rainbow_flag:');
+	client.user.setActivity({
+	  name: 'Custom Status',
+	  type: ActivityType.Custom,
+	  state: '🏳️‍🌈 Helping Gay+ Men Meditating',
+	});
+
+	client.user.setStatus('online');
 
 	await makeYourOwn.cleanup(client);
 
@@ -329,7 +336,8 @@ client.on('messageCreate', async message => {
 	if (!message) return;
 
 	if (message.channel?.id === ids.channels.botCommands){
-		bumps.bumps(message);
+		await bumps.bumps(message);
+		await memberdb.tz(message);
 	}
 
 	if (message.author?.bot) return;

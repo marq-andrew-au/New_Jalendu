@@ -349,7 +349,8 @@ function buildSevereSpamRegex() {
     .filter(Boolean)
     .map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
-  return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})\\/\\S+`, 'i');
+    //return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})\\/\\S+`, 'i');
+    return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})(?:\\/\\S*)?`, 'i');
 }
 
 // Initial load on startup
@@ -375,6 +376,7 @@ fs.watch(SPAM_DOMAINS_PATH, (eventType) => {
 
 //const SEVERE_SPAM_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog|services\.zangi\.com|zangi\.com|mega\.nz)\/\S+/i;
 const ANY_LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z]{2,})+\/\S*/i;
+const DISCORD_INVITE_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/[a-z0-9-]+/i;
 
 module.exports.automod = async function(message, test = false) {
 
@@ -435,6 +437,10 @@ module.exports.automod = async function(message, test = false) {
   else if (ANY_LINK_REGEX.test(message.content)){
     badContent = true;
     badContentType = 'with links';
+  }
+  else if (DISCORD_INVITE_REGEX.test(message.content)){
+    badContent = true;
+    badContentType = 'with Discord server invitations';
   }
   else if (message.embeds?.length > 0) {
     badContent = true;
