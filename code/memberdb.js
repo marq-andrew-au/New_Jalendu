@@ -8,8 +8,9 @@ const fs = require('fs');
 const db = require('../code/text_database.js');
 
 function reviver(key, value) {
-  if (typeof value === "string" && key.includes('time')) {
-    return new Date(value);
+  if (typeof value === "string" && key.includes('time') && key !== 'timeZone') {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? value : parsed;
   }
   return value;
 }
@@ -428,47 +429,101 @@ module.exports.checkExpiredStreaks = async function (client) {
 };
 
 
-module.exports.tz = async function (message) {
-  const description = message.embeds[0]?.description;
-  if (!description || !description.includes('Please confirm, is this your time zone?')) {
+module.exports.tzset = async function (message) {
+  // 1. Strip the command
+  const withoutCommand = message.content.trim().replace(/^\S+\s*/, '');
+
+  // 2. Check for a leading user mention
+  const mentionMatch = withoutCommand.match(/^<@!?(\d+)>\s*/);
+
+  // 3. Extract the target user ID (falls back to author if no mention)
+  const targetUserId = mentionMatch ? mentionMatch[1] : message.author.id;
+
+  // 4. Extract the timezone argument (e.g., "Sydney")
+  const input = mentionMatch
+    ? withoutCommand.slice(mentionMatch[0].length)
+    : withoutCommand;
+
+  let tzname;
+  if (targetUserId === message.author.id)
+    tzname = "Your";
+  else {
+    tzname = (this.memberdb?.[targetUserId]?.displayName || targetUserId) + "'s";
+  }
+
+  if (!input) {
+    const reply = [];
+    if (!this.memberdb?.[targetUserId]?.timeZone) {
+      reply[0] = `${tzname} time zone isn't set. If you want to set it, `;
+    }
+    else {
+      reply[0] = `${tzname} time zone is set to \`${this.memberdb[targetUserId].timeZone}\`. If you want to change it, `;
+    }
+    reply[1] = 'please enter `.tzset` followed by either:\n';
+    reply[2] = '1. an exact IANA time zone OR\n';
+    reply[3] = '2. a location to search for OR\n';
+    reply[4] = '3. your exact (to the minute) local time in 24 hour HH:MM format, e.g. 18:46';
+    await message.reply(`${reply.join('')}`).catch(console.log);
     return;
   }
 
-  const words = description.split('**');
-  const timeZone = words[1]?.trim();
-  if (!timeZone) return;
+  const allTimeZones = Intl.supportedValuesOf('timeZone');
+  const isTimeFormat = /^\d{1,2}:\d{2}$/.test(input);
+  let matchedZones = [];
 
-  try {
-    let targetMessage = null;
-    if (message.reference?.messageId) {
-      targetMessage = await message.fetchReference().catch(() => null);
+  if (isTimeFormat) {
+    // 1. Input is a clock time (e.g., "05:21" or "5:21")
+    const targetTime = input.padStart(5, '0');
+    const now = new Date();
+    const oneMinuteAgo = new Date(now.getTime() - 60_000);
+
+    const formatTime = (date, timeZone) =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).format(date);
+
+    matchedZones = allTimeZones.filter((tz) =>
+      formatTime(now, tz) === targetTime ||
+        formatTime(oneMinuteAgo, tz) === targetTime
+    );
+  } else {
+    // 2. Input is a city name (e.g., "sydney", "new york") or full IANA string
+    const normalizedInput = input.toLowerCase().replace(/\s+/g, '_');
+
+    // Check for an exact full-string match first (e.g., "Australia/Sydney")
+    const exactMatch = allTimeZones.find(
+      (tz) => tz.toLowerCase() === normalizedInput
+    );
+
+    if (exactMatch) {
+      matchedZones = [exactMatch];
+    } else {
+      // Otherwise, match against the city/location segment (e.g., "New_York")
+      matchedZones = allTimeZones.filter((tz) =>
+        tz.toLowerCase().includes(normalizedInput)
+      );
     }
-    if (!targetMessage) {
-      const previousMessages = await message.channel.messages.fetch({
-        limit: 1,
-        before: message.id,
-      });
-      targetMessage = previousMessages.first();
-    }
-
-    if (!targetMessage || targetMessage.author.bot) return;
-
-    const memberId = targetMessage.author.id;
-
-    if (!this.memberdb[memberId]) {
-      this.memberdb[memberId] = {};
-    }
-
-    console.log(`Detected time zone for ${targetMessage.author.tag}: ${timeZone}`);
-
-    if (this.memberdb[memberId].timeZone) {
-      console.log(`[WARNING] Overwriting already set timezone ${this.memberdb[memberId].timeZone}`);
-    }
-
-    this.memberdb[memberId].timeZone = timeZone;
-
-    this.save();
-  } catch (err) {
-    console.error('Failed to process time zone confirmation:', err);
   }
-};
+
+  if (matchedZones.length === 0) {
+    await message.reply(`There were no matches. Try sending .tzset followed by your exact time in 24 hour format e.g. 18:30`).catch(console.log);
+  }
+  else if (matchedZones.length === 1) {
+    this.memberdb ??= {};
+    this.memberdb[targetUserId] ??= {};
+    this.memberdb[targetUserId].timeZone = matchedZones[0];
+    await message.reply(`Thank you. ${tzname} time zone is set to \`${matchedZones[0]}\``).catch(console.log);
+    this.save();
+  }
+  else {
+    const preview = matchedZones.slice(0, 30).join('\n');
+    const extra = matchedZones.length > 30 ? `\n...and ${matchedZones.length - 30} more` : '';
+
+    await message.reply(
+      `There are ${matchedZones.length} matches:\n\`\`\`\n${preview}${extra}\n\`\`\`\nPlease send \`.tzset\` followed by one of the time zones copied from the list.`
+    ).catch(console.log);
+  }
+}

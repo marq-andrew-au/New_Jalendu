@@ -9,5 +9,6 @@
   "self-expression-room": "The self expression room is where you may express yourself with your body in whatever ways you feel. Members may view others without their cameras on unlike in the other room. Other than for that, please apply the same etiquette as on the other room.",
   "cinema" : "The purpose of this room is to stream movies. Viewer's cameras are optional. Hopefully the movies streamed have some relevance to the topics of this server rather than being purely porn though sexual acts in the movie (or viewers) are not considered to be inappropriate.",
   "yoga-demonstration-room" : "The yoga demonstration room is for the practice of yoga by a member where other members can watch with or without their cameras on. It is considered to be a sfw room so please no sexual acts or nudity from viewers or yogis.",
-  "scheduled-room" : "This room is intended to be used for scheduled sessions or meeting."
+  "scheduled-room" : "This room is intended to be used for scheduled sessions or meeting.",
+  "make-your-own": "When you enter this room, the bot will create a temporary video room named {your display name}'s room and move you into it. The room will be deleted when the last person leaves it."
 }

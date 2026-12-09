@@ -4,20 +4,20 @@
     "perUser": true,
     "senders": {
       "679465390841135126": {
-        "count": 116,
+        "count": 124,
         "name": "marq_andrew",
-        "lasttime": "2026-12-07T03:30:13.083Z",
-        "successes": 44,
-        "remindertime": "2026-12-07T09:30:13.083Z",
+        "lasttime": "2026-12-08T07:06:22.700Z",
+        "successes": 48,
+        "remindertime": "2026-12-08T13:06:22.700Z",
         "reminded": true
       },
       "1226043516430323742": {
-        "count": 68,
+        "count": 70,
         "name": "antinous_30209",
-        "lasttime": "2026-12-06T02:19:43.720Z",
-        "remindertime": "2026-12-06T08:19:43.720Z",
+        "lasttime": "2026-12-07T23:44:02.683Z",
+        "remindertime": "2026-12-08T05:44:02.683Z",
         "reminded": true,
-        "successes": 26
+        "successes": 27
       }
     },
     "replies": {
@@ -37,17 +37,17 @@
         "success": false
       }
     },
-    "bumptime": "2026-12-07T03:30:13.083Z"
+    "bumptime": "2026-12-08T07:06:22.700Z"
   },
   "302050872383242240": {
     "botname": "DISBOARD",
     "perUser": false,
     "senders": {
       "679465390841135126": {
-        "count": 141,
+        "count": 151,
         "name": "marq_andrew",
-        "lasttime": "2026-12-07T03:30:10.514Z",
-        "successes": 111
+        "lasttime": "2026-12-08T02:13:40.742Z",
+        "successes": 121
       },
       "1226043516430323742": {
         "count": 10,
@@ -56,10 +56,10 @@
         "successes": 6
       },
       "1076964611242332271": {
-        "count": 10,
+        "count": 12,
         "name": "johncanon.",
-        "lasttime": "2026-12-06T17:47:16.371Z",
-        "successes": 8
+        "lasttime": "2026-12-07T13:22:33.825Z",
+        "successes": 10
       }
     },
     "replies": {
@@ -74,8 +74,8 @@
         "success": true
       }
     },
-    "bumptime": "2026-12-07T03:30:10.514Z",
-    "remindertime": "2026-12-07T05:30:10.514Z",
+    "bumptime": "2026-12-08T02:13:40.742Z",
+    "remindertime": "2026-12-08T04:13:40.742Z",
     "reminded": true
   }
 }

@@ -183,6 +183,8 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	writeFileSync('./data/timers.json', JSON.stringify(timers));
 
+	const guild = await client.guilds.fetch(ids.gayMenMeditating);
+
 	let downtime = (timers.bot_restart_time - timers.bot_heartbeat_time) / (1000);
 
 	const owner = client.users.cache.get(ids.members.owner)
@@ -250,6 +252,17 @@ client.once(Events.ClientReady, async (readyClient) => {
 	setInterval(function() {
 		maint.spamscan(client, false);
 	}, checkthe_interval);
+
+	// await client.application.commands.set([]);
+  // console.log('Cleared all global commands.');
+  // await guild.commands.set([]);
+  // console.log('Cleared all guild commands.');
+
+	const globalCommands = await client.application.commands.fetch();
+	console.log('Global commands:', globalCommands.map(c => `${c.name} (${c.id})`));
+
+	const guildCommands = await guild.commands.fetch();
+	console.log('Guild commands:', guildCommands.map(c => `${c.name} (${c.id})`));
 });
 
 
@@ -337,7 +350,6 @@ client.on('messageCreate', async message => {
 
 	if (message.channel?.id === ids.channels.botCommands){
 		await bumps.bumps(message);
-		await memberdb.tz(message);
 	}
 
 	if (message.author?.bot) return;
@@ -375,6 +387,9 @@ client.on('messageCreate', async message => {
 	if (dm){
 		if (message.content.startsWith('.qo')) {
 			qotd.qotd(message, moderator, admin);
+		}
+		else if (message.content.startsWith('.tzset')) {
+			memberdb.tzset(message);
 		}
 		else if (message.content.startsWith('#')) {
 			if (message.content.startsWith('#a')) {
@@ -516,9 +531,9 @@ client.on('messageCreate', async message => {
 			  .setDescription(warningDescription);
 
 			if (!warningMessage) {
-				await landing_zone.send({ embeds: [warningEmbed] }).catch(console.log);
+				//await landing_zone.send({ embeds: [warningEmbed] }).catch(console.log);
 			} else if (warningMessage.embeds[0]?.description !== warningDescription) {
-				await warningMessage.edit({ embeds: [warningEmbed] }).catch(console.log);
+				//await warningMessage.edit({ embeds: [warningEmbed] }).catch(console.log);
 			}
 		}
 		else if (message.content.startsWith('.spam')) {
@@ -614,6 +629,9 @@ client.on('messageCreate', async message => {
 		}
 
 		automod.data(message);
+	}
+	else if (message.content.startsWith('.tzset')) {
+		memberdb.tzset(message);
 	}
 	else if (message.content.startsWith('.test')) {
 		const result = automod.test(automod.msglc(message));
@@ -858,10 +876,10 @@ client.on('guildMemberAdd', async member => {
 			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.log);
     }
     else if (automod.badid(username) || automod.badid(displayName)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
-      await member.roles.remove(ids.roles.newcomer).catch(console.log);
-      await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.log);
-			await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.log);
+			//await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
+			//await member.roles.remove(ids.roles.newcomer).catch(console.log);
+			//await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.log);
+			//await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.log);
     }
     else {
 			const embed = new EmbedBuilder()
