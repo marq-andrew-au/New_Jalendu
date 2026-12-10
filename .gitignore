@@ -15,3 +15,17 @@ environment.json
 /data_test/
 
 .DS_Store
+
+# Live runtime database and state files
+db/
+data/aliases.json
+data/bumps.json
+data/lz_message_dump.txt
+data/memberdb.json
+data/qotd_activity.json
+data/qotd_scores.json
+data/qotds.json
+data/timers.json
+data/vcmon_sessions.json
+data/vcmon_usage.json
+data/data.json
