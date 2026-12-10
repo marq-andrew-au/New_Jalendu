@@ -48,7 +48,6 @@ module.exports.vlcPlaylist = async function() {
 
 
 module.exports.message = async function(message) {
-
   if (message?.author?.bot) return;
   if (!message?.content) return;
 
@@ -57,6 +56,11 @@ module.exports.message = async function(message) {
   const command = args.shift().toLowerCase();
 
   if (command !== prefix) return;
+
+  if (process.platform !== 'darwin') {
+    await message.reply('🎬 VLC integration is only available when running locally on macOS.');
+    return;
+  }
 
   await message.reply(await this.commands(args));
 }
@@ -190,9 +194,10 @@ module.exports.commands = async function(args) {
 
 
 module.exports.cinema = async function(member) {
-  const cinema = member.guild.channels.cache.get(ids.channels.cinema);
+  if (process.platform !== 'darwin') return;
 
-  if (!cinema.members.has(ids.members.antinous)) return;
+  const cinema = member.guild.channels.cache.get(ids.channels.cinema);
+  if (!cinema || !cinema.members.has(ids.members.antinous)) return;
 
   const memberIds = cinema.members.map(member => member.id);
 
@@ -203,5 +208,5 @@ module.exports.cinema = async function(member) {
     console.log(await this.commands(['resume']));
   }
 
-	console.log(`Connected (${memberIds.length}):`, memberIds.join(', '));
+  console.log(`Connected (${memberIds.length}):`, memberIds.join(', '));
 }
