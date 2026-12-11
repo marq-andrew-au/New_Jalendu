@@ -432,6 +432,53 @@ function buildStreakHistogramEmbed(memberData, activity, titleLabel = activity) 
 }
 
 
+async function timeZonesFrequency() {
+  const zones = {};
+
+  let set = 0;
+  let notset = 0;
+
+  for (const [id, member] of Object.entries(memberdb.memberdb)) {
+    if (member.bot) continue;
+    if (!member?.timeZone){
+      notset = notset + 1;
+    }
+    else {
+      zones[member.timeZone] = (zones[member.timeZone] ?? 0) + 1;
+      set = set + 1;
+    }
+  }
+
+  const sortedTimezones = Object.entries(zones).sort(
+    ([tzA, countA], [tzB, countB]) => countB - countA || tzA.localeCompare(tzB)
+  );
+
+  const maxTzLength = Math.max(...sortedTimezones.map(([tz]) => tz.length)) + 2;
+  const maxCountLength = Math.max(...sortedTimezones.map(([, count]) => String(count).length));
+
+  const rows = sortedTimezones.map(([tz, count]) => {
+    const paddedTz = tz.padEnd(maxTzLength, ' ');
+    const paddedCount = String(count).padStart(maxCountLength, ' ');
+    return `${paddedTz}${paddedCount}`;
+  });
+
+  const description = `\`\`\`\n${rows.join('\n')}\n\`\`\``;
+
+  const total = set + notset;
+  const notSetPercent = total > 0 ? Math.round((notset / total) * 100) : 0;
+
+  const embed = new EmbedBuilder()
+  .setTitle("Member's Time Zones")
+  .setDescription(description)
+  .setColor(0x5865F2)
+  .setFooter({
+    text: `${notSetPercent}% of time zones are not set.\nUse .tzset to check/set your time zone.`
+  });
+
+  return embed;
+}
+
+
 module.exports.vcstats = async function(client, restart) {
   let output;
 
@@ -553,6 +600,14 @@ module.exports.vcstats = async function(client, restart) {
     }
   }
 
+  const tzembed = await timeZonesFrequency();
+
+  if (restart || oldmessages.length < 6) {
+    await output.send({ embeds: [tzembed] }).catch(err => console.log(err));
+  } else {
+    await output.messages.edit(oldmessages[0], { content: '', embeds: [tzembed] }).catch(err => console.log(err));
+  }
+
   // const meditationEmbed = buildStreakHistogramEmbed(memberdb.memberdb, 'meditation', 'Meditation');
   //
   // if (restart || oldmessages.length < 6) {
@@ -560,6 +615,7 @@ module.exports.vcstats = async function(client, restart) {
   // } else {
   //   await output.messages.edit(oldmessages[0], { content: '', embeds: [meditationEmbed] }).catch(err => console.log(err));
   // }
+
 };
 
 
