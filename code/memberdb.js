@@ -284,7 +284,7 @@ module.exports.activity = function(client, member, activity) {
     }
   }
 
-  this.save();
+  await this.save();
 };
 
 /**
@@ -424,7 +424,7 @@ module.exports.checkExpiredStreaks = async function (client) {
   }
 
   if (changed) {
-    this.save();
+    await this.save();
   }
 };
 
@@ -516,7 +516,7 @@ module.exports.tzset = async function (message) {
     this.memberdb[targetUserId] ??= {};
     this.memberdb[targetUserId].timeZone = matchedZones[0];
     await message.reply(`Thank you. ${tzname} time zone is set to \`${matchedZones[0]}\``).catch(console.log);
-    this.save();
+    await this.save();
   }
   else {
     const preview = matchedZones.slice(0, 30).join('\n');
