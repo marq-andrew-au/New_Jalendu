@@ -189,7 +189,7 @@ module.exports.rolesfix = async function(member) {
 };
 
 
-module.exports.activity = function(client, member, activity) {
+module.exports.activity = async function(client, member, activity) {
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
   const sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
 
