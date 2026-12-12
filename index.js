@@ -251,6 +251,7 @@ client.once(Events.ClientReady, async (readyClient) => {
 
 	setInterval(function() {
 		maint.spamscan(client, false);
+		maint.updatetz(client);
 	}, checkthe_interval);
 
 	// await client.application.commands.set([]);

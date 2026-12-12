@@ -440,12 +440,11 @@ async function timeZonesFrequency() {
 
   for (const [id, member] of Object.entries(memberdb.memberdb)) {
     if (member.bot) continue;
-    if (!member?.timeZone){
-      notset = notset + 1;
-    }
-    else {
+    if (!member?.timeZone) {
+      notset++;
+    } else {
       zones[member.timeZone] = (zones[member.timeZone] ?? 0) + 1;
-      set = set + 1;
+      set++;
     }
   }
 
@@ -453,30 +452,78 @@ async function timeZonesFrequency() {
     ([tzA, countA], [tzB, countB]) => countB - countA || tzA.localeCompare(tzB)
   );
 
-  const maxTzLength = Math.max(...sortedTimezones.map(([tz]) => tz.length)) + 2;
-  const maxCountLength = Math.max(...sortedTimezones.map(([, count]) => String(count).length));
+  let description;
+  if (sortedTimezones.length === 0) {
+    description = '*No time zones have been set yet.*';
+  } else {
+    // Round down to the previous 5-minute mark (e.g., 10:18 -> 10:15)
+    const TEN_MINUTES_MS = 10 * 60 * 1000;
+    const roundedNow = new Date(Math.floor(Date.now() / TEN_MINUTES_MS) * TEN_MINUTES_MS);
 
-  const rows = sortedTimezones.map(([tz, count]) => {
-    const paddedTz = tz.padEnd(maxTzLength, ' ');
-    const paddedCount = String(count).padStart(maxCountLength, ' ');
-    return `${paddedTz}${paddedCount}`;
-  });
+    const formattedRows = sortedTimezones.map(([tz, count]) => {
+      let localTime = '--:--';
+      try {
+        localTime = new Intl.DateTimeFormat('en-GB', {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(roundedNow);
+      } catch {
+        // Fallback for invalid IANA strings
+      }
+      return { tz, localTime, count: String(count) };
+    });
 
-  const description = `\`\`\`\n${rows.join('\n')}\n\`\`\``;
+    const maxTzLength = Math.max(...formattedRows.map((r) => r.tz.length)) + 2;
+    const maxCountLength = Math.max(...formattedRows.map((r) => r.count.length));
+
+    const rows = formattedRows.map(({ tz, localTime, count }) => {
+      const paddedTz = tz.padEnd(maxTzLength, ' ');
+      const paddedCount = count.padStart(maxCountLength, ' ');
+      return `${paddedTz}${localTime}  ${paddedCount}`;
+    });
+
+    description = `\`\`\`\n${rows.join('\n')}\n\`\`\``;
+  }
 
   const total = set + notset;
   const notSetPercent = total > 0 ? Math.round((notset / total) * 100) : 0;
 
-  const embed = new EmbedBuilder()
-  .setTitle("Member's Time Zones")
-  .setDescription(description)
-  .setColor(0x5865F2)
-  .setFooter({
-    text: `${notSetPercent}% of time zones are not set.\nUse .tzset to check/set your time zone.`
-  });
-
-  return embed;
+  return new EmbedBuilder()
+    .setTitle("Members' Time Zones")
+    .setDescription(description)
+    .setColor(0x5865F2)
+    .setTimestamp()
+    .setFooter({
+      text: `${notSetPercent}% of members' time zones are not set.\nUse .tzset in a DM to @Jalendu or in #bot-commands to check/set.\n• Updated`
+    });
 }
+
+
+module.exports.updatetz = async function(client) {
+  const tzEmbed = await timeZonesFrequency();
+  const targetTitle = tzEmbed.data.title;
+  
+  const output = version === "prod"
+    ? client.channels.cache.get(ids.channels.serverStatistics)
+    : client.channels.cache.get(ids.channels.serverStatisticsTest);
+
+  if (!output) return;
+
+  const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
+
+  const tzMessage = fetched?.find(
+    msg => msg.author.id === client.user.id && msg.embeds?.[0]?.title === targetTitle
+  );
+
+  if (!tzMessage) {
+    await output.send({ embeds: [tzEmbed] }).catch(err => console.log(err));
+  } else {
+    await tzMessage.edit({ embeds: [tzEmbed] }).catch(err => console.log(err));
+  }
+};
+
 
 
 module.exports.vcstats = async function(client, restart) {
@@ -602,10 +649,10 @@ module.exports.vcstats = async function(client, restart) {
 
   const tzembed = await timeZonesFrequency();
 
-  if (restart || oldmessages.length < 6) {
+  if (restart || oldmessages.length <= limit + 1) {
     await output.send({ embeds: [tzembed] }).catch(err => console.log(err));
   } else {
-    await output.messages.edit(oldmessages[0], { content: '', embeds: [tzembed] }).catch(err => console.log(err));
+    await output.messages.edit(oldmessages[limit + 1], { content: '', embeds: [tzembed] }).catch(err => console.log(err));
   }
 
   // const meditationEmbed = buildStreakHistogramEmbed(memberdb.memberdb, 'meditation', 'Meditation');
