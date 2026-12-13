@@ -24,15 +24,6 @@ module.exports.load = function(version) {
   module.exports.memberdb = JSON.parse(fileContent, reviver);
   let end = new Date();
   console.log('memberdb loaded in ' + (end - start)/1000 + ' s');
-
-  const rawData = fs.readFileSync('./data/timeZones.json', 'utf8');
-  timeZones = JSON.parse(rawData);
-
-  for (const [i, tz] of timeZones.entries()) {
-    if(this.memberdb[tz.memberId]){
-      this.memberdb[tz.memberId].timeZone = tz.timeZone;
-    }
-  }
 };
 
 

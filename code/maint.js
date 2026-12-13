@@ -432,14 +432,17 @@ function buildStreakHistogramEmbed(memberData, activity, titleLabel = activity) 
 }
 
 
-async function timeZonesFrequency() {
+async function timeZonesFrequency(output) {
   const zones = {};
 
   let set = 0;
   let notset = 0;
 
+  await output.guild.members.fetch();
+
   for (const [id, member] of Object.entries(memberdb.memberdb)) {
     if (member.bot) continue;
+    if (!output.guild.members.cache.has(id)) continue;
     if (!member?.timeZone) {
       notset++;
     } else {
@@ -502,14 +505,14 @@ async function timeZonesFrequency() {
 
 
 module.exports.updatetz = async function(client) {
-  const tzEmbed = await timeZonesFrequency();
-  const targetTitle = tzEmbed.data.title;
-  
   const output = version === "prod"
     ? client.channels.cache.get(ids.channels.serverStatistics)
     : client.channels.cache.get(ids.channels.serverStatisticsTest);
 
   if (!output) return;
+
+  const tzEmbed = await timeZonesFrequency(output);
+  const targetTitle = tzEmbed.data.title;
 
   const fetched = await output.messages.fetch({ limit: 100 }).catch(err => console.log(err));
 
@@ -647,7 +650,7 @@ module.exports.vcstats = async function(client, restart) {
     }
   }
 
-  const tzembed = await timeZonesFrequency();
+  const tzembed = await timeZonesFrequency(output);
 
   if (restart || oldmessages.length <= limit + 1) {
     await output.send({ embeds: [tzembed] }).catch(err => console.log(err));
