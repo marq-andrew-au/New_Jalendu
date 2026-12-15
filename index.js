@@ -386,11 +386,20 @@ client.on('messageCreate', async message => {
   	?? await client.users.fetch(ids.members.owner).catch(() => null);
 
 	if (dm){
-		if (message.content.startsWith('.qo')) {
+		if (mem?.roles.cache.has(ids.roles.newcomer)){
+			const automodResult = await automod.automod(message);
+			if (automodResult.type === "none" || (automodResult.type === "verify" && automodResult.selfie === "required")){
+				message.reply("I am a bot and I was unable to verify you automatically. Please send your message to a real person moderator.").catch(err => console.log(err));
+			}
+		}
+		else if (message.content.startsWith('.qo')) {
 			qotd.qotd(message, moderator, admin);
 		}
 		else if (message.content.startsWith('.tzset')) {
 			memberdb.tzset(message);
+		}
+		else if (message.content.startsWith('.datacheck')) {
+			automod.datacheck(message);
 		}
 		else if (message.content.startsWith('#')) {
 			if (message.content.startsWith('#a')) {

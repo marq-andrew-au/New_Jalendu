@@ -47,10 +47,5 @@ async function syncUpdatedJsonFiles(srcDir, destDir, force) {
   }
 }
 
-
-syncUpdatedJsonFiles('../New_Jalendu/db', './db', false);
-syncUpdatedJsonFiles('../New_Jalendu/data', './data', false);
-
-
-
-
+syncUpdatedJsonFiles('../staging/db', './db', false);
+syncUpdatedJsonFiles('../staging/data', './data', false);

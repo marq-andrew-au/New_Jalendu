@@ -438,8 +438,6 @@ async function timeZonesFrequency(output) {
   let set = 0;
   let notset = 0;
 
-  await output.guild.members.fetch();
-
   for (const [id, member] of Object.entries(memberdb.memberdb)) {
     if (member.bot) continue;
     if (!output.guild.members.cache.has(id)) continue;
@@ -459,7 +457,6 @@ async function timeZonesFrequency(output) {
   if (sortedTimezones.length === 0) {
     description = '*No time zones have been set yet.*';
   } else {
-    // Round down to the previous 5-minute mark (e.g., 10:18 -> 10:15)
     const TEN_MINUTES_MS = 10 * 60 * 1000;
     const roundedNow = new Date(Math.floor(Date.now() / TEN_MINUTES_MS) * TEN_MINUTES_MS);
 
@@ -528,7 +525,6 @@ module.exports.updatetz = async function(client) {
 };
 
 
-
 module.exports.vcstats = async function(client, restart) {
   let output;
 
@@ -559,10 +555,14 @@ module.exports.vcstats = async function(client, restart) {
   let gtotal = 0;
   let gmax = 0;
 
+  const excludeChannels = ["make-your-own", "marq's Room"];
+
   for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
     const cinemaCutoff = new Date('2027-11-01T00:00:00Z').getTime();
 
     if (channelId === ids.channels.cinema && Date.now() < cinemaCutoff) continue;
+
+    if(excludeChannels.includes(vc.name)) continue;
 
     const totals = {
       name: vc.name,
@@ -942,10 +942,17 @@ module.exports.eventSpam = async function (client) {
 
       // 2. Attempt to time out the member
       try {
-        const member = await event.guild.members.fetch(event.creatorId);
-        await member.timeout(60 * 60 * 1000, 'Attempted to include a server invitation in an event.');
+        const member =
+          event.guild.members.cache.get(event.creatorId) ??
+          (await event.guild.members.fetch(event.creatorId));
+        await member.timeout(
+          60 * 60 * 1000,
+          'Attempted to include a server invitation in an event.'
+        );
       } catch (timeoutError) {
-        console.log(`Could not time out user ${event.creatorId}:\n ${timeoutError.message}`);
+        console.log(
+          `Could not time out user ${event.creatorId}:\n ${timeoutError.message}`
+        );
       }
 
       // 3. Log the action
@@ -965,6 +972,8 @@ module.exports.eventSpam = async function (client) {
   }
 };
 
+
+const toLimit = 7 * 24 * 60 * 60 * 1000;
 
 module.exports.spamscan = async function(client, force) {
 
@@ -1006,7 +1015,7 @@ module.exports.spamscan = async function(client, force) {
 
           console.log(`Checking ${channel.name}`);
 
-          const messages = await channel.messages.fetch({ limit: 10 });
+          const messages = await channel.messages.fetch({ limit: 12 });
 
           for (const [messageid, message] of messages) {
 
@@ -1022,10 +1031,11 @@ module.exports.spamscan = async function(client, force) {
                 for (const inviteLink of matches) {
                   const isSpam = spamInvites.some(spam => spam.inviteLink === inviteLink);
                   if (isSpam) {
+                    let messageAge = Date.now() - message.createdTimestamp;
 										console.log(`Invitation spam message detected and deleted in ${channel.name}.`);
                     await message.delete().catch(err => console.log("Failed to delete invitation spam: " + err));
 
-                    if (message.member && !message.member.isCommunicationDisabled()) {
+                    if (message.member && !message.member.isCommunicationDisabled() && messageAge < toLimit) {
                       message.member
                         .timeout(60 * 60 * 1000, 'Posted known scam/spam material.')
                         .catch(err => console.log('Failed to timeout member:' + err));
@@ -1061,10 +1071,11 @@ module.exports.spamscan = async function(client, force) {
                   const isSpamImage = potentialMatches.some(spam => spam.imageHash === imageHash);
 
                   if (isSpamImage && imageHash !== null) {
+                    let messageAge = Date.now() - message.createdTimestamp;
 										console.log(`Image spam message detected and deleted in ${channel.name}.`);
                     await message.delete().catch(err => console.log("Failed to delete image spam: " + err));
 
-                    if (message.member && !message.member.isCommunicationDisabled()) {
+                    if (message.member && !message.member.isCommunicationDisabled() && messageAge < toLimit) {
                       message.member
                         .timeout(60 * 60 * 1000, 'Posted known scam/spam material.')
                         .catch(err => console.log('Failed to timeout member:' + err));

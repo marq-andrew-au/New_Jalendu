@@ -3,6 +3,8 @@ let { version } = require('../environment.json');
 
 let { ids } = require('../config.json');
 
+const { GatewayRateLimitError } = require('discord.js');
+
 const fs = require('fs');
 
 const db = require('../code/text_database.js');
@@ -44,54 +46,75 @@ module.exports.save = function(){
 }
 
 
-const twoMonthsAgo = new Date();
-twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-module.exports.fullload = async function(client){
-  let start = new Date();
-  console.log(`Member DB full load running.`)
+async function fetchAllMembersSafely(guild, retries = 2) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await guild.members.fetch({ time: 300_000 });
+    } catch (err) {
+      if (err instanceof GatewayRateLimitError && attempt < retries) {
+        const waitMs = Math.ceil((err.data.retry_after + 0.5) * 1000);
+        console.warn(`Member fetch rate-limited; retrying in ${waitMs}ms...`);
+        await sleep(waitMs);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
 
-  const guild = client.guilds.cache.get(ids.gayMenMeditating);
-  const members = await guild.members.fetch();
-  const total = members.size;
-  let current = 0;
-  const width = 30;
+module.exports.fullload = async function (client) {
+  const start = Date.now();
+  console.log('Member DB full load running.');
 
-  for (const [id, member] of members) {
+  const guild =
+    client.guilds.cache.get(ids.gayMenMeditating) ??
+    (await client.guilds.fetch(ids.gayMenMeditating));
+
+  let members;
+  try {
+    members = await fetchAllMembersSafely(guild);
+  } catch (err) {
+    console.error('Member DB full load aborted (fetch failed):', err);
+    return;
+  }
+
+  // Guard: never prune DB records if Discord returned an incomplete member list
+  if (members.size < guild.memberCount * 0.95) {
+    console.warn(
+      `Skipping prune: fetched ${members.size}/${guild.memberCount} members.`
+    );
+    return;
+  }
+
+  for (const [, member] of members) {
     try {
       await this.memdbset(member);
     } catch (err) {
       console.log('\n', err);
     }
-
-    current++;
-
-    const filled = Math.round((current / total) * width);
-    const bar = '█'.repeat(filled) + '-'.repeat(width - filled);
-    const percent = Math.round((current / total) * 100);
-
-    //process.stdout.write(`\r[${bar}] ${percent}% (${current}/${total})`);
   }
 
+  const twoMonthsAgo = Date.now() - 60 * 24 * 60 * 60 * 1000;
+
   for (const [id, member] of Object.entries(this.memberdb)) {
-    if(!members.has(id) && !member.bot){
-      if(Object.hasOwn(member, 'lastactivitytime')){
-        if(member.lastactivitytime < twoMonthsAgo){
+    if (!members.has(id) && !member.bot) {
+      if (Object.hasOwn(member, 'verified') && !member.verified) {
+        delete this.memberdb[id];
+      } else if (Object.hasOwn(member, 'lastactivitytime')) {
+        if (member.lastactivitytime < twoMonthsAgo) {
           delete this.memberdb[id];
         }
-      }
-      else {
+      } else {
         delete this.memberdb[id];
       }
     }
   }
 
-  let end = new Date();
-
-  console.log('Member DB full load ran in ' + (end - start)/1000 + ' s');
-
+  console.log(`Member DB full load ran in ${(Date.now() - start) / 1000} s`);
   await this.save();
-}
+};
 
 
 module.exports.memdbset = async function(member){
@@ -157,6 +180,8 @@ module.exports.rolesfix = async function(member) {
       this.memberdb[member.id].agerole = 'Not Set';
       this.memberdb[member.id].ageroletime = new Date();
     }
+
+    this.memberdb[member.id].verified = true;
   } else {
     const rolesToRemove = [ids.roles.age18, ids.roles.age1417].filter(id => currentRoles.has(id));
     const needsNewcomer = !currentRoles.has(ids.roles.newcomerMuted) && !currentRoles.has(ids.roles.newcomer);
@@ -174,6 +199,7 @@ module.exports.rolesfix = async function(member) {
 
     this.memberdb[member.id].agerole = 'Not Set';
     this.memberdb[member.id].ageroletime = new Date();
+    this.memberdb[member.id].verified ??= false; //false only if it isn't set
   }
 
   return true;

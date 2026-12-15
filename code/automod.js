@@ -28,15 +28,6 @@ function reviver(key, value) {
   return value;
 }
 
-module.exports.data = {
-  verify: [],
-  homophobic: [],
-  racist: [],
-  profane: [],
-  except: [],
-  banned: [],
-  badids: []
-}
 
 async function delmsg(message) {
   if (!message) return;
@@ -54,6 +45,24 @@ module.exports.violators = {};
 module.exports.setup = function() {
   var fileContent = fs.readFileSync('./data/data.json');
   data = JSON.parse(fileContent);
+  data.spam ??= ["telegram"];
+
+  const xspam = ["cp group","cp link","group seller","mega link","rape and cp",
+    "telegram","young boy link","young girl link","zangi"];
+
+  const xspamSet = new Set(xspam);
+  const spamSet = new Set(data.spam);
+
+  for (let i = data.profane.length - 1; i >= 0; i--) {
+    const word = data.profane[i];
+    if (xspamSet.has(word)) {
+      if (!spamSet.has(word)) {
+        data.spam.push(word);
+        spamSet.add(word);
+      }
+      data.profane.splice(i, 1);
+    }
+  }
 }
 
 
@@ -201,6 +210,16 @@ module.exports.test = function(msglc) {
       if (!this.except(msglc.normal, data.profane[i])) {
         result.type = 'profanity';
         result.rule = data.profane[i];
+        return result;
+      }
+    }
+  }
+
+  for (let i = 0; i < data.spam.length; i++) {
+    if (msglc.normal.includes(data.spam[i])) {
+      if (!this.except(msglc.normal, data.spam[i])) {
+        result.type = 'spam';
+        result.rule = data.spam[i];
         return result;
       }
     }
@@ -661,6 +680,7 @@ module.exports.datacheck = function(message) {
   result = `\n${result}` + check('homophobic', message);
   result = `\n${result}` + check('racist', message);
   result = `\n${result}` + check('profane', message);
+  result = `\n${result}` + check('spam', message);
 }
 
 
