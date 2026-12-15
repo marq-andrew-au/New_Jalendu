@@ -555,7 +555,7 @@ module.exports.vcstats = async function(client, restart) {
   let gtotal = 0;
   let gmax = 0;
 
-  const excludeChannels = ["make-your-own", "marq's Room"];
+  const excludeChannels = ["make-your-own", "marq's Room", "test"];
 
   for (const [channelId, vc] of Object.entries(db.db.vcmon_usage)) {
     const cinemaCutoff = new Date('2027-11-01T00:00:00Z').getTime();

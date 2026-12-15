@@ -3,7 +3,7 @@ let { version } = require('../environment.json');
 
 let { ids } = require('../config.json');
 
-const { GatewayRateLimitError } = require('discord.js');
+const { AttachmentBuilder, GatewayRateLimitError } = require('discord.js');
 
 const fs = require('fs');
 
@@ -544,3 +544,19 @@ module.exports.tzset = async function (message) {
     ).catch(console.log);
   }
 }
+
+
+module.exports.mydata = async function (message) {
+  const targetId = message.author.id;
+  const mydata = (this.memberdb[targetId] ??= {});
+  const json = JSON.stringify(mydata, null, 2);
+
+  if (json.length <= 1980) {
+    return message.reply(`\`\`\`json\n${json}\n\`\`\``);
+  }
+
+  const file = new AttachmentBuilder(Buffer.from(json, 'utf8'), {
+    name: `${targetId}-data.json`,
+  });
+  return message.reply({ files: [file] });
+};

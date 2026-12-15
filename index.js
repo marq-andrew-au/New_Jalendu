@@ -401,6 +401,9 @@ client.on('messageCreate', async message => {
 		else if (message.content.startsWith('.datacheck')) {
 			automod.datacheck(message);
 		}
+		else if (message.content.startsWith('.mydata')) {
+			memberdb.mydata(message);
+		}
 		else if (message.content.startsWith('#')) {
 			if (message.content.startsWith('#a')) {
 				anon(client,message,ids.channels.anonymousMessages);
