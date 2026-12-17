@@ -71,15 +71,15 @@ const client = new Client({
 		Partials.Reaction,
 	],
 	rest: {
-    timeout: 15_000, // Aborts any stuck REST request after 15 seconds
-    agent: new Agent({
-      connections: 100,
-      keepAliveTimeout: 10_000,
-      connect: {
-        timeout: 10_000, // Fails fast if the initial connection hangs
-      },
-    }),
-  },
+	  timeout: 30_000, // Gives headroom for large file uploads while still catching stuck requests
+	  agent: new Agent({
+	    connections: 100,
+	    keepAliveTimeout: 10_000,
+	    connect: {
+	      timeout: 10_000,
+	    },
+	  }),
+	},
 });
 
 

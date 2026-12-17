@@ -3,11 +3,10 @@ const fsPromises = require('node:fs/promises');
 const path = require('node:path');
 
 let { version } = require('../environment.json');
-
 const { ids } = require('../config.json');
 
 const bumpsPath = path.join(__dirname, '..', 'data', 'bumps.json');
-const ACTIVE_BUMPER_DAYS = 14;
+const ACTIVE_BUMPER_DAYS = 7;
 
 let bumps = {};
 let saveQueue = Promise.resolve();
@@ -209,16 +208,54 @@ async function trackBumps(message) {
   await save();
 }
 
-function getActiveMentions(senders = {}) {
+function isBumperActive(senderData) {
   const cutoff = Date.now() - ACTIVE_BUMPER_DAYS * 24 * 60 * 60 * 1000;
-  const entries = Object.entries(senders);
+  return senderData?.lasttime instanceof Date && senderData.lasttime.getTime() >= cutoff;
+}
 
-  const active = entries.filter(
-    ([, data]) => data.lasttime instanceof Date && data.lasttime.getTime() >= cutoff
-  );
+function getActiveMentions(senders = {}) {
+  return Object.entries(senders)
+    .filter(([, data]) => isBumperActive(data))
+    .map(([id]) => `<@${id}>`)
+    .join(' ');
+}
 
-  const targets = active.length > 0 ? active : entries;
-  return targets.map(([id]) => `<@${id}>`).join(' ');
+async function pruneDepartedMembers(guild) {
+  let removedAny = false;
+  const memberStatus = new Map();
+
+  for (const bot of Object.values(bumps)) {
+    if (!bot.senders) continue;
+
+    for (const senderId of Object.keys(bot.senders)) {
+      if (!memberStatus.has(senderId)) {
+        if (guild.members.cache.has(senderId)) {
+          memberStatus.set(senderId, true);
+        } else {
+          try {
+            await guild.members.fetch(senderId);
+            memberStatus.set(senderId, true);
+          } catch (err) {
+            // Discord API error 10007 = Unknown Member (left/kicked/banned)
+            if (err.code === 10007) {
+              memberStatus.set(senderId, false);
+            } else {
+              console.warn(`Could not verify member ${senderId}:`, err.message);
+              memberStatus.set(senderId, true); // Keep on transient API errors
+            }
+          }
+        }
+      }
+
+      if (!memberStatus.get(senderId)) {
+        console.log(`Removing departed member ${bot.senders[senderId]?.name ?? senderId} (${senderId}) from ${bot.botname} bumps.`);
+        delete bot.senders[senderId];
+        removedAny = true;
+      }
+    }
+  }
+
+  return removedAny;
 }
 
 async function remind(client) {
@@ -227,28 +264,38 @@ async function remind(client) {
   const now = new Date();
 
   let botCommandsId = ids.channels.botCommands;
-
   if (version === 'test') {
     botCommandsId = ids.channels.test_systemMessages;
   }
 
   try {
+    botCommands = client.channels.cache.get(botCommandsId)
+      ?? await client.channels.fetch(botCommandsId);
+
+    // Clean up users who are no longer in the server before sending reminders
+    if (botCommands?.guild) {
+      const pruned = await pruneDepartedMembers(botCommands.guild);
+      if (pruned) shouldSave = true;
+    }
+
     for (const bot of Object.values(bumps)) {
       if (bot.perUser) {
         for (const [senderid, sender] of Object.entries(bot.senders || {})) {
           if (!sender.reminded && sender.remindertime instanceof Date && now > sender.remindertime) {
-            botCommands ??= client.channels.cache.get(botCommandsId)
-              ?? await client.channels.fetch(botCommandsId);
-            await botCommands.send(`Reminder to /bump ${bot.botname}: <@${senderid}>`);
+            if (isBumperActive(sender)) {
+              await botCommands.send(`Reminder to /bump ${bot.botname}: <@${senderid}>`);
+            }
             sender.reminded = true;
             shouldSave = true;
           }
         }
       } else if (!bot.reminded && bot.remindertime instanceof Date && now > bot.remindertime) {
-        botCommands ??= client.channels.cache.get(botCommandsId)
-          ?? await client.channels.fetch(botCommandsId);
         const mentions = getActiveMentions(bot.senders);
-        await botCommands.send(`Reminder to /bump ${bot.botname}: ${mentions}`.trim());
+        const prompt = mentions
+          ? `Reminder to /bump ${bot.botname}: ${mentions}`
+          : `Reminder to /bump ${bot.botname}!`;
+
+        await botCommands.send(prompt);
         bot.reminded = true;
         shouldSave = true;
       }
