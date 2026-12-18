@@ -206,11 +206,13 @@ module.exports.rolesfix = async function(member) {
 };
 
 
+const HOUR_MS = 60 * 60 * 1000;
+const STREAK_GRACE_HOURS = 1; // Sessions up to 1:00 AM count toward the previous calendar day
+
 module.exports.activity = async function(client, member, activity) {
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
   const sitting_times = client.channels.cache.get(ids.channels.sittingTimesNotifications);
 
-  const HOUR_MS = 60 * 60 * 1000;
   const MIN_INCREMENT_GAP = 12 * HOUR_MS; // At least 12h between streak increments
   const MAX_STREAK_GAP = 48 * HOUR_MS;    // Reset only after 48h+ of inactivity
 
@@ -255,6 +257,7 @@ module.exports.activity = async function(client, member, activity) {
   let shouldNotify = false;
 
   // 1. Brand-new user / first time doing this activity
+  // 1. Brand-new user / first time doing this activity
   if (!prevIncrementMs || !userRecord[streakKey]) {
     userRecord[streakKey] = 1;
     userRecord[lastIncrementKey] = now;
@@ -266,22 +269,35 @@ module.exports.activity = async function(client, member, activity) {
     const botRestartMs = db?.db?.bot_restart_time ? new Date(db.db.bot_restart_time).getTime() : 0;
     const botRestartedRecently = botRestartMs > 0 && (nowMs - botRestartMs) <= MAX_STREAK_GAP;
 
-    if (timeSinceLastActivity > MAX_STREAK_GAP) {
+    // Use local calendar day (with late-night grace hours) if user has a valid timeZone
+    const todayStr = getLocalDateStr(nowMs, userRecord.timeZone, STREAK_GRACE_HOURS);
+    const lastIncStr = getLocalDateStr(prevIncrementMs, userRecord.timeZone, STREAK_GRACE_HOURS);
+    const localDeadlineMs = (userRecord.timeZone && prevActivityMs)
+      ? getLocalStreakDeadlineMs(prevActivityMs, userRecord.timeZone, STREAK_GRACE_HOURS)
+      : null;
+
+
+    const isExpired = localDeadlineMs
+      ? nowMs > localDeadlineMs
+      : timeSinceLastActivity > MAX_STREAK_GAP;
+
+    const isNewDay = (todayStr && lastIncStr)
+      ? todayStr !== lastIncStr
+      : timeSinceLastIncrement >= MIN_INCREMENT_GAP;
+
+    if (isExpired) {
       if (botRestartedRecently) {
-        // Don't reset if the bot restarted recently; keep streak alive and reset the increment timer
         userRecord[lastIncrementKey] = now;
       } else {
-        // Inactive for more than 48 hours -> Reset streak
         userRecord[streakKey] = 1;
         userRecord[lastIncrementKey] = now;
       }
-    } else if (timeSinceLastIncrement >= MIN_INCREMENT_GAP) {
-      // Active within 48h, and at least 12h have passed since last streak point -> Increment
+    } else if (isNewDay) {
       userRecord[streakKey] += 1;
       userRecord[lastIncrementKey] = now;
       shouldNotify = true;
     }
-    // Else: active again within the same 12h window -> maintain current streak & lastIncrementKey
+    // Else: same local calendar day (or within 12h fallback) -> maintain streak & lastIncrementKey
   }
 
   // Keep legacy current_<activity>_day updated just in case other modules read it
@@ -293,8 +309,14 @@ module.exports.activity = async function(client, member, activity) {
     && (activity === "meditation" || activity === "yoga")) {
 
     if (member.roles.cache.has(ids.roles.practiceProgressDms)) {
-      member.send(`You have practiced ${activity} here for ${userRecord[streakKey]} consecutive days.`).catch(console.log);
-    }
+      const tzNudge = userRecord.timeZone
+        ? ''
+        : '\n*(Tip: Set your time zone using `.tzset` so your daily streaks match your local midnight!)*';
+
+      member.send(
+        `You have practiced ${activity} here for ${userRecord[streakKey]} consecutive days.${tzNudge}`
+        ).catch(console.log);
+     }
 
     if (member.roles.cache.has(ids.roles.practiceProgressPings) && sitting_times) {
       sitting_times.send(`<@${member.id}> has practiced ${activity} here for ${userRecord[streakKey]} consecutive days.`).catch(console.log);
@@ -304,6 +326,27 @@ module.exports.activity = async function(client, member, activity) {
   await this.save();
 };
 
+
+/**
+ * Helper: Returns 'YYYY-MM-DD' for a timestamp in the given IANA timeZone,
+ * shifted backward by `streak grace Hours` so late-night sessions (e.g., 1:00 AM)
+ * still count as the previous day.
+ */
+function getLocalDateStr(ms, timeZone, graceHours = 0) {
+  if (!timeZone) return null;
+  try {
+    const shiftedMs = ms - graceHours * HOUR_MS;
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(shiftedMs)); // e.g., "2026-12-18"
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Helper: Given a timestamp and an IANA timeZone (e.g. 'America/New_York'),
  * returns the exact UTC timestamp (in ms) when the NEXT calendar day ends
@@ -311,20 +354,22 @@ module.exports.activity = async function(client, member, activity) {
  */
 function getLocalStreakDeadlineMs(lastMs, timeZone, graceHours = 0) {
   try {
-    // 1. Get the YYYY-MM-DD calendar date of `lastMs` in the user's time zone
+    // Shift backward by graceHours so late-night sessions (e.g., 12:30 AM) anchor to the previous day
+    const effectiveLastMs = lastMs - graceHours * HOUR_MS;
+
+    // 1. Get the YYYY-MM-DD calendar date of `effectiveLastMs` in the user's time zone
     const dateParts = new Intl.DateTimeFormat('en-CA', {
       timeZone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).formatToParts(new Date(lastMs));
+    }).formatToParts(new Date(effectiveLastMs));
 
     const year = Number(dateParts.find((p) => p.type === 'year').value);
     const month = Number(dateParts.find((p) => p.type === 'month').value);
     const day = Number(dateParts.find((p) => p.type === 'day').value);
 
     // 2. The deadline is midnight at the end of the NEXT day (day + 2 at 00:00 + graceHours)
-    // Start with a UTC guess for that target midnight
     const targetUtcGuess = Date.UTC(year, month - 1, day + 2, graceHours, 0, 0);
 
     // 3. Measure the user's local offset at that target time (automatically handles DST!)
@@ -358,10 +403,8 @@ function getLocalStreakDeadlineMs(lastMs, timeZone, graceHours = 0) {
 
 
 module.exports.checkExpiredStreaks = async function (client) {
-  const HOUR_MS = 60 * 60 * 1000;
   const REMINDER_LEAD_MS = 12 * HOUR_MS; // Warn 12 hours before expiration
   const FALLBACK_MAX_GAP = 48 * HOUR_MS; // Fallback for users without a timeZone
-  const GRACE_HOURS = 0;                 // Change to 2 if you want a 2-hour post-midnight grace period
   const nowMs = Date.now();
 
   const guild = client.guilds.cache.get(ids.gayMenMeditating);
@@ -396,7 +439,7 @@ module.exports.checkExpiredStreaks = async function (client) {
 
       // Determine exact deadline: local end-of-next-day if timeZone is set, otherwise 48h rolling window
       const localDeadlineMs = userRecord.timeZone
-        ? getLocalStreakDeadlineMs(lastMs, userRecord.timeZone, GRACE_HOURS)
+        ? getLocalStreakDeadlineMs(lastMs, userRecord.timeZone, STREAK_GRACE_HOURS)
         : null;
 
       const deadlineMs = localDeadlineMs ?? (lastMs + FALLBACK_MAX_GAP);
