@@ -723,6 +723,11 @@ client.on('messageCreate', async message => {
 		if (message) message.delete().catch(err => console.log(err));
 	}
 
+	const TWENTY_EIGHT_DAYS_MS = 28 * 24 * 60 * 60 * 1000;
+
+	const joinedRecently = message.member.joinedTimestamp !== null &&
+		Date.now() - message.member.joinedTimestamp < TWENTY_EIGHT_DAYS_MS;
+
 	if(message.channel.id === ids.channels.landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.verified)) return;
 		console.log(JSON.stringify(await automod.automod(message),null,2));
@@ -730,6 +735,17 @@ client.on('messageCreate', async message => {
 	else if (message.channel.id === ids.channels.test_landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
+	}
+	else if (joinedRecently && owner) {
+	  const automodResult = await automod.test(await automod.msglc(message));
+	  const ok = ['none', 'verify'];
+
+	  if (!ok.includes(automodResult.type)) {
+	    const report =
+	      `Recently joined member <@${message.author.id}> sent a message classified as ` +
+				`${automodResult.type} to <#${message.channel.id}>:\n>>> ${message.content}<<<`;
+	    owner.send(report).catch(err => console.log(err));
+	  }
 	}
 
 	maint.spamcheck(message);

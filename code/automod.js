@@ -109,7 +109,7 @@ module.exports.badid = function(text) {
 }
 
 
-module.exports.msglc = function(message) {
+module.exports.msglc = async function(message) {
 
   const msglc = new Object;
 
@@ -138,7 +138,7 @@ module.exports.msglc = function(message) {
   return msglc;
 }
 
-module.exports.except = function(string, rule) {
+module.exports.except = async function(string, rule) {
   const words = string.split(' ');
 
   let exception;
@@ -161,7 +161,7 @@ module.exports.except = function(string, rule) {
 }
 
 
-module.exports.test = function(msglc) {
+module.exports.test = async function(msglc) {
 
   result = new Object();
 
@@ -537,7 +537,7 @@ module.exports.automod = async function(message, test = false) {
     return {type:badContentType, rule:"none", selfie:"not-required"};
   }
 
-  const automodResult = this.test(this.msglc(message));
+  const automodResult = await this.test(await this.msglc(message));
 
   if ((Date.now() - message.author.createdAt) / (24 * 60 * 60 * 1000) < 30) {
     automodResult.selfie = "required"
