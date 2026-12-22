@@ -144,6 +144,8 @@ const bumps = require('./code/bumps.js');
 
 const makeYourOwn = require('./code/makeYourOwn.js');
 
+const jalendu = require('./code/jalendu.js');
+
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -203,6 +205,9 @@ client.once(Events.ClientReady, async (readyClient) => {
 	});
 
 	client.user.setStatus('online');
+
+	// const response = await jalendu.aiResponse('hello!');
+	// console.log(response);
 
 	await makeYourOwn.cleanup(client);
 
@@ -729,16 +734,17 @@ client.on('messageCreate', async message => {
 
 	if(message.channel.id === ids.channels.landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.verified)) return;
+		jalendu.setTZ(message, false);
 		console.log(JSON.stringify(await automod.automod(message),null,2));
 	}
 	else if (message.channel.id === ids.channels.test_landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;
+		jalendu.setTZ(message);
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
 	else if (joinedRecently) {
 	  const automodResult = await automod.test(await automod.msglc(message));
 	  const ok = ['none', 'verify'];
-
 
 	  if (!ok.includes(automodResult.type)) {
 	    const report =
@@ -746,6 +752,13 @@ client.on('messageCreate', async message => {
 				`${automodResult.type} to <#${message.channel.id}>:\n>>> ${message.content}<<<`;
 			owner?.send(report).catch(err => console.log(err));
 	  }
+	}
+
+	if (message.channel.id === ids.channels.memberShortBios){
+		jalendu.setTZ(message);
+	}
+	else {
+		jalendu.setTZ(message,false);
 	}
 
 	maint.spamcheck(message);

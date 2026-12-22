@@ -2,6 +2,7 @@
   "token": "YOUR_SECRET_HERE",
   "testtoken": "YOUR_SECRET_HERE",
   "vlcpw": "YOUR_SECRET_HERE",
+  "geminiAPIKey": "YOUR_SECRET_HERE",
   "ids": {
     "gayMenMeditating": "827888294100074516",
     "members": {
@@ -70,6 +71,7 @@
       "scheduledRoom": "827993501920657479",
       "selfExpressionRoom": "1403499160514334872",
       "memberIntroductions": "833559519611060244",
+      "memberShortBios": "879581907619307521",
       "botCommands": "834013095805452318",
       "makeYourOwn": "1578674038866321529",
       "adultTempChannels": "1578678762453733456"
