@@ -614,15 +614,16 @@ client.on('messageCreate', async message => {
 					}
 					av.update = new Date();
 
-					i = db.db.autoverify.findIndex(xav => xav.userid === user.id);
+					const i = db.db.autoverify.findIndex(xav => xav.userid === user.id);
 
-					if(i > -1){
-						db.db.autoverify.splice(i, 1, av);
-					}
-					else {
-				    db.db.autoverify.push(av);
+					if (i > -1) {
+					  db.db.autoverify[i] = av;
+					} else {
+					  db.db.autoverify.push(av);
 					}
 				  db.save = true;
+
+					console.log(JSON.stringify(db.db.autoverify,null,2));
         } catch (error) {
 					dismsg(message,'usage: .verify @member|@user [@agerole]')
         }
@@ -630,8 +631,6 @@ client.on('messageCreate', async message => {
 				dismsg(message,'usage: .verify @member|@user [@agerole]')
       }
 		}
-
-		console.log(JSON.stringify(db.db.autoverify,null,2));
 
 		if (message) message.delete().catch(err => console.log(err));
 	}
@@ -736,15 +735,16 @@ client.on('messageCreate', async message => {
 		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
-	else if (joinedRecently && owner) {
+	else if (joinedRecently) {
 	  const automodResult = await automod.test(await automod.msglc(message));
 	  const ok = ['none', 'verify'];
+
 
 	  if (!ok.includes(automodResult.type)) {
 	    const report =
 	      `Recently joined member <@${message.author.id}> sent a message classified as ` +
 				`${automodResult.type} to <#${message.channel.id}>:\n>>> ${message.content}<<<`;
-	    owner.send(report).catch(err => console.log(err));
+			owner?.send(report).catch(err => console.log(err));
 	  }
 	}
 
