@@ -755,7 +755,7 @@ client.on('messageCreate', async message => {
 	}
 
 	if (message.channel.id === ids.channels.memberShortBios){
-		jalendu.setTZ(message);
+		jalendu.setTZ(message,false);
 	}
 	else {
 		jalendu.setTZ(message,false);
