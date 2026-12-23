@@ -141,14 +141,14 @@ async function evaluateNewcomerIntro(messageText, username = '') {
           `Evaluate this newcomer introduction posted in #landing-zone.\n` +
           `Author username/display name: "${username}"\n` +
           `Message:\n"""${messageText}"""`,
-        config: {
-          systemInstruction:
+          config: {
+            systemInstruction:
             'You are a strict, safety-first moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
             'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
             'Evaluate the message carefully:\n' +
             '- "verify": True ONLY if the person sounds sincere, safe, non-abusive, and shows genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Reject (verify=false) pure hookup/NSFW solicitation with zero interest in meditation/yoga, one-word greetings ("hi", "hello"), or evasive answers.\n' +
-            '- "action": Must be "verify" (high confidence >= 90 that they are a safe, genuine fit), "reject" (contains hate speech, slurs, harassment, or coded spam/seller/CSAM/telegram/mega solicitation), or "review" (unclear, incomplete, or borderline—needs a human moderator).\n' +
-            '- "riskScore": 0 (completely benign) to 100 (clear spam, seller, troll, or hate speech). If riskScore >= 15, action MUST NOT be "verify".\n' +
+            '- "action": Must be "verify" (high confidence >= 90 that they are a safe, genuine fit), "reject" (contains hate speech, slurs, harassment, coded spam/seller/CSAM/telegram/mega solicitation, OR financial/charity/donation begging and sob-story requests for money, food, or aid), or "review" (unclear, incomplete, or borderline—needs a human moderator).\n' +
+            '- "riskScore": 0 (completely benign) to 100 (clear spam, seller, troll, financial/charity scam, or hate speech). Automatically set action="reject" and riskScore >= 85 for any financial solicitation, charity/donation begging, PayPal/CashApp/crypto requests, or emotional sob stories asking members for money or food. If riskScore >= 15, action MUST NOT be "verify".\n' +
             '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
             '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
             '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
