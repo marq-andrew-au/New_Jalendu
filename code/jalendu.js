@@ -218,7 +218,7 @@ async function newcomers(message, owner) {
     try {
       // Confirm the member is still in the server and still has the newcomers role
       const freshMember = await message.guild.members.fetch(userId).catch(() => null);
-      if (!freshMember || !freshMember.roles.cache.has(ids.roles.newcomers)) return;
+      if (!freshMember || !freshMember.roles.cache.has(ids.roles.newcomer)) return;
 
       // Fetch recent messages in #landing-zone and combine everything from this newcomer
       const recentMessages = await message.channel.messages.fetch({ limit: 30 });
