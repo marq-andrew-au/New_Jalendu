@@ -735,7 +735,11 @@ client.on('messageCreate', async message => {
 	if(message.channel.id === ids.channels.landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.verified)) return;
 		jalendu.setTZ(message, false);
-		console.log(JSON.stringify(await automod.automod(message),null,2));
+		const automodResult = await automod.automod(message);
+		console.log(JSON.stringify(automodResult,null,2));
+		if (automodResult.type === "none"){
+			jalendu.newcomers(message, owner);
+		}
 	}
 	else if (message.channel.id === ids.channels.test_landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;

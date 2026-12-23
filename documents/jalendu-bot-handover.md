@@ -104,12 +104,21 @@ npm install
 node index.js
 
 
+
+
+
+
+
+
+
+
+
+
 1. Test changes locally in your development folder by running node index.js.
 2. Update config.template.json (via node tools/config_template.js) if any new keys were added to config.json.
 2. Commit and push changes to the main branch on GitHub.
 3. Pull and restart on the DigitalOcean server:bash
 ssh root@170.64.204.247 "cd /opt/jalendu-bot && git pull && npm install --omit=dev && pm2 restart jalendu-bot"
-Use code with caution.
 
 5. Backing Up Live Production Data
 

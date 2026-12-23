@@ -6,9 +6,13 @@ const { GoogleGenAI, Type } = require('@google/genai');
 
 const memberdb = require('../code/memberdb.js');
 
+const automod = require('../code/automod.js');
+
 const ai = new GoogleGenAI({ apiKey: geminiAPIKey });
 
 const VALID_TIMEZONES = new Set(Intl.supportedValuesOf('timeZone'));
+
+const pendingIntroTimers = new Map();
 
 
 async function withRetry(fn, retries = 2, delayMs = 1500) {
@@ -112,13 +116,194 @@ async function setTZ(message, writeReply=true) {
       }
 
       await message.client.users.send(ids.members.owner, `Set <@${message.author.id}>'s time zone to ${detectedTz} by ai.`).catch(err => console.log(err));
+      return true;
     }
   }
+
+  return false;
+}
+
+
+/**
+ * Evaluates a newcomer's message in #landing-zone when deterministic keyword checks
+ * didn't immediately verify or block them.
+ *
+ * Returns a structured assessment object, or null if the API call fails.
+ */
+async function evaluateNewcomerIntro(messageText, username = '') {
+  if (!messageText || messageText.trim().length < 2) return null;
+
+  try {
+    const response = await withRetry(() =>
+      ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents:
+          `Evaluate this newcomer introduction posted in #landing-zone.\n` +
+          `Author username/display name: "${username}"\n` +
+          `Message:\n"""${messageText}"""`,
+        config: {
+          systemInstruction:
+            'You are a strict, safety-first moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
+            'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
+            'Evaluate the message carefully:\n' +
+            '- "verify": True ONLY if the person sounds sincere, safe, non-abusive, and shows genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Reject (verify=false) pure hookup/NSFW solicitation with zero interest in meditation/yoga, one-word greetings ("hi", "hello"), or evasive answers.\n' +
+            '- "action": Must be "verify" (high confidence >= 90 that they are a safe, genuine fit), "reject" (contains hate speech, slurs, harassment, or coded spam/seller/CSAM/telegram/mega solicitation), or "review" (unclear, incomplete, or borderline—needs a human moderator).\n' +
+            '- "riskScore": 0 (completely benign) to 100 (clear spam, seller, troll, or hate speech). If riskScore >= 15, action MUST NOT be "verify".\n' +
+            '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
+            '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
+            '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              action: {
+                type: Type.STRING,
+                enum: ['verify', 'review', 'reject'],
+                description: 'Recommended moderation action.',
+              },
+              confidence: {
+                type: Type.INTEGER,
+                description: 'Confidence score from 0 to 100 in the recommended action.',
+              },
+              riskScore: {
+                type: Type.INTEGER,
+                description: 'Safety risk score from 0 (safe) to 100 (high-risk spam/abuse).',
+              },
+              missingQuestions: {
+                type: Type.ARRAY,
+                items: { type: Type.INTEGER },
+                description: 'Which of the 3 intro questions (1, 2, 3) were left unanswered.',
+              },
+              ianaTimeZone: {
+                type: Type.STRING,
+                description: 'Valid IANA time zone if clearly stated (>85% certainty), else "".',
+              },
+              modSummary: {
+                type: Type.STRING,
+                description: 'Concise 1-sentence summary for human moderators.',
+              },
+            },
+            required: ['action', 'confidence', 'riskScore', 'missingQuestions', 'ianaTimeZone', 'modSummary'],
+          },
+        },
+      })
+    );
+
+    const result = JSON.parse(response.text);
+
+    // Validate IANA time zone against Node's supported list
+    if (result.ianaTimeZone && !VALID_TIMEZONES.has(result.ianaTimeZone)) {
+      result.ianaTimeZone = '';
+    }
+
+    return result;
+  } catch (err) {
+    console.error('Gemini error in evaluateNewcomerIntro:', err);
+    return null;
+  }
+}
+
+
+async function newcomers(message, owner) {
+  const userId = message.author.id;
+
+  // Reset the 12-second timer if the newcomer sends another message while typing
+  if (pendingIntroTimers.has(userId)) {
+    clearTimeout(pendingIntroTimers.get(userId));
+  }
+
+  const timer = setTimeout(async () => {
+    pendingIntroTimers.delete(userId);
+
+    try {
+      // Confirm the member is still in the server and still has the newcomers role
+      const freshMember = await message.guild.members.fetch(userId).catch(() => null);
+      if (!freshMember || !freshMember.roles.cache.has(ids.roles.newcomers)) return;
+
+      // Fetch recent messages in #landing-zone and combine everything from this newcomer
+      const recentMessages = await message.channel.messages.fetch({ limit: 30 });
+
+      const authorHistory = [...recentMessages.values()]
+        .filter((m) => m.author.id === userId && !m.author.bot)
+        .reverse() // Chronological order (oldest -> newest)
+        .map((m) => m.content.trim())
+        .filter(Boolean)
+        .join('\n');
+
+      if (!authorHistory) return;
+
+      const aiEval = await evaluateNewcomerIntro(
+        authorHistory,
+        `${message.author.username} (${freshMember.displayName})`
+      );
+
+      if (!aiEval) return;
+
+      // 1. High-risk / coded spam or hate speech -> alert mods (uncomment delete when ready)
+      if (aiEval.action === 'reject' && aiEval.riskScore >= 75) {
+        // await message.delete().catch(console.error);
+        if (owner) {
+          await owner
+            .send(
+              `🚨 **AI Rejected Newcomer** <@${userId}> (${message.author.tag})\n` +
+              `**Reason:** ${aiEval.modSummary} (Risk: ${aiEval.riskScore}/100)\n` +
+              `>>> ${authorHistory.slice(0, 1500)}`
+            )
+            .catch(console.error);
+        }
+        return;
+      }
+
+      // 2. High-confidence genuine intro -> verify + save timeZone if detected
+      if (aiEval.action === 'verify' && aiEval.confidence >= 90 && aiEval.riskScore < 15) {
+        // Uncomment when ready to go live from dry-run:
+        // await automod.verify(message.client, freshMember, ids.roles.age18);
+
+        if (aiEval.ianaTimeZone && !memberdb.memberdb[userId]?.timeZone) {
+          memberdb.memberdb[userId] ??= {};
+          memberdb.memberdb[userId].timeZone = aiEval.ianaTimeZone;
+          await memberdb.save();
+        }
+
+        if (owner) {
+          await owner
+            .send(
+              `✅ **AI Auto-Verified (Dry Run)** <@${userId}> (${message.author.tag})\n` +
+              `**Summary:** ${aiEval.modSummary}` +
+              (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
+            )
+            .catch(console.error);
+        }
+        return;
+      }
+
+      // 3. Borderline / incomplete intro -> leave in #landing-zone and brief mods
+      if (owner) {
+        const missingText = aiEval.missingQuestions.length
+          ? `Missing Q${aiEval.missingQuestions.join(', Q')}`
+          : 'All questions addressed';
+
+        await owner
+          .send(
+            `🕵️ **Newcomer Needs Review** <@${userId}> (${message.author.tag})\n` +
+            `**Assessment:** ${aiEval.modSummary} (${missingText}, Confidence: ${aiEval.confidence}%)\n` +
+            `>>> ${authorHistory.slice(0, 1500)}`
+          )
+          .catch(console.error);
+      }
+    } catch (err) {
+      console.error('Error in debounced newcomers handler:', err);
+    }
+  }, 12_000);
+
+  pendingIntroTimers.set(userId, timer);
 }
 
 
 module.exports = {
   aiResponse,
   extractTimeZone,
-  setTZ
+  setTZ,
+  evaluateNewcomerIntro,
+  newcomers
 };
