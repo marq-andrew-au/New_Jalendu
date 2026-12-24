@@ -12,7 +12,7 @@ const scriptPath = path.join(__dirname, 'config_template.js');
 execFileSync(process.execPath, [scriptPath], { stdio: quiet ? 'ignore' : 'inherit' });
 
 const excludes = [
-  'db', 'devcode', 'node_modules', 'environment.json', 'todo.txt', 'unused_data',
+  'db', 'devcode', 'node_modules', 'environment.json', 'todo.md', 'unused_data',
   'timers.json', 'memberdb.json', 'qotds.json', 'qotd_activity.json', 'lz_message_dump.txt',
   'bumps.json',
 ];

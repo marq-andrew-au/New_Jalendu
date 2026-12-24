@@ -241,7 +241,7 @@ async function newcomers(message, owner) {
 
       // 1. High-risk / coded spam or hate speech -> alert mods (uncomment delete when ready)
       if (aiEval.action === 'reject' && aiEval.riskScore >= 75) {
-        // await message.delete().catch(console.error);
+        //await message.delete().catch(console.error);
         if (owner) {
           await owner
             .send(
@@ -257,7 +257,7 @@ async function newcomers(message, owner) {
       // 2. High-confidence genuine intro -> verify + save timeZone if detected
       if (aiEval.action === 'verify' && aiEval.confidence >= 90 && aiEval.riskScore < 15) {
         // Uncomment when ready to go live from dry-run:
-        // await automod.verify(message.client, freshMember, ids.roles.age18);
+        await automod.verify(message.client, freshMember, ids.roles.age18);
 
         if (aiEval.ianaTimeZone && !memberdb.memberdb[userId]?.timeZone) {
           memberdb.memberdb[userId] ??= {};
