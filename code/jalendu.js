@@ -47,9 +47,9 @@ async function aiResponse(contents, systemInstruction = null) {
 }
 
 /**
- * Analyzes a message and extracts an IANA time zone if confidence > 85%.
- * Returns the validated IANA string (e.g., "America/Vancouver") or null.
- */
+* Analyzes a message and extracts an IANA time zone if confidence > 85%.
+* Returns the validated IANA string (e.g., "America/Vancouver") or null.
+*/
 async function extractTimeZone(messageText) {
   if (!messageText || messageText.trim().length < 3) return null;
 
@@ -59,10 +59,10 @@ async function extractTimeZone(messageText) {
       contents: `Analyze this Discord message and determine if the author states or clearly implies where they currently live or their current time zone:\n\n"""${messageText}"""`,
       config: {
         systemInstruction:
-          'You extract the author\'s current IANA time zone from a Discord message. ' +
-          'Only return a time zone if the message clearly indicates where the author currently lives or is located right now (ignore past travel or random place mentions). ' +
-          'If ambiguous (e.g., "Langley" without country/province, or "Midwest USA"), lower the confidence below 85. ' +
-          'Return a valid IANA database identifier (e.g., "America/Vancouver", "Australia/Sydney").',
+        'You extract the author\'s current IANA time zone from a Discord message. ' +
+        'Only return a time zone if the message clearly indicates where the author currently lives or is located right now (ignore past travel or random place mentions). ' +
+        'If ambiguous (e.g., "Langley" without country/province, or "Midwest USA"), lower the confidence below 85. ' +
+        'Return a valid IANA database identifier (e.g., "America/Vancouver", "Australia/Sydney").',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -85,8 +85,8 @@ async function extractTimeZone(messageText) {
 
     if (
       result.confidence > 85 &&
-      result.ianaTimeZone &&
-      VALID_TIMEZONES.has(result.ianaTimeZone)
+        result.ianaTimeZone &&
+        VALID_TIMEZONES.has(result.ianaTimeZone)
     ) {
       return result.ianaTimeZone;
     }
@@ -125,11 +125,11 @@ async function setTZ(message, writeReply=true) {
 
 
 /**
- * Evaluates a newcomer's message in #landing-zone when deterministic keyword checks
- * didn't immediately verify or block them.
- *
- * Returns a structured assessment object, or null if the API call fails.
- */
+* Evaluates a newcomer's message in #landing-zone when deterministic keyword checks
+* didn't immediately verify or block them.
+*
+* Returns a structured assessment object, or null if the API call fails.
+*/
 async function evaluateNewcomerIntro(messageText, username = '') {
   if (!messageText || messageText.trim().length < 2) return null;
 
@@ -138,20 +138,22 @@ async function evaluateNewcomerIntro(messageText, username = '') {
       ai.models.generateContent({
         model: 'gemini-3.5-flash-lite',
         contents:
-          `Evaluate this newcomer introduction posted in #landing-zone.\n` +
-          `Author username/display name: "${username}"\n` +
-          `Message:\n"""${messageText}"""`,
-          config: {
-            systemInstruction:
-            'You are a strict, safety-first moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
-            'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
-            'Evaluate the message carefully:\n' +
-            '- "verify": True ONLY if the person sounds sincere, safe, non-abusive, and shows genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Reject (verify=false) pure hookup/NSFW solicitation with zero interest in meditation/yoga, one-word greetings ("hi", "hello"), or evasive answers.\n' +
-            '- "action": Must be "verify" (high confidence >= 90 that they are a safe, genuine fit), "reject" (contains hate speech, slurs, harassment, coded spam/seller/CSAM/telegram/mega solicitation, OR financial/charity/donation begging and sob-story requests for money, food, or aid), or "review" (unclear, incomplete, or borderline—needs a human moderator).\n' +
-            '- "riskScore": 0 (completely benign) to 100 (clear spam, seller, troll, financial/charity scam, or hate speech). Automatically set action="reject" and riskScore >= 85 for any financial solicitation, charity/donation begging, PayPal/CashApp/crypto requests, or emotional sob stories asking members for money or food. If riskScore >= 15, action MUST NOT be "verify".\n' +
-            '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
-            '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
-            '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
+        `Evaluate this newcomer introduction posted in #landing-zone.\n` +
+        `Author username/display name: "${username}"\n` +
+        `Message:\n"""${messageText}"""`,
+        config: {
+          systemInstruction:
+          'You are a strict, safety-first moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
+          'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
+          'Evaluate the message carefully:\n' +
+          '- "action": Choose one of three actions:\n' +
+          '  1. "verify": High confidence (>= 90) that the person is sincere, safe, non-abusive, and has answered the questions showing genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Tolerate normal typos (e.g. "mediation" for "meditation") and harmless casual remarks (e.g. "had account issues", "back after a break").\n' +
+          '  2. "review": Use this for ANY harmless greeting ("hi", "hello"), partial/incomplete intro where questions are still missing, or unclear/borderline messages. NEVER use "reject" simply because information is incomplete.\n' +
+          '  3. "reject": Use ONLY when there is active harm or abuse—hate speech, slurs, harassment, coded spam/seller/CSAM/telegram/mega solicitation, pure hookup/NSFW solicitation with zero interest in meditation/yoga, OR financial/charity/donation begging and sob-story requests for money, food, or aid.\n' +
+          '- "riskScore": 0 (completely benign, including incomplete greetings) to 100 (clear spam, seller, troll, financial/charity scam, or hate speech). Only assign riskScore >= 75 when action is "reject". If riskScore >= 15, action MUST NOT be "verify".\n' +
+          '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
+          '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
+          '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -224,11 +226,11 @@ async function newcomers(message, owner) {
       const recentMessages = await message.channel.messages.fetch({ limit: 30 });
 
       const authorHistory = [...recentMessages.values()]
-        .filter((m) => m.author.id === userId && !m.author.bot)
-        .reverse() // Chronological order (oldest -> newest)
-        .map((m) => m.content.trim())
-        .filter(Boolean)
-        .join('\n');
+      .filter((m) => m.author.id === userId && !m.author.bot)
+      .reverse() // Chronological order (oldest -> newest)
+      .map((m) => m.content.trim())
+      .filter(Boolean)
+      .join('\n');
 
       if (!authorHistory) return;
 
@@ -244,12 +246,12 @@ async function newcomers(message, owner) {
         //await message.delete().catch(console.error);
         if (owner) {
           await owner
-            .send(
-              `🚨 **AI Rejected Newcomer** <@${userId}> (${message.author.tag})\n` +
-              `**Reason:** ${aiEval.modSummary} (Risk: ${aiEval.riskScore}/100)\n` +
-              `>>> ${authorHistory.slice(0, 1500)}`
-            )
-            .catch(console.error);
+          .send(
+            `🚨 **AI Rejected Newcomer** <@${userId}> (${message.author.tag})\n` +
+            `**Reason:** ${aiEval.modSummary} (Risk: ${aiEval.riskScore}/100)\n` +
+            `>>> ${authorHistory.slice(0, 1500)}`
+          )
+          .catch(console.error);
         }
         return;
       }
@@ -267,12 +269,12 @@ async function newcomers(message, owner) {
 
         if (owner) {
           await owner
-            .send(
-              `✅ **AI Auto-Verified (Dry Run)** <@${userId}> (${message.author.tag})\n` +
-              `**Summary:** ${aiEval.modSummary}` +
-              (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
-            )
-            .catch(console.error);
+          .send(
+            `✅ **AI Auto-Verified (Dry Run)** <@${userId}> (${message.author.tag})\n` +
+            `**Summary:** ${aiEval.modSummary}` +
+            (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
+          )
+          .catch(console.error);
         }
         return;
       }
@@ -280,21 +282,21 @@ async function newcomers(message, owner) {
       // 3. Borderline / incomplete intro -> leave in #landing-zone and brief mods
       if (owner) {
         const missingText = aiEval.missingQuestions.length
-          ? `Missing Q${aiEval.missingQuestions.join(', Q')}`
-          : 'All questions addressed';
+        ? `Missing Q${aiEval.missingQuestions.join(', Q')}`
+        : 'All questions addressed';
 
-        await owner
-          .send(
-            `🕵️ **Newcomer Needs Review** <@${userId}> (${message.author.tag})\n` +
-            `**Assessment:** ${aiEval.modSummary} (${missingText}, Confidence: ${aiEval.confidence}%)\n` +
-            `>>> ${authorHistory.slice(0, 1500)}`
-          )
-          .catch(console.error);
+      await owner
+      .send(
+        `🕵️ **Newcomer Needs Review** <@${userId}> (${message.author.tag})\n` +
+        `**Assessment:** ${aiEval.modSummary} (${missingText}, Confidence: ${aiEval.confidence}%)\n` +
+        `>>> ${authorHistory.slice(0, 1500)}`
+      )
+      .catch(console.error);
       }
     } catch (err) {
       console.error('Error in debounced newcomers handler:', err);
     }
-  }, 12_000);
+  }, 25_000);
 
   pendingIntroTimers.set(userId, timer);
 }
