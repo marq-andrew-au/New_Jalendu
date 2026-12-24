@@ -44,6 +44,8 @@
     },
     "channels": {
       "landingZone": "851056727419256902",
+      "welcome": "828722989750026250",
+      "etiquette": "827891914216177685",
       "landingZoneLog": "874900065142046720",
       "test_landingZone": "1577902808748007474",
       "anonymousMessages": "1501841612202835968",
@@ -54,7 +56,6 @@
       "systemMessages": "827889605994872863",
       "test_systemMessages": "871628022388764672",
       "roles": "828724253938942014",
-      "etiquette": "827891914216177685",
       "serverStatistics": "1561891645379706990",
       "serverStatisticsTest": "1569561831616548874",
       "sittingTimesNotifications": "834018953834922005",
@@ -80,5 +81,19 @@
   "enables": {
     "vlc": false,
     "macmessage": false
-  }
+  },
+  "dmCommands": [
+    ".qo",
+    ".tzset",
+    ".datacheck",
+    ".mydata",
+    "#",
+    ".relay",
+    ".refresh stats",
+    ".spamscan",
+    ".etiquette",
+    ".channels",
+    ".welcome",
+    ".spam"
+  ]
 }

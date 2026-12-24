@@ -146,6 +146,8 @@ const makeYourOwn = require('./code/makeYourOwn.js');
 
 const jalendu = require('./code/jalendu.js');
 
+const serverGuide = require('./code/serverGuideAI.js');
+
 function getElapsedTime(start, end) {
   const diffInMs = Math.abs(end - start);
 
@@ -210,6 +212,8 @@ client.once(Events.ClientReady, async (readyClient) => {
 	// console.log(response);
 
 	await makeYourOwn.cleanup(client);
+
+	serverGuide.initServerGuide(client);
 
 	memberdb.fullload(client);
 
@@ -561,7 +565,7 @@ client.on('messageCreate', async message => {
 			maint.spamdata(message);
 		}
 		else {
-			message.reply(`Hello ${message.author}. I am a bot. I only understand what I have been programmed to understand. I don't understand your message.`).catch(err => console.log(err));
+			//message.reply(`Hello ${message.author}. I am a bot. I only understand what I have been programmed to understand. I don't understand your message.`).catch(err => console.log(err));
 		}
 
 		if (message.author.id !== ids.members.owner) {
@@ -759,7 +763,7 @@ client.on('messageCreate', async message => {
 	}
 
 	if (message.channel.id === ids.channels.memberShortBios){
-		jalendu.setTZ(message,false);
+		jalendu.setTZ(message,true);
 	}
 	else {
 		jalendu.setTZ(message,false);

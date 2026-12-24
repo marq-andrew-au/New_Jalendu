@@ -110,8 +110,7 @@ async function setTZ(message, writeReply=true) {
 
       if (writeReply) {
         await message.reply(
-          `Welcome! I (bot) noticed you mentioned your location, so I've taken the liberty of setting your time zone to \`${detectedTz}\`. ` +
-          `(You can change this by sending \`.tzset\` in a DM to me or in <#${ids.channels.botCommands}>.)`
+          `Time zone set to \`${detectedTz}\`. (Use \`.tzset\` to reset.)`
         ).catch(err => console.log(err));
       }
 
