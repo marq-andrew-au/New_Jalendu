@@ -94,6 +94,7 @@
     ".etiquette",
     ".channels",
     ".welcome",
-    ".spam"
+    ".spam",
+    ".knowledge"
   ]
 }
