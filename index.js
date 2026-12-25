@@ -407,6 +407,9 @@ client.on('messageCreate', async message => {
 		else if (message.content.startsWith('.tzset')) {
 			memberdb.tzset(message);
 		}
+		else if (message.content.startsWith('.knowledge')) {
+			serverGuide.refreshServerKnowledge(client);
+		}
 		else if (message.content.startsWith('.datacheck')) {
 			automod.datacheck(message);
 		}
