@@ -886,7 +886,7 @@ async function sweepVoiceChannels(guild) {
 
           await member
             .send(
-              `You were disconnected and given a 5-minute timeout because you rejoined **${channel.name}** (a camera-required voice room) without turning your camera on.`
+              `You were disconnected and given a 20-minute timeout because you rejoined **${channel.name}** (a camera-required voice room) without turning your camera on.`
             )
             .catch(() => {});
 
@@ -905,7 +905,8 @@ async function sweepVoiceChannels(guild) {
 
         await member
           .send(
-            `You were disconnected from **${channel.name}** because cameras are required in that room. Please enable your camera before rejoining.`
+            `You were disconnected from **${channel.name}** because you didn't have your camera on. ` +
+            `Please enable your camera immediately if you rejoin.`
           )
           .catch(() => {});
 
@@ -919,14 +920,17 @@ async function sweepVoiceChannels(guild) {
         const secondsLeft = Math.ceil((VCCONFIG.DISCONNECT_AFTER_MS - elapsed) / 1000);
 
         // Send warning in the voice channel's built-in text chat (fallback to DM if needed)
+
         const warningText =
-          `<@${memberId}> **Camera Reminder:** Please turn on your camera in **${channel.name}**, or you will be disconnected in ~${secondsLeft} seconds.`;
+          `<@${memberId}> please turn your camera on. The server <#${ids.channels.etiquette}> requires it in this channel. You will be disconnected in ~${secondsLeft} seconds.`;
+
+        try {
+          await channel.send(warningText);
+        } catch {
+          await member.send(warningText).catch(() => {});
+        }
 
         this.vcmon_sessions[channel.id][memberId].warned = true;
-
-        await channel.send(warningText).catch(async () => {
-          await member.send(warningText).catch(() => {});
-        });
 
         console.log(`[cameraGuard] Warned ${member.user.tag} in ${channel.name}.`);
       }

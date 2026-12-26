@@ -17,6 +17,7 @@ const INFO_CHANNELS = {
   etiquette: ids.channels.etiquette,
   channelsDirectory: ids.channels.channelsDirectory,
   adultDirectory: ids.channels.adultChannelsDirectory,
+  announcements: ids.channels.serverAnnouncements
 };
 
 const INFO_CHANNEL_IDS = new Set(Object.values(INFO_CHANNELS));
@@ -220,16 +221,28 @@ async function initServerGuide(client) {
 
       // Discord enforces a 2000-character limit per message
       if (replyText.length <= 2000) {
-        await message.reply({ content: replyText, allowedMentions: { repliedUser: false } });
+        await message
+          .reply({
+            content: replyText,
+            failIfNotExists: false,
+            allowedMentions: { repliedUser: false },
+          })
+          .catch((err) => console.log('Failed to send AI reply:', err));
       } else {
         const chunks = replyText.match(/[\s\S]{1,1990}/g) ?? [];
         for (const chunk of chunks) {
-          await message.channel.send(chunk);
+          await message.channel.send(chunk).catch((err) => console.log('Failed to send AI reply:', err));
         }
       }
     } catch (err) {
       console.error('[ServerGuide] Gemini error:', err);
-      await message.reply('Sorry, I hit a snag checking the server guide. Please try again in a moment.');
+      await message
+      .reply({
+        content: 'Sorry, I hit a snag checking the server guide. Please try again in a moment.',
+        failIfNotExists: false,
+        allowedMentions: { repliedUser: false },
+      })
+      .catch((err) => console.log('Failed to send AI reply:', err));
     }
   });
 }
