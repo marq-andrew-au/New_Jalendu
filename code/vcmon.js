@@ -774,7 +774,7 @@ module.exports.ping = function(client, oldState, newState) {
 const VCCONFIG = {
   CHECK_INTERVAL_MS: 10_000,         // Check every 10 seconds
   WARN_AFTER_MS: 30_000,             // Warn after 30 seconds without camera
-  DISCONNECT_AFTER_MS: 30_000,       // Disconnect after 30 seconds without camera after warning
+  DISCONNECT_AFTER_MS: 60_000,       // Disconnect after 60 seconds without camera after warning
   REJOIN_WINDOW_MS: 10 * 60_000,     // Remember disconnect for 10 minutes
   REJOIN_GRACE_MS: 15_000,           // 15s grace on rejoin to click the camera button
   TIMEOUT_DURATION_MS: 20 * 60_000,  // 20-minute timeout for repeat rejoin without camera
