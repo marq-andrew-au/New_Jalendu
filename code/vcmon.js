@@ -773,11 +773,11 @@ module.exports.ping = function(client, oldState, newState) {
 // Adjust timings to match your server rules (in milliseconds)
 const VCCONFIG = {
   CHECK_INTERVAL_MS: 10_000,         // Check every 10 seconds
-  WARN_AFTER_MS: 0.5 * 60_000,       // Warn after 30 seconds without camera
-  DISCONNECT_AFTER_MS: 0.5 * 60_000, // Disconnect after 30 seconds without camera after warning
-  REJOIN_WINDOW_MS: 10 * 60_000,     // Remember disconnect for 10 minute
+  WARN_AFTER_MS: 30_000,             // Warn after 30 seconds without camera
+  DISCONNECT_AFTER_MS: 30_000,       // Disconnect after 30 seconds without camera after warning
+  REJOIN_WINDOW_MS: 10 * 60_000,     // Remember disconnect for 10 minutes
   REJOIN_GRACE_MS: 15_000,           // 15s grace on rejoin to click the camera button
-  TIMEOUT_DURATION_MS: 20 * 60_000,  // 5-minute timeout for repeat rejoin without camera
+  TIMEOUT_DURATION_MS: 20 * 60_000,  // 20-minute timeout for repeat rejoin without camera
 };
 
 // Map<userId, { joinedAt: number, warned: boolean, channelId: string }>
@@ -835,6 +835,13 @@ async function sweepVoiceChannels(guild) {
 
     for (const [memberId, member] of channel.members) {
       if (isExempt(member)) continue;
+
+      this.vcmon_sessions ??= {};
+      this.vcmon_sessions[channel.id] ??= {};
+      this.vcmon_sessions[channel.id][memberId] ??= {};
+      this.vcmon_sessions[channel.id][memberId].warned ??= false;
+      this.vcmon_sessions[channel.id][memberId].removed ??= false;
+      this.vcmon_sessions[channel.id][memberId].timeout ??= false;
 
       const hasCameraOn = Boolean(member.voice.selfVideo);
 
