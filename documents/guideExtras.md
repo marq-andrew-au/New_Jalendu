@@ -6,10 +6,10 @@
 
 The program to check that members have their camera on in the voice rooms that require it checks every 10 seconds, so the times allowed in the configuration may be exceeded by up to 10 seconds. The current configuration is:
 
-Warn after 30 - 40 seconds without camera.
-Disconnect after another 30 seconds without camera, so 60 - 80 seconds in total.
+Warn after 30 seconds without camera.
+Disconnect after another 30 seconds without camera, so possibly 80 seconds in total.
 Remember the member for 10 minutes after disconnect.
-If they rejoin (any camera required room) after being disconnected within 10 minutes, they have 15 - 25 seconds to turn their camera on.
+If they rejoin (any camera required room) after being disconnected within 10 minutes, they have 15 seconds to turn their camera on.
 Disconnected members who rejoin within 10 minutes and still don't put their camera on are timed out for 20 minutes.
 Moderators are immune.
 
