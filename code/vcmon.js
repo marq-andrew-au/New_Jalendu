@@ -768,3 +768,184 @@ module.exports.ping = function(client, oldState, newState) {
 //
 //   return html;
 // }
+
+
+// Adjust timings to match your server rules (in milliseconds)
+const VCCONFIG = {
+  CHECK_INTERVAL_MS: 10_000,         // Check every 10 seconds
+  WARN_AFTER_MS: 0.5 * 60_000,       // Warn after 30 seconds without camera
+  DISCONNECT_AFTER_MS: 0.5 * 60_000, // Disconnect after 30 seconds without camera after warning
+  REJOIN_WINDOW_MS: 10 * 60_000,     // Remember disconnect for 10 minute
+  REJOIN_GRACE_MS: 15_000,           // 15s grace on rejoin to click the camera button
+  TIMEOUT_DURATION_MS: 20 * 60_000,  // 5-minute timeout for repeat rejoin without camera
+};
+
+// Map<userId, { joinedAt: number, warned: boolean, channelId: string }>
+const activeViolators = new Map();
+
+// Map<userId, number> (timestamp when they were last disconnected for no-camera)
+const recentDisconnects = new Map();
+
+/**
+ * Helper: returns true if the channel requires cameras.
+ * Customize this to match how you mark camera-required rooms (by ID list, category, or channel name).
+ */
+
+ const CAMERA_CHANNELS = new Set(
+   [
+     ids.channels.meditationRoom,
+     ids.channels.nudeMeditationRoom,
+     ids.channels.otherRoom,
+     ids.channels.yogaRoom,
+     ids.channels.nudeYogaRoom,
+     ids.channels.test,
+   ].filter(Boolean)
+ );
+
+ function isCameraRequiredChannel(channel) {
+   return Boolean(channel && CAMERA_CHANNELS.has(channel.id));
+ }
+
+/**
+ * Helper: returns true if the member should be exempt (bots, moderators, etc.)
+ */
+function isExempt(member) {
+  if (!member || member.user.bot) return true;
+  if (ids.roles?.moderator && member.roles.cache.has(ids.roles.moderator)) return true;
+  return false;
+}
+
+/**
+ * Runs a single sweep across all camera-required voice channels in the guild.
+ */
+async function sweepVoiceChannels(guild) {
+  const now = Date.now();
+
+  // Clean up expired rejoin-offense records
+  for (const [userId, disconnectedAt] of recentDisconnects.entries()) {
+    if (now - disconnectedAt > VCCONFIG.REJOIN_WINDOW_MS) {
+      recentDisconnects.delete(userId);
+    }
+  }
+
+  const currentlyTrackedIds = new Set();
+
+  for (const [, channel] of guild.channels.cache) {
+    if (!channel.isVoiceBased() || !isCameraRequiredChannel(channel)) continue;
+
+    for (const [memberId, member] of channel.members) {
+      if (isExempt(member)) continue;
+
+      const hasCameraOn = Boolean(member.voice.selfVideo);
+
+      // Member turned camera on -> clear any active warning/timer
+      if (hasCameraOn) {
+        activeViolators.delete(memberId);
+        continue;
+      }
+
+      currentlyTrackedIds.add(memberId);
+
+      // Initialize tracking when first spotted without camera
+      if (!activeViolators.has(memberId)) {
+        activeViolators.set(memberId, {
+          joinedAt: now,
+          warned: false,
+          channelId: channel.id,
+        });
+      }
+
+      const record = activeViolators.get(memberId);
+      record.channelId = channel.id;
+      const elapsed = now - record.joinedAt;
+
+      // --- CASE A: Repeat offender who rejoined within 10 minutes without camera ---
+      const lastDisconnect = recentDisconnects.get(memberId);
+      if (lastDisconnect && now - lastDisconnect <= VCCONFIG.REJOIN_WINDOW_MS) {
+        if (elapsed >= VCCONFIG.REJOIN_GRACE_MS) {
+          activeViolators.delete(memberId);
+          recentDisconnects.delete(memberId);
+
+          await member.voice.disconnect('Rejoined camera-required channel without camera').catch(console.error);
+          this.vcmon_sessions[channel.id][memberId].removed = true;
+
+          // Apply timeout if the bot has ModerateMembers permission and member is moderatable
+          if (member.moderatable) {
+            await member
+              .timeout(VCCONFIG.TIMEOUT_DURATION_MS, 'Repeatedly joined camera-required voice room without camera')
+              .catch(console.error);
+            this.vcmon_sessions[channel.id][memberId].timeout = true;
+          }
+
+          await member
+            .send(
+              `You were disconnected and given a 5-minute timeout because you rejoined **${channel.name}** (a camera-required voice room) without turning your camera on.`
+            )
+            .catch(() => {});
+
+          console.log(`[cameraGuard] Timed out ${member.user.tag} for rejoining ${channel.name} without camera.`);
+        }
+        continue;
+      }
+
+      // --- CASE B: Past final deadline -> Disconnect ---
+      if (elapsed >= VCCONFIG.DISCONNECT_AFTER_MS) {
+        activeViolators.delete(memberId);
+        recentDisconnects.set(memberId, now);
+
+        await member.voice.disconnect('Camera required in this voice channel').catch(console.error);
+        this.vcmon_sessions[channel.id][memberId].removed = true;
+
+        await member
+          .send(
+            `You were disconnected from **${channel.name}** because cameras are required in that room. Please enable your camera before rejoining.`
+          )
+          .catch(() => {});
+
+        console.log(`[cameraGuard] Disconnected ${member.user.tag} from ${channel.name} (no camera).`);
+        continue;
+      }
+
+      // --- CASE C: Past warning threshold -> Send Warning ---
+      if (elapsed >= VCCONFIG.WARN_AFTER_MS && !record.warned) {
+        record.warned = true;
+        const secondsLeft = Math.ceil((VCCONFIG.DISCONNECT_AFTER_MS - elapsed) / 1000);
+
+        // Send warning in the voice channel's built-in text chat (fallback to DM if needed)
+        const warningText =
+          `<@${memberId}> **Camera Reminder:** Please turn on your camera in **${channel.name}**, or you will be disconnected in ~${secondsLeft} seconds.`;
+
+        this.vcmon_sessions[channel.id][memberId].warned = true;
+
+        await channel.send(warningText).catch(async () => {
+          await member.send(warningText).catch(() => {});
+        });
+
+        console.log(`[cameraGuard] Warned ${member.user.tag} in ${channel.name}.`);
+      }
+    }
+  }
+
+  // Remove anyone from activeViolators who left the voice channel on their own
+  for (const trackedId of activeViolators.keys()) {
+    if (!currentlyTrackedIds.has(trackedId)) {
+      activeViolators.delete(trackedId);
+    }
+  }
+}
+
+/**
+ * Starts the continuous background monitor. Call once inside ClientReady.
+ */
+module.exports.startCameraGuard = function(client, guildId) {
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) {
+    console.error('[cameraGuard] Guild not found:', guildId);
+    return;
+  }
+
+  console.log('[cameraGuard] Started continuous camera monitor.');
+  setInterval(() => {
+    sweepVoiceChannels(guild).catch((err) => console.error('[cameraGuard] Sweep error:', err));
+  }, VCCONFIG.CHECK_INTERVAL_MS);
+}

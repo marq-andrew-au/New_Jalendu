@@ -269,7 +269,7 @@ async function newcomers(message, owner) {
         if (owner) {
           await owner
           .send(
-            `✅ **AI Auto-Verified (Dry Run)** <@${userId}> (${message.author.tag})\n` +
+            `✅ **AI Auto-Verified** <@${userId}> (${message.author.tag})\n` +
             `**Summary:** ${aiEval.modSummary}` +
             (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
           )

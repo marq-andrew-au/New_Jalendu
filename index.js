@@ -248,7 +248,7 @@ client.once(Events.ClientReady, async (readyClient) => {
 	checkthe_interval = checkminutes * 30 * 1000;
 
 	setInterval(function() {
-		vcmon.check_camera_on(client);
+		//vcmon.check_camera_on(client);
 		heartbeat();
 		timers.bot_heartbeat_time = new Date();
 	  writeFileSync('./data/timers.json', JSON.stringify(timers));
@@ -262,6 +262,9 @@ client.once(Events.ClientReady, async (readyClient) => {
 		maint.spamscan(client, false);
 		maint.updatetz(client);
 	}, checkthe_interval);
+
+
+	vcmon.startCameraGuard(client, ids.gayMenMeditating);
 
 	// await client.application.commands.set([]);
   // console.log('Cleared all global commands.');
