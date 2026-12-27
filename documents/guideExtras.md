@@ -17,11 +17,11 @@ Moderators are immune.
 
 There are no scheduled meditation or yoga sessions on this server, however there are times where people sit regularly and others have learned to join at those times when they can. If you look at the tables in <#1561891645379706990> you will see the popular times. For example, 8 am Australia/Sydney time is the most popular time for nude meditation, though the table will show it in your local time. If you practice regularly at the time convenient for you, eventually people will join. You can also write in <#1232336631005053018> sitting-times when you plan to practice. Given that people in the group live all over the world, this is the way the server has evolved.
 
-The <#1458315563930484879> yoga-demonstration-room is a place for a member to practice yoga while others are invited to watch, learn and be inspired. This room is not marked as adult content so may be open to teens. There does not seem to be any legal or TOS issue with teens viewing adults in non-sexual nudity, however teens must not show themselves nude in this room.
+The <#1458315563930484879> yoga-demonstration-room is a place for a member to practice yoga while others are invited to watch, learn and be inspired. This room is not marked as adult content so may be open to teens. Although it may be argued that there is nothing illegal or inappropriate about teens viewing adults in non-sexual nudity, according to Discord's TOS, nudity including uncensored genitals should not be shown in rooms not marked as adult. Doing yoga wearing only underwear or a g-string here should therefore be allowed.
 
 Please remember that the meditation and yoga rooms are for the practice of meditation and yoga and (with the exception of the <#1458315563930484879> yoga-demonstration-room) everyone should join with that intention, with their cameras on.
 
-Wearing of cock-rings or having erections while practicing meditation or yoga nude are acceptable but overt sexual acts such as masturbation or actual sex should be confined to the <#835771866064093184> other-room with cameras on, or the <#1403499160514334872> self-expression-room where cameras for participants are optional.
+Wearing of cock-rings or having erections while practicing meditation or yoga nude are acceptable but overt sexual acts such as masturbation or actual sex should be confined to the <#835771866064093184> other-room with cameras on, or the <#1403499160514334872> self-expression-room where cameras are optional.
 
 You can also make your own video room by entering <#1578674038866321529> make-your-own.
 
