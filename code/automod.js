@@ -109,6 +109,50 @@ module.exports.badid = function(text) {
 }
 
 
+const SPAM_DOMAINS_PATH = path.join(__dirname, '../data/spam-domains.json');
+
+function buildSevereSpamRegex() {
+  const raw = fs.readFileSync(SPAM_DOMAINS_PATH, 'utf8');
+  const { severeSpamDomains } = JSON.parse(raw);
+
+  if (!Array.isArray(severeSpamDomains) || severeSpamDomains.length === 0) {
+    return /(?!)/; // Matches nothing if the list is empty
+  }
+
+  const escaped = severeSpamDomains
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+    //return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})\\/\\S+`, 'i');
+    return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})(?:\\/\\S*)?`, 'i');
+}
+
+
+let SEVERE_SPAM_REGEX = buildSevereSpamRegex();
+
+let reloadTimeout = null;
+
+fs.watch(SPAM_DOMAINS_PATH, (eventType) => {
+  if (eventType !== 'change' && eventType !== 'rename') return;
+
+  clearTimeout(reloadTimeout);
+  reloadTimeout = setTimeout(() => {
+    try {
+      SEVERE_SPAM_REGEX = buildSevereSpamRegex();
+      console.log('[AutoMod] Reloaded SEVERE_SPAM_REGEX from spam-domains.json');
+    } catch (err) {
+      // Keeps the previous valid regex active if the JSON is mid-edit or malformed
+      console.error('[AutoMod] Failed to reload spam-domains.json (keeping previous rules):', err.message);
+    }
+  }, 250);
+});
+
+
+const ANY_LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z]{2,})+\/\S*/i;
+const DISCORD_INVITE_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/[a-z0-9-]+/i;
+
+
 module.exports.msglc = async function(message) {
 
   const msglc = new Object;
@@ -137,6 +181,7 @@ module.exports.msglc = async function(message) {
 
   return msglc;
 }
+
 
 module.exports.except = async function(string, rule) {
   const words = string.split(' ');
@@ -240,6 +285,24 @@ module.exports.test = async function(msglc) {
     }
   }
 
+  if (SEVERE_SPAM_REGEX.test(msglc)){
+    result.type = 'High Risk Links';
+    result.rule = 'Severe Spam Regex';
+    return result;
+  }
+
+  if (ANY_LINK_REGEX.test(msglc)){
+    result.type = 'Other Links';
+    result.rule = 'Any Link Regex';
+    return result;
+  }
+
+  if (DISCORD_INVITE_REGEX.test(msglc)){
+    result.type = 'Discord Invitations';
+    result.rule = 'Discord Invite Regex';
+    return result;
+  }
+
   result.type = 'none';
   result.rule = 'none';
   return result;
@@ -283,7 +346,6 @@ module.exports.verify = async function (client, member, agerole) {
     console.log('Failed to update member roles during verification:' + err);
   }
 };
-
 
 
 module.exports.welcomeembed = function(client,member,previousmember) {
@@ -352,50 +414,6 @@ module.exports.autoverify = async function(client,member){
   }
 }
 
-
-const SPAM_DOMAINS_PATH = path.join(__dirname, '../data/spam-domains.json');
-
-function buildSevereSpamRegex() {
-  const raw = fs.readFileSync(SPAM_DOMAINS_PATH, 'utf8');
-  const { severeSpamDomains } = JSON.parse(raw);
-
-  if (!Array.isArray(severeSpamDomains) || severeSpamDomains.length === 0) {
-    return /(?!)/; // Matches nothing if the list is empty
-  }
-
-  const escaped = severeSpamDomains
-    .map((d) => d.trim())
-    .filter(Boolean)
-    .map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-
-    //return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})\\/\\S+`, 'i');
-    return new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?(?:${escaped.join('|')})(?:\\/\\S*)?`, 'i');
-}
-
-// Initial load on startup
-let SEVERE_SPAM_REGEX = buildSevereSpamRegex();
-
-// Watch for edits and hot-reload safely
-let reloadTimeout = null;
-fs.watch(SPAM_DOMAINS_PATH, (eventType) => {
-  if (eventType !== 'change' && eventType !== 'rename') return;
-
-  clearTimeout(reloadTimeout);
-  reloadTimeout = setTimeout(() => {
-    try {
-      SEVERE_SPAM_REGEX = buildSevereSpamRegex();
-      console.log('[AutoMod] Reloaded SEVERE_SPAM_REGEX from spam-domains.json');
-    } catch (err) {
-      // Keeps the previous valid regex active if the JSON is mid-edit or malformed
-      console.error('[AutoMod] Failed to reload spam-domains.json (keeping previous rules):', err.message);
-    }
-  }, 250);
-});
-
-
-//const SEVERE_SPAM_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog|services\.zangi\.com|zangi\.com|mega\.nz)\/\S+/i;
-const ANY_LINK_REGEX = /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z]{2,})+\/\S*/i;
-const DISCORD_INVITE_REGEX = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/[a-z0-9-]+/i;
 
 module.exports.automod = async function(message, test = false) {
 
@@ -647,6 +665,40 @@ module.exports.automod = async function(message, test = false) {
   console.log(JSON.stringify(this.violators, null, 2));
 
   return {type:"none",rule:"none",selfie:"not-required"};
+}
+
+
+module.exports.dmautomod = async function(message, guild, member, test = false) {
+
+  if (message.author.id === message.client.user.id) {
+    return { type: "self", rule: "none", selfie: "not-required" };
+  }
+
+  let mods;
+
+  if (test) {
+    if(member.roles.cache.has(ids.roles.test_verified)){
+      return {type:"already verified",rule:"none",selfie:"not-required"};
+    }
+    mods = message.client.channels.cache.get(ids.channels.test_systemMessages);
+  }
+  else {
+    if(member.roles.cache.has(ids.roles.verified)){
+      return {type:"already verified",rule:"none",selfie:"not-required"};
+    }
+    mods = message.client.channels.cache.get(ids.channels.systemMessages);
+  }
+
+  const automodResult = await this.test(await this.msglc(message));
+
+  await mods.send(`Newcomer ${message.author} wrote in a DM to Jalendu, a message that was classified as ` +
+    `type "${automodResult.type}" by rule "${automodResult.rule}"`).catch(err => { console.log(err) });
+
+  if (automodResult.type === 'verify') {
+    await this.verify(message.client, member, ids.roles.age18);
+  }
+
+  return automodResult;
 }
 
 

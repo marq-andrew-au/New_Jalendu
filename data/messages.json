@@ -18,5 +18,9 @@
   "muted_end": {
     "type":"normal",
     "content": "Not only were all of your messages deleted, you have lost permission to post to #landing-zone so there isn't anything left for you to do here. If you wait around for a few days, you might find your permission to post restored. *Thankyou.*"
+  },
+  "cameraWarning": {
+    "type": "normal",
+    "content": "The <#827891914216177685> of the Gay+ Men Meditating group requires your camera to be turned on in certain voice rooms. These are:\n<#827890804701003827>\n<#878067342888808448>\n<#827991599304015922>\n<#878067707889713193>\n<#835771866064093184>\nCameras are optional in the other voice rooms. Because of past issues and concern for our member's privacy and safety, we take this rule seriously and it is enforced by action of a program in the server bot Jalendu. Actions escalate from a warning in the voice room's chat after 30 seconds, to disconnect after 60 seconds. Then if you rejoin ANY camera-required voice room within 10 minutes after disconnect, you only have 15 seconds to turn your camera on to avoid being timed out of the whole server for 20 minutes."
   }
 }

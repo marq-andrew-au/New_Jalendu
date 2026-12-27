@@ -21,6 +21,8 @@ const format = require('format-duration');
 
 const memberdb = require('../code/memberdb.js');
 
+const messages = require('../data/messages.json');
+
 
 module.exports.vcmon_sessions = {};
 module.exports.vcmon_usage = {};
@@ -383,7 +385,7 @@ module.exports.log = function(client, member) {
         .setTimestamp();
 
       if (member.channel?.parentId !== ids.channels.adultTempChannels) {
-        logs.send({ embeds: [embed] }).catch(err => console.log(err));
+        logs?.send({ embeds: [embed] }).catch(err => console.log(err));
       }
     }
 
@@ -629,13 +631,13 @@ module.exports.check_camera_on = function(client) {
           }
           else if(!this.vcmon_sessions[channelId][memberId].removed){
             member.voice.disconnect(`Camera is required to be turned on in ${channel.name}.`).catch(err => { console.log(err) });
-            logs.send(`<@${memberId}> was removed from <#${channelId}> because they didn't have their camera on.`).catch(err => { console.log(err) });
+            logs?.send(`<@${memberId}> was removed from <#${channelId}> because they didn't have their camera on.`).catch(err => { console.log(err) });
             this.vcmon_sessions[channelId][memberId].removed = true;
             this.vcmon_sessions[channelId][memberId].rejoin = null;
           }
           else {
             member.timeout(10 * 60 * 1000,`Camera is required to be turned on in ${channel.name}.`).catch(err => { console.log(err) });
-            logs.send(`<@${memberId}> was timed out because they didn't have their camera on in <#${channelId}>.`).catch(err => { console.log(err) });
+            logs?.send(`<@${memberId}> was timed out because they didn't have their camera on in <#${channelId}>.`).catch(err => { console.log(err) });
             this.vcmon_sessions[channelId][memberId].timeout = true;
             this.vcmon_sessions[channelId][memberId].rejoin = null;
           }
@@ -821,6 +823,15 @@ function isExempt(member) {
  async function sweepVoiceChannels(guild) {
    const now = Date.now();
 
+   let logs;
+
+   if(version === "prod"){
+     logs = guild.channels.cache.get(ids.channels.videoChannelLogging);
+   }
+   else {
+     logs = guild.channels.cache.get(ids.channels.test_systemMessages);
+   }
+
    // Clean up expired rejoin-offense records
    for (const [userId, disconnectedAt] of recentDisconnects.entries()) {
      if (now - disconnectedAt > VCCONFIG.REJOIN_WINDOW_MS) {
@@ -877,7 +888,7 @@ function isExempt(member) {
              module.exports.vcmon_sessions[channel.id][memberId].removed = true;
            }
 
-           await member.voice.disconnect('Rejoined camera-required channel without camera').catch(console.error);
+           await member.voice.disconnect('Rejoined camera-required channel without camera').catch(console.log);
 
            // Apply timeout if the bot has ModerateMembers permission and member is moderatable
            if (member.moderatable) {
@@ -886,14 +897,10 @@ function isExempt(member) {
              }
              await member
              .timeout(VCCONFIG.TIMEOUT_DURATION_MS, 'Repeatedly joined camera-required voice room without camera')
-             .catch(console.error);
+             .catch(console.log);
            }
 
-           await member
-           .send(
-             `You were disconnected and given a 20-minute timeout because you rejoined **${channel.name}** (a camera-required voice room) without turning your camera on.`
-           )
-           .catch(() => {});
+           await logs?.send(`<@${memberId}> was timed-out (camera-required).`).catch(console.log);
 
            console.log(`[cameraGuard] Timed out ${member.user.tag} for rejoining ${channel.name} without camera.`);
          }
@@ -909,14 +916,9 @@ function isExempt(member) {
            module.exports.vcmon_sessions[channel.id][memberId].removed = true;
          }
 
-         await member.voice.disconnect('Camera required in this voice channel').catch(console.error);
+         await member.voice.disconnect('Camera required in this voice channel').catch(console.log);
 
-         await member
-         .send(
-           `You were disconnected from **${channel.name}** because you didn't have your camera on. ` +
-           `Please enable your camera immediately if you rejoin.`
-         )
-         .catch(() => {});
+         await logs?.send(`<@${memberId}> was disconnected from ${channel.name} (camera-required).`).catch(console.log);
 
          console.log(`[cameraGuard] Disconnected ${member.user.tag} from ${channel.name} (no camera).`);
          continue;
@@ -942,6 +944,15 @@ function isExempt(member) {
            await member.send(warningText).catch(() => {});
          }
 
+         memberdb.memberdb[member.id] ??= {};
+         memberdb.memberdb[member.id].cameraWarning ??= false;
+
+         if (!memberdb.memberdb[member.id].cameraWarning){
+           member.send(messages.cameraWarning.content).catch(console.log);
+           memberdb.memberdb[member.id].cameraWarning = true;
+           await memberdb.save();
+         }
+
          console.log(`[cameraGuard] Warned ${member.user.tag} in ${channel.name}.`);
        }
      }
@@ -954,7 +965,7 @@ function isExempt(member) {
      }
    }
  }
- 
+
  /**
  * Starts the continuous background monitor. Call once inside ClientReady.
  */

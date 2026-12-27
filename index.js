@@ -394,13 +394,34 @@ client.on('messageCreate', async message => {
 	const moderator = mem.roles.cache.has(ids.roles.moderator);
 	const admin = mem.roles.cache.has(ids.roles.admin);
 	const owner = client.users.cache.get(ids.members.owner)
-  	?? await client.users.fetch(ids.members.owner).catch(() => null);
+	?? await client.users.fetch(ids.members.owner).catch(() => null);
 
 	if (dm){
-		if (mem?.roles.cache.has(ids.roles.newcomer)){
-			const automodResult = await automod.automod(message);
-			if (automodResult.type === "none" || (automodResult.type === "verify" && automodResult.selfie === "required")){
-				message.reply("I am a bot and I was unable to verify you automatically. Please send your message to a real person moderator.").catch(err => console.log(err));
+		if (mem?.roles.cache.has(ids.roles.newcomer)) {
+			const automodResult = await automod.dmautomod(message, guild, mem);
+			console.log(automodResult);
+			if (automodResult.type === "none"){
+				const aiResult = await jalendu.newcomers(message, owner, mem);
+			  console.log(aiResult);
+				if (aiResult.action !== "verify") {
+					await message
+					.reply(
+						`I am a bot and I was unable to verify you automatically. ` +
+						`Please post your answers to the three intro questions in ` +
+						`the server's landing-zone channel or message a moderator.`
+					)
+					.catch((err) => console.log(err));
+				}
+			}
+			else if (automodResult.type !== "verify") {
+				await message
+				.reply(
+					`I am a bot and I was unable to verify you automatically ` +
+					`because your message contained disallowed content. Please answer the ` +
+					`three intro questions in the server's landing-zone channel or message a moderator. ` +
+					`Include only answers to the questions.`
+				)
+				.catch((err) => console.log(err));
 			}
 		}
 		else if (message.content.startsWith('.qo')) {
@@ -442,7 +463,7 @@ client.on('messageCreate', async message => {
 			const channelId = match?.[1];
 
 			if (!channelId) {
-  			return message.reply("Please provide a valid channel ID or mention.").catch(err => console.log(err));
+				return message.reply("Please provide a valid channel ID or mention.").catch(err => console.log(err));
 			}
 
 			const channel = client.channels.cache.get(channelId) ?? await client.channels.fetch(channelId);
@@ -451,7 +472,7 @@ client.on('messageCreate', async message => {
 				return message.reply(`Channel ${channelId} not found or inaccessible by me.`).catch(() => null);
 			}
 
-      channel.send(content.replace(/^\S+\s+\S+\s*/, "")).catch(() => null);
+			channel.send(content.replace(/^\S+\s+\S+\s*/, "")).catch(() => null);
 		}
 		else if (message.content.startsWith('.refresh stats')) {
 			if(!moderator){
@@ -507,7 +528,7 @@ client.on('messageCreate', async message => {
 
 			const warningMessage = fetched.find(
 				msg =>
-					msg.author.id === client.user.id &&
+				msg.author.id === client.user.id &&
 					msg.embeds?.[0]?.description?.startsWith('```ansi\n\u001b')
 			);
 
@@ -517,14 +538,14 @@ client.on('messageCreate', async message => {
 
 			if (!welcomeMessage) {
 				if (fetched.size > 0) {
-          await landing_zone.bulkDelete(fetched.size, true).catch(console.log);
+					await landing_zone.bulkDelete(fetched.size, true).catch(console.log);
 				}
 
 				await landing_zone.send({ embeds: [welcomeEmbed] })
-					.then((msg) => {
-						msg.pin();
-					})
-					.catch(console.log);
+				.then((msg) => {
+					msg.pin();
+				})
+				.catch(console.log);
 
 				infoMessage = false;
 				warningMessage = false;
@@ -535,27 +556,27 @@ client.on('messageCreate', async message => {
 
 			if(!infoMessage){
 				const info = new EmbedBuilder()
-					.setColor(0x0099FF)
-					.setTitle('Gay+ Men Meditating')
-					.setDescription('Server statistics pending...');
+				.setColor(0x0099FF)
+				.setTitle('Gay+ Men Meditating')
+				.setDescription('Server statistics pending...');
 
 				await landing_zone.send({ embeds: [info] }).catch(console.log);
 			}
 
 			const warningDescription = [
-			  '```ansi',
+				'```ansi',
 				'\u001b[1;33mNew members:\u001b[0;33m We prioritise the privacy and security of our members. ' +
 				'Write only simple text messages in this channel. ' +
 				'Messages with links, attachments etc. will be immediately deleted. ' +
 				'\u001b[0;31mThose with links to known high-risk domains will trigger a ban. ' +
 				'\u001b[0;32mTo get access to all of the members and channels of this group, ' +
 				'please reply to the questions above within 5 days of joining.\u001b[0m' +
-			  '```'
+				'```'
 			].join('\n');
 
 			const warningEmbed = new EmbedBuilder()
-			  .setColor(0xED4245)
-			  .setDescription(warningDescription);
+			.setColor(0xED4245)
+			.setDescription(warningDescription);
 
 			if (!warningMessage) {
 				//await landing_zone.send({ embeds: [warningEmbed] }).catch(console.log);
@@ -582,7 +603,7 @@ client.on('messageCreate', async message => {
 
 	memberdb.activity(client,message.member,'messages');
 
-  if (message.content.startsWith('.verify')) {
+	if (message.content.startsWith('.verify')) {
 		if(!moderator){
 			dismsg(message,'.verify is for moderators only.')
 			return;
@@ -599,7 +620,7 @@ client.on('messageCreate', async message => {
 		else {
 			member = null;
 			match = message.content.match(/<@!?(\d{17,19})>/);
-      if (match) {
+			if (match) {
 				userid = match[1];
 			}
 			else {
@@ -611,18 +632,18 @@ client.on('messageCreate', async message => {
 			automod.verify(client,member,agerole);
 		}
 		else {
-      if (userid) {
-        try {
-          const user = client.users.cache.get(userid) ?? await client.users.fetch(userid).catch(() => null);
-				  if (!Object.hasOwn(db.db,'autoverify')){
-					  db.db.autoverify = new Array();
-				  }
+			if (userid) {
+				try {
+					const user = client.users.cache.get(userid) ?? await client.users.fetch(userid).catch(() => null);
+					if (!Object.hasOwn(db.db,'autoverify')){
+						db.db.autoverify = new Array();
+					}
 					av = new Object();
 					av.userid = user?.id;
 					av.username = user?.username;
 					if (agerole) {
-					  av.agerole = agerole.id;
-				  }
+						av.agerole = agerole.id;
+					}
 					else {
 						av.agerole = null;
 					}
@@ -631,19 +652,19 @@ client.on('messageCreate', async message => {
 					const i = db.db.autoverify.findIndex(xav => xav.userid === user.id);
 
 					if (i > -1) {
-					  db.db.autoverify[i] = av;
+						db.db.autoverify[i] = av;
 					} else {
-					  db.db.autoverify.push(av);
+						db.db.autoverify.push(av);
 					}
-				  db.save = true;
+					db.save = true;
 
 					console.log(JSON.stringify(db.db.autoverify,null,2));
-        } catch (error) {
+				} catch (error) {
 					dismsg(message,'usage: .verify @member|@user [@agerole]')
-        }
-      } else {
+				}
+			} else {
 				dismsg(message,'usage: .verify @member|@user [@agerole]')
-      }
+			}
 		}
 
 		if (message) message.delete().catch(err => console.log(err));
@@ -667,7 +688,7 @@ client.on('messageCreate', async message => {
 	else if (message.content.startsWith('.autoverify')){
 		if(message.mentions.members.size > 0){
 			const member = message.mentions.members.first();
-		  automod.autoverify(client,member);
+			automod.autoverify(client,member);
 		}
 	}
 	else if (message.content.startsWith('.cleanup')) {
@@ -695,9 +716,9 @@ client.on('messageCreate', async message => {
 		const member = message.mentions.members.first();
 
 		const embed = new EmbedBuilder()
-			.setTitle(member.displayName + " " + member.user.username + " " + member.user.id )
-			.setColor(0x00ffff)
-			.setImage(member.user.displayAvatarURL({ format: 'png', size: 2048 }));
+		.setTitle(member.displayName + " " + member.user.username + " " + member.user.id )
+		.setColor(0x00ffff)
+		.setImage(member.user.displayAvatarURL({ format: 'png', size: 2048 }));
 
 		message.channel.send({ embeds: [embed] }).catch(err => console.log(err));
 
@@ -746,8 +767,9 @@ client.on('messageCreate', async message => {
 		jalendu.setTZ(message, false);
 		const automodResult = await automod.automod(message);
 		console.log(JSON.stringify(automodResult,null,2));
-		if (automodResult.type === "none"){
-			jalendu.newcomers(message, owner);
+		if (automodResult.type === "none" || (automodResult.type === "verify" && automodResult.selfie === "required")){
+			const aiResult = await jalendu.newcomers(message, owner, mem);
+			console.log(JSON.stringify(aiResult,null,2));
 		}
 	}
 	else if (message.channel.id === ids.channels.test_landingZone) {
@@ -756,15 +778,15 @@ client.on('messageCreate', async message => {
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
 	else if (joinedRecently) {
-	  const automodResult = await automod.test(await automod.msglc(message));
-	  const ok = ['none', 'verify'];
+		const automodResult = await automod.test(await automod.msglc(message));
+		const ok = ['none', 'verify'];
 
-	  if (!ok.includes(automodResult.type)) {
-	    const report =
-	      `Recently joined member <@${message.author.id}> sent a message classified as ` +
-				`${automodResult.type} to <#${message.channel.id}>:\n>>> ${message.content}<<<`;
+		if (!ok.includes(automodResult.type)) {
+			const report =
+			`Recently joined member <@${message.author.id}> sent a message classified as ` +
+			`${automodResult.type} to <#${message.channel.id}>:\n>>> ${message.content}<<<`;
 			owner?.send(report).catch(err => console.log(err));
-	  }
+		}
 	}
 
 	if (message.channel.id === ids.channels.memberShortBios){

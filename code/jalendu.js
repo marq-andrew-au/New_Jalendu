@@ -12,8 +12,6 @@ const ai = new GoogleGenAI({ apiKey: geminiAPIKey });
 
 const VALID_TIMEZONES = new Set(Intl.supportedValuesOf('timeZone'));
 
-const pendingIntroTimers = new Map();
-
 
 async function withRetry(fn, retries = 2, delayMs = 1500) {
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -205,99 +203,117 @@ async function evaluateNewcomerIntro(messageText, username = '') {
 }
 
 
-async function newcomers(message, owner) {
-  const userId = message.author.id;
+// Map<userId, { timer: NodeJS.Timeout, resolve: Function }>
+const pendingIntroTimers = new Map();
 
-  // Reset the 12-second timer if the newcomer sends another message while typing
-  if (pendingIntroTimers.has(userId)) {
-    clearTimeout(pendingIntroTimers.get(userId));
-  }
-
-  const timer = setTimeout(async () => {
+function cancelNewcomerTimer(userId) {
+  const pending = pendingIntroTimers.get(userId);
+  if (pending) {
+    clearTimeout(pending.timer);
+    pending.resolve({ action: 'none' });
     pendingIntroTimers.delete(userId);
+  }
+}
 
-    try {
-      // Confirm the member is still in the server and still has the newcomers role
-      const freshMember = await message.guild.members.fetch(userId).catch(() => null);
-      if (!freshMember || !freshMember.roles.cache.has(ids.roles.newcomer)) return;
 
-      // Fetch recent messages in #landing-zone and combine everything from this newcomer
-      const recentMessages = await message.channel.messages.fetch({ limit: 30 });
+function newcomers(message, owner, member = null) {
+  const userId = message.author.id;
+  const guild = message.guild ?? member?.guild;
 
-      const authorHistory = [...recentMessages.values()]
-      .filter((m) => m.author.id === userId && !m.author.bot)
-      .reverse() // Chronological order (oldest -> newest)
-      .map((m) => m.content.trim())
-      .filter(Boolean)
-      .join('\n');
+  cancelNewcomerTimer(userId);
 
-      if (!authorHistory) return;
+  return new Promise((resolve) => {
+    const timer = setTimeout(async () => {
+      pendingIntroTimers.delete(userId);
 
-      const aiEval = await evaluateNewcomerIntro(
-        authorHistory,
-        `${message.author.username} (${freshMember.displayName})`
-      );
+      try {
+        const freshMember = guild
+          ? await guild.members.fetch(userId).catch(() => null)
+          : member;
 
-      if (!aiEval) return;
+        if (!freshMember || !freshMember.roles.cache.has(ids.roles.newcomer)) {
+          return resolve({ action: 'none' });
+        }
 
-      // 1. High-risk / coded spam or hate speech -> alert mods (uncomment delete when ready)
-      if (aiEval.action === 'reject' && aiEval.riskScore >= 75) {
-        //await message.delete().catch(console.error);
+        // Fetch recent messages in the channel (works for both #landing-zone and DM channels)
+        const recentMessages = await message.channel.messages.fetch({ limit: 30 });
+
+        const authorHistory = [...recentMessages.values()]
+          .filter((m) => m.author.id === userId && !m.author.bot)
+          .reverse()
+          .map((m) => m.content.trim())
+          .filter(Boolean)
+          .join('\n');
+
+        if (!authorHistory) return resolve({ action: 'review' });
+
+        const aiEval = await evaluateNewcomerIntro(
+          authorHistory,
+          `${message.author.username} (${freshMember.displayName})`
+        );
+
+        if (!aiEval) return resolve({ action: 'review' });
+
+        // 1. High-risk / coded spam or hate speech
+        if (aiEval.action === 'reject' && aiEval.riskScore >= 75) {
+          if (owner) {
+            await owner
+              .send(
+                `🚨 **AI Rejected Newcomer${!message.guild ? ' (via DM)' : ''}** <@${userId}> (${message.author.tag})\n` +
+                `**Reason:** ${aiEval.modSummary} (Risk: ${aiEval.riskScore}/100)\n` +
+                `>>> ${authorHistory.slice(0, 1500)}`
+              )
+              .catch(console.error);
+          }
+          return resolve(aiEval);
+        }
+
+        // 2. High-confidence genuine intro -> verify + save timeZone
+        if (aiEval.action === 'verify' && aiEval.confidence >= 90 && aiEval.riskScore < 15) {
+          await automod.verify(message.client, freshMember, ids.roles.age18);
+
+          if (aiEval.ianaTimeZone && !memberdb.memberdb[userId]?.timeZone) {
+            memberdb.memberdb[userId] ??= {};
+            memberdb.memberdb[userId].timeZone = aiEval.ianaTimeZone;
+            await memberdb.save();
+          }
+
+          if (owner) {
+            await owner
+              .send(
+                `✅ **AI Auto-Verified${!message.guild ? ' (via DM)' : ''}** <@${userId}> (${message.author.tag})\n` +
+                `**Summary:** ${aiEval.modSummary}` +
+                (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
+              )
+              .catch(console.error);
+          }
+          return resolve(aiEval);
+        }
+
+        // 3. Borderline / incomplete intro
         if (owner) {
+          const missingText = aiEval.missingQuestions.length
+            ? `Missing Q${aiEval.missingQuestions.join(', Q')}`
+            : 'All questions addressed';
+
           await owner
-          .send(
-            `🚨 **AI Rejected Newcomer** <@${userId}> (${message.author.tag})\n` +
-            `**Reason:** ${aiEval.modSummary} (Risk: ${aiEval.riskScore}/100)\n` +
-            `>>> ${authorHistory.slice(0, 1500)}`
-          )
-          .catch(console.error);
-        }
-        return;
-      }
-
-      // 2. High-confidence genuine intro -> verify + save timeZone if detected
-      if (aiEval.action === 'verify' && aiEval.confidence >= 90 && aiEval.riskScore < 15) {
-        // Uncomment when ready to go live from dry-run:
-        await automod.verify(message.client, freshMember, ids.roles.age18);
-
-        if (aiEval.ianaTimeZone && !memberdb.memberdb[userId]?.timeZone) {
-          memberdb.memberdb[userId] ??= {};
-          memberdb.memberdb[userId].timeZone = aiEval.ianaTimeZone;
-          await memberdb.save();
+            .send(
+              `🕵️ **Newcomer Needs Review${!message.guild ? ' (via DM)' : ''}** <@${userId}> (${message.author.tag})\n` +
+              `**Assessment:** ${aiEval.modSummary} (${missingText}, Confidence: ${aiEval.confidence}%)\n` +
+              `>>> ${authorHistory.slice(0, 1500)}`
+            )
+            .catch(console.error);
         }
 
-        if (owner) {
-          await owner
-          .send(
-            `✅ **AI Auto-Verified** <@${userId}> (${message.author.tag})\n` +
-            `**Summary:** ${aiEval.modSummary}` +
-            (aiEval.ianaTimeZone ? ` | **TZ set:** \`${aiEval.ianaTimeZone}\`` : '')
-          )
-          .catch(console.error);
-        }
-        return;
+        return resolve(aiEval);
+      } catch (err) {
+        console.error('Error in debounced newcomers handler:', err);
+        return resolve({ action: 'review' });
       }
+    }, 25_000);
 
-      // 3. Borderline / incomplete intro -> leave in #landing-zone and brief mods
-      if (owner) {
-        const missingText = aiEval.missingQuestions.length
-        ? `Missing Q${aiEval.missingQuestions.join(', Q')}`
-        : 'All questions addressed';
-
-      await owner
-      .send(
-        `🕵️ **Newcomer Needs Review** <@${userId}> (${message.author.tag})\n` +
-        `**Assessment:** ${aiEval.modSummary} (${missingText}, Confidence: ${aiEval.confidence}%)\n` +
-        `>>> ${authorHistory.slice(0, 1500)}`
-      )
-      .catch(console.error);
-      }
-    } catch (err) {
-      console.error('Error in debounced newcomers handler:', err);
-    }
-  }, 25_000);
-
-  pendingIntroTimers.set(userId, timer);
+    pendingIntroTimers.set(userId, { timer, resolve });
+  });
 }
 
 
@@ -306,5 +322,6 @@ module.exports = {
   extractTimeZone,
   setTZ,
   evaluateNewcomerIntro,
-  newcomers
+  newcomers,
+  cancelNewcomerTimer
 };
