@@ -1,13 +1,14 @@
 === Extra Server Notes & FAQs ===
 
 ### Camera & Voice Guidelines
+
 - Camera-on is required in <#827890804701003827>, <#878067342888808448>, <#827991599304015922>, <#878067707889713193> and <#835771866064093184>
 - Cameras are optional elsewhere.
 
 The program to check that members have their camera on in the voice rooms that require it checks every 10 seconds, so the times allowed in the configuration may be exceeded by up to 10 seconds. The current configuration is:
 
 Warn after 30 seconds without camera.
-Disconnect after another 30 seconds without camera, so possibly 80 seconds in total.
+Disconnect after another 30 seconds without camera, so possibly 70 seconds in total.
 Remember the member for 10 minutes after disconnect.
 If they rejoin (any camera required room) after being disconnected within 10 minutes, they have 15 seconds to turn their camera on.
 Disconnected members who rejoin within 10 minutes and still don't put their camera on are timed out for 20 minutes.
@@ -24,6 +25,10 @@ Please remember that the meditation and yoga rooms are for the practice of medit
 Wearing of cock-rings or having erections while practicing meditation or yoga nude are acceptable but overt sexual acts such as masturbation or actual sex should be confined to the <#835771866064093184> other-room with cameras on, or the <#1403499160514334872> self-expression-room where cameras are optional.
 
 You can also make your own video room by entering <#1578674038866321529> make-your-own.
+
+### Pornography ###
+
+Pornographic images of yourself may be posted to <#827891462535905290> self-expression. Other porn can be posted to <#879584240499556353> off-topic, though ideally in some way relevant to the theme of this server since there are many many other servers where you can post gay porn. Porn movies may be streamed in <#1418484258992820254> cinema but again, ideally in some way relevant to the themes of this server.
 
 ### Privacy ###
 
