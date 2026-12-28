@@ -2,7 +2,7 @@ let { version } = require('../environment.json');
 
 let { geminiAPIKey, ids } = require('../config.json');
 
-const { GoogleGenAI, Type } = require('@google/genai');
+const { GoogleGenAI, Type, HarmCategory, HarmBlockThreshold } = require('@google/genai');
 
 const memberdb = require('../code/memberdb.js');
 
@@ -121,12 +121,6 @@ async function setTZ(message, writeReply=true) {
 }
 
 
-/**
-* Evaluates a newcomer's message in #landing-zone when deterministic keyword checks
-* didn't immediately verify or block them.
-*
-* Returns a structured assessment object, or null if the API call fails.
-*/
 async function evaluateNewcomerIntro(messageText, username = '') {
   if (!messageText || messageText.trim().length < 2) return null;
 
@@ -135,22 +129,28 @@ async function evaluateNewcomerIntro(messageText, username = '') {
       ai.models.generateContent({
         model: 'gemini-3.5-flash-lite',
         contents:
-        `Evaluate this newcomer introduction posted in #landing-zone.\n` +
-        `Author username/display name: "${username}"\n` +
-        `Message:\n"""${messageText}"""`,
+          `Evaluate this newcomer introduction posted in #landing-zone.\n` +
+          `Author username/display name: "${username}"\n` +
+          `Message:\n"""${messageText}"""`,
         config: {
+          safetySettings: [
+            {
+              category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+          ],
           systemInstruction:
-          'You are a strict, safety-first moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
-          'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
-          'Evaluate the message carefully:\n' +
-          '- "action": Choose one of three actions:\n' +
-          '  1. "verify": High confidence (>= 90) that the person is sincere, safe, non-abusive, and has answered the questions showing genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Tolerate normal typos (e.g. "mediation" for "meditation") and harmless casual remarks (e.g. "had account issues", "back after a break").\n' +
-          '  2. "review": Use this for ANY harmless greeting ("hi", "hello"), partial/incomplete intro where questions are still missing, or unclear/borderline messages. NEVER use "reject" simply because information is incomplete.\n' +
-          '  3. "reject": Use ONLY when there is active harm or abuse—hate speech, slurs, harassment, coded spam/seller/CSAM/telegram/mega solicitation, pure hookup/NSFW solicitation with zero interest in meditation/yoga, OR financial/charity/donation begging and sob-story requests for money, food, or aid.\n' +
-          '- "riskScore": 0 (completely benign, including incomplete greetings) to 100 (clear spam, seller, troll, financial/charity scam, or hate speech). Only assign riskScore >= 75 when action is "reject". If riskScore >= 15, action MUST NOT be "verify".\n' +
-          '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
-          '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
-          '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
+            'You are a balanced moderator assistant for a private gay men\'s meditation and yoga Discord community. ' +
+            'Newcomers are asked 3 questions: (1) About themselves (age, gender, sexuality, etc.), (2) Experience with meditation or yoga, (3) Why they want to join. ' +
+            'Evaluate the message carefully:\n' +
+            '- "action": Choose one of three actions:\n' +
+            '  1. "verify": High confidence (>= 90) that the person is sincere, safe, non-abusive, and has answered all 3 questions showing genuine interest in meditation, yoga, mindfulness, spirituality, or personal growth within a gay men\'s community. Messages that mention meditation/yoga/mindfulness alongside sexual, sensual, or kink terms such as "tantra", "mindful gooning", "mindful masturbation", "naked yoga", "nude meditation", "body positivity" should be considered as a genuine interest in the server\'s themes. People who seek friends or like-minded contacts in addition to an interest in meditation or yoga should attract the verify action. Tolerate normal typos (e.g. "mediation" for "meditation") and harmless casual remarks.\n' +
+            '  2. "review": Use this for ANY harmless greeting ("hi", "hello"), partial/incomplete intro where questions are still missing, OR borderline messages where a human mod should decide if the intent is sincere. NEVER use "reject" simply because information is incomplete or includes sexual terms.\n' +
+            '  3. "reject": Use ONLY when there is unambiguous active harm or abuse—hate speech, slurs, harassment, coded spam/seller/CSAM/telegram/zangi/read my profile/mega/links solicitation, explicit hookup/cruising ads (e.g. "looking to trade pics", "horny/down to meet") with zero genuine engagement with meditation/yoga, OR financial/charity/donation begging.\n' +
+            '- "riskScore": 0 (completely benign, including incomplete greetings) to 100 (clear spam, seller, troll, financial/charity scam, or hate speech). Only assign riskScore >= 75 when action is "reject". If riskScore >= 15, action MUST NOT be "verify".\n' +
+            '- "missingQuestions": Array of question numbers (1, 2, or 3) that the user did not answer.\n' +
+            '- "ianaTimeZone": Valid IANA time zone (e.g., "America/Vancouver", "Australia/Sydney") ONLY if their current location is unambiguously stated with >85% certainty; otherwise empty string "".\n' +
+            '- "modSummary": One short, neutral sentence summarizing who they are and why you chose this action.',
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -171,7 +171,7 @@ async function evaluateNewcomerIntro(messageText, username = '') {
               missingQuestions: {
                 type: Type.ARRAY,
                 items: { type: Type.INTEGER },
-                description: 'Which of the 3 intro questions (1, 2, 3) were left unanswered.',
+                description: 'Which of the 3 intro questions (1, 2, or 3) were left unanswered.',
               },
               ianaTimeZone: {
                 type: Type.STRING,
@@ -187,6 +187,9 @@ async function evaluateNewcomerIntro(messageText, username = '') {
         },
       })
     );
+
+    // Guard against empty response.text if another non-configurable filter (e.g. CSAM) triggers
+    if (!response.text) return null;
 
     const result = JSON.parse(response.text);
 
