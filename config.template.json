@@ -96,6 +96,15 @@
     ".channels",
     ".welcome",
     ".spam",
-    ".knowledge"
+    ".knowledge",
+    ".verify",
+    ".data",
+    ".test",
+    ".autoverify",
+    ".cleanup",
+    ".avatar",
+    ".qo",
+    ".vcmon",
+    ".vlc"
   ]
 }
