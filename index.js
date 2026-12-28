@@ -406,9 +406,11 @@ client.on('messageCreate', async message => {
 				if (aiResult.action !== "verify") {
 					await message
 					.reply(
-						`I am a bot and I was unable to verify you automatically. ` +
-						`Please post your answers to the three intro questions in ` +
-						`the server's landing-zone channel or message a moderator.`
+						`I (bot) couldn't automatically verify you yet because some details from our intro questions appear to be missing or unclear.\n\n` +
+					  `Please reply with your answers to all three questions (or message a moderator for help):\n` +
+						`1. Tell us a bit about yourself (age, gender, sexuality, location etc.).\n` +
+					  `2. What is your experience with meditation or yoga, if any?\n` +
+					  `3. Why would you like to join this group?`
 					)
 					.catch((err) => console.log(err));
 				}
@@ -416,10 +418,11 @@ client.on('messageCreate', async message => {
 			else if (automodResult.type !== "verify") {
 				await message
 				.reply(
-					`I am a bot and I was unable to verify you automatically ` +
-					`because your message contained disallowed content. Please answer the ` +
-					`three intro questions in the server's landing-zone channel or message a moderator. ` +
-					`Include only answers to the questions.`
+					`I (bot) couldn't automatically verify you yet because your answer contained disallowed extraeneous content.\n\n` +
+					`Please reply ONLY with your answers to all three questions (or message a moderator for help):\n` +
+					`1. Tell us a bit about yourself (age, gender, sexuality, location etc.).\n` +
+					`2. What is your experience with meditation or yoga, if any?\n` +
+					`3. Why would you like to join this group?`
 				)
 				.catch((err) => console.log(err));
 			}
