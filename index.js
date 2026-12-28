@@ -796,7 +796,7 @@ client.on('messageCreate', async message => {
 		jalendu.setTZ(message,true);
 	}
 	else {
-		jalendu.setTZ(message,false);
+		jalendu.setTZ(message,true);
 	}
 
 	maint.spamcheck(message);
