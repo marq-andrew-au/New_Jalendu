@@ -196,10 +196,12 @@ async function initServerGuide(client) {
   // 3. Respond to DMs or @Jalendu mentions
   client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
-    if (INFO_CHANNEL_IDS.has(message.channelId)) return;
 
-    const isDM = !message.guild;
+    const isInfoChannel = INFO_CHANNEL_IDS.has(message.channelId);
     const isMentioned = message.mentions.has(client.user);
+    const isDM = !message.guild;
+
+    if (isInfoChannel && !isMentioned) return;
     if (!isDM && !isMentioned) return;
 
     // Strip @Jalendu mention if used in a server channel
