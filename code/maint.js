@@ -1007,18 +1007,18 @@ module.exports.spamscan = async function(client, force) {
 
           // 2. Effective permissions for a Verified + Age 18+ member
           const verifiedRole = guild.roles.cache.get(ids.roles.verified);
-          const age18Role = guild.roles.cache.get('828732299390353448'); // Age 18 +
+          const age18Role = guild.roles.cache.get(ids.roles.age18);
 
           const verifiedPerms = verifiedRole ? channel.permissionsFor(verifiedRole) : null;
           const age18Perms = age18Role ? channel.permissionsFor(age18Role) : null;
 
+          // Can view if EITHER Verified OR Age 18+ has ViewChannel
           const canView =
             verifiedPerms?.has(PermissionFlagsBits.ViewChannel) ||
             age18Perms?.has(PermissionFlagsBits.ViewChannel);
 
-          const canSend =
-            verifiedPerms?.has(PermissionFlagsBits.SendMessages) ||
-            age18Perms?.has(PermissionFlagsBits.SendMessages);
+          // Can send ONLY if Verified has SendMessages (blocks read-only info channels)
+          const canSend = verifiedPerms?.has(PermissionFlagsBits.SendMessages);
 
           if (!canView || !canSend) continue;
 
