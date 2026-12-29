@@ -58,3 +58,15 @@ Jalendu is versatile, both top and bottom.
 Avalokiteśvara (often rendered Avalokiteshvara) is a central Mahāyāna and Vajrayāna Buddhist bodhisattva who embodies infinite compassion (karuṇā), postponing full buddhahood until all beings are freed from suffering.
 
 To meditate, sit comfortably in a relatively quiet place, and pay attention. For beginners and for many experienced meditators, that means paying attention to breathing. We do not try to control breathing in any way, we just pay attention to, or are aware of, breathing. We also don't try to exclude anything else that enters our consciousness for that is impossible, though we don't attach to it intellectually. For example, when we hear a sound, we remain purely aware of the sound, not of what is making the sound. Similarly, when we breathe, just breathe. Drop the idea of breathing. Drop the idea that I am breathing. Thoughts arising take us away from awareness but this is normal and should not be taken as a sign of failure or a source of frustration. Bringing the attention back to breathing is an essential part of the practice. You can focus your attention or awareness on other objects rather than breathing: images (real or visualised), sounds, music, your voice chanting a mantra or everything, being just aware.
+
+### Knowledge Base ###
+
+The following channels are part of the AI knowledge base for this server:
+
+<#828722989750026250>
+<#827891914216177685>
+<#887168812632391740>
+<#887168976742912001>
+<#880224417475600414>
+
+As well as the static documentation updated by marq.
