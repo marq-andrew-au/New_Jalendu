@@ -993,25 +993,34 @@ module.exports.spamscan = async function(client, force) {
     const channels = guild.channels.cache;
 
     for (const [channelId, channel] of channels) {
+
       if (channel && (channel.type === ChannelType.GuildText || channel.type === ChannelType.GuildVoice)) {
         try {
-
-          // if (!channel.permissionsFor(guild.members.me)?.has([
-          //     PermissionFlagsBits.ViewChannel,
-          //     PermissionFlagsBits.SendMessages])){
-          //   console.log(`Checking ${channel.name} -- bot doesn't have access.`);
-          //   continue;
-          // }
-
-          const role = guild.roles.cache.get(ids.roles.verified);
-          const permissions = channel.permissionsFor(role);
-
-          const hasWriteAccess = permissions.has([
+          // 1. Check that the BOT can view and read message history
+          const botPermissions = channel.permissionsFor(guild.members.me);
+          const canScan = botPermissions?.has([
             PermissionFlagsBits.ViewChannel,
-            PermissionFlagsBits.SendMessages
+            PermissionFlagsBits.ReadMessageHistory
           ]);
 
-          if (!hasWriteAccess) continue;
+          if (!canScan) continue;
+
+          // 2. Effective permissions for a Verified + Age 18+ member
+          const verifiedRole = guild.roles.cache.get(ids.roles.verified);
+          const age18Role = guild.roles.cache.get('828732299390353448'); // Age 18 +
+
+          const verifiedPerms = verifiedRole ? channel.permissionsFor(verifiedRole) : null;
+          const age18Perms = age18Role ? channel.permissionsFor(age18Role) : null;
+
+          const canView =
+            verifiedPerms?.has(PermissionFlagsBits.ViewChannel) ||
+            age18Perms?.has(PermissionFlagsBits.ViewChannel);
+
+          const canSend =
+            verifiedPerms?.has(PermissionFlagsBits.SendMessages) ||
+            age18Perms?.has(PermissionFlagsBits.SendMessages);
+
+          if (!canView || !canSend) continue;
 
           console.log(`Checking ${channel.name}`);
 
