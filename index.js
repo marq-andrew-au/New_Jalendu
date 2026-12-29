@@ -588,9 +588,6 @@ client.on('messageCreate', async message => {
 			}
 		}
 		else if (message.content.startsWith('.spam')) {
-			if(!moderator){
-				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
-			}
 			maint.spamdata(message);
 		}
 		else {
