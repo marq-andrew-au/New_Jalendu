@@ -731,7 +731,7 @@ async function calculateAttachmentHash(url, algorithm = 'sha256') {
 }
 
 
-module.exports.spamdata = async function(message) {
+module.exports.spamdata = async function(message, isReply = false) {
   if(!Object.hasOwn(db.db, "spamdata")){
     db.db.spamdata = new Array();
   }
@@ -806,10 +806,9 @@ module.exports.spamdata = async function(message) {
 
 	console.log(db.db.spamdata);
 
-  message.delete().catch(err => { console.log(err) });
-
-
-  //if the message is not a dm and spamdata() was initiated as a reply, time out the author
+  if (isReply) {
+    spamact(message);
+  }
 }
 
 
@@ -818,7 +817,11 @@ async function spamact(message){
     return;
   }
 
-  if (message.channel.type === ChannelType.DM) {
+   if (message.author.bot) {
+     return;
+   }
+
+  if (!message.guild) { //dm
     return;
   }
 

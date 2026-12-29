@@ -588,6 +588,9 @@ client.on('messageCreate', async message => {
 			}
 		}
 		else if (message.content.startsWith('.spam')) {
+			if(!moderator){
+				return message.reply(`${message.content} is mod only.`).catch(err => console.log(err));
+			}
 			maint.spamdata(message);
 		}
 		else {
@@ -737,21 +740,16 @@ client.on('messageCreate', async message => {
 		maint.spamscan(client, true);
 	}
 	else if (message.content.startsWith('.spam')) {
-		if(!moderator){
-			dismsg(message,'.spam is for moderators only.')
-			return;
-		}
-
 		if (message.reference && message.reference.messageId) {
 			try {
 				const repliedMessage = await message.fetchReference();
-				maint.spamdata(repliedMessage);
+				maint.spamdata(repliedMessage, true);
 			} catch (error) {
 				console.log(error);
 			}
 		}
 		else {
-			maint.spamdata(message);
+			maint.spamdata(message, false);
 		}
 
 		if (message) message.delete().catch(err => console.log(err));
