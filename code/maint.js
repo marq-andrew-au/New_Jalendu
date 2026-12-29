@@ -812,6 +812,11 @@ module.exports.spamdata = async function(message, isReply = false) {
 }
 
 
+//The point of time out on spam is to choke bot postingmany messages
+//not to punish a member, so no point timeing out on old messages
+
+const toLimit = 2 * 60 * 60 * 1000;
+
 async function spamact(message){
   if(!message){
     return;
@@ -825,15 +830,11 @@ async function spamact(message){
     return;
   }
 
-  const member = message.member;
+  const messageAge = Date.now() - message.createdTimestamp;
 
-  if (member) {
-    if (member.communicationDisabledUntil && member.communicationDisabledUntil > Date.now()) {
-    }
-    else {
-      member.timeout(60 * 60 * 1000, 'Attempted to post known scam/spam material.').catch(err => console.log(err));
-      message.channel.send(`<@${message.author.id}> attempted to post known scam/spam material and is timed out.`).catch(err => console.log(err));
-    }
+  if (message.member && !message.member.isCommunicationDisabled() && messageAge < toLimit) {
+    message.member.timeout(60 * 60 * 1000, 'Attempted to post known scam/spam material.').catch(err => console.log(err));
+    message.channel.send(`<@${message.author.id}> attempted to post known scam/spam material and is timed out.`).catch(err => console.log(err));
   }
 
   await message.delete().catch(err => console.log(err));
@@ -975,8 +976,6 @@ module.exports.eventSpam = async function (client) {
   }
 };
 
-
-const toLimit = 7 * 24 * 60 * 60 * 1000;
 
 module.exports.spamscan = async function(client, force) {
 
