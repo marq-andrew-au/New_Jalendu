@@ -762,17 +762,16 @@ client.on('messageCreate', async message => {
 
 	if(message.channel.id === ids.channels.landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.verified)) return;
-		jalendu.setTZ(message, false);
+		await jalendu.setTZ(message, false);
 		const automodResult = await automod.automod(message);
 		console.log(JSON.stringify(automodResult,null,2));
-		if (automodResult.type === "none" || (automodResult.type === "verify" && automodResult.selfie === "required")){
+		if (message && automodResult.type === "none" || (automodResult.type === "verify" && automodResult.selfie === "required")){
 			const aiResult = await jalendu.newcomers(message, owner, mem);
 			console.log(JSON.stringify(aiResult,null,2));
 		}
 	}
 	else if (message.channel.id === ids.channels.test_landingZone) {
 		if (message.member?.roles.cache.has(ids.roles.test_verified)) return;
-		jalendu.setTZ(message);
 		console.log(JSON.stringify(await automod.automod(message, true),null,2));
 	}
 	else if (joinedRecently) {
@@ -788,13 +787,13 @@ client.on('messageCreate', async message => {
 	}
 
 	if (message.channel.id === ids.channels.memberShortBios){
-		jalendu.setTZ(message,true);
+		await jalendu.setTZ(message,true);
 	}
 	else {
-		jalendu.setTZ(message,true);
+		await jalendu.setTZ(message,true);
 	}
 
-	maint.spamcheck(message);
+	await maint.spamcheck(message);
 });
 
 
