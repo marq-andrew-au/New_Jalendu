@@ -70,3 +70,7 @@ The following channels are part of the AI knowledge base for this server:
 <#880224417475600414>
 
 As well as the static documentation updated by marq.
+
+### Spam ###
+
+If you see spam invitation links or images, being posted in rapid succession to different server channels, often to the chat channel attached to voice channels, the person posting them's account is probably hacked. You can reply to one of the messages with `.spam` . This will 1. add the invite link or a cryptographic hash of the image to the bot's spam database, 2. time out the member (only if the message is very recent) to choke the bot posting them, 3. delete the message, 4. trigger a process that will scan all the channels and delete the same message wherever it is found. If the same invite or image is posted in future, it will be automatically and immediately deleted.
