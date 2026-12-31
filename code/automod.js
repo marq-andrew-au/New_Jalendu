@@ -21,6 +21,7 @@ var path = require('path');
 var filename = path.basename(__filename) + ': ';
 var filenamn = filename + '/n';
 
+
 function reviver(key, value) {
   if (typeof value === "string" && key.includes('time')) {
     return new Date(value);
@@ -40,29 +41,8 @@ async function delmsg(message) {
     });
 }
 
+
 module.exports.violators = {};
-
-
-let bannedSet = new Set();
-let normalizedBadIds = [];
-
-module.exports.setup = function() {
-  const fileContent = fs.readFileSync('./data/data.json', 'utf8');
-  data = JSON.parse(fileContent);
-
-  // Build fast lookup structures for banned symbols and badids
-  bannedSet = new Set(
-    (data.banned || []).filter(entry => !entry.startsWith('^v^'))
-  );
-
-  normalizedBadIds = (data.badids || [])
-    .filter(term => !term.startsWith('^v^'))
-    .map(term => ({
-      original: term,
-      clean: term.toLowerCase().replace(/[\s._-]+/g, '')
-    }));
-};
-
 
 
 module.exports.welcomeDM = function(member, client, test = false) {
@@ -78,6 +58,78 @@ module.exports.welcomeDM = function(member, client, test = false) {
     memberintro = client.channels.cache.get(ids.channels.memberIntroductions);
   }
 }
+
+
+let bannedSet = new Set();
+const symbolBadIds = [];
+const exactBadIds = [];
+const normalizedBadIds = [];
+
+const smallCapsMap = {
+  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g',
+  'ʜ': 'h', 'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n',
+  'ᴏ': 'o', 'ᴘ': 'p', 'ꞯ': 'q', 'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u',
+  'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z'
+};
+
+function cleanString(text) {
+  return text
+    // 1. Convert Regional Indicator emojis (🇸🇪🇱🇱🇪🇷 -> seller) before NFKD
+    .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, char =>
+      String.fromCharCode(char.codePointAt(0) - 0x1F1E6 + 97)
+    )
+    // 2. Decompose fancy Unicode fonts (e.g., 𝐒𝐄𝐋𝐋𝐄𝐑 -> SELLER)
+    .normalize('NFKD')
+    .toLowerCase()
+    // 3. Map Latin small caps (e.g., ꜱᴇʟʟᴇʀ -> seller)
+    .replace(/[ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ]/g, char => smallCapsMap[char] || char)
+    // 4. Map common Cyrillic/Greek homoglyphs
+    .replace(/[аàáâãäå]/g, 'a')
+    .replace(/[еèéêë]/g, 'e')
+    .replace(/[іìíîï]/g, 'i')
+    .replace(/[м]/g, 'm')
+    .replace(/[оòóôõö]/g, 'o')
+    .replace(/[ѕ]/g, 's')
+    .replace(/[с]/g, 'c')
+    .replace(/[р]/g, 'p')
+    .replace(/[т]/g, 't')
+    .replace(/[у]/g, 'y')
+    .replace(/[х]/g, 'x')
+    // 5. Leetspeak replacements (keep '!' stripped in step 6 so ‼️SELLER‼️ -> "seller")
+    .replace(/0/g, 'o')
+    .replace(/[1|]/g, 'i')
+    .replace(/3/g, 'e')
+    .replace(/[4@]/g, 'a')
+    .replace(/[5$]/g, 's')
+    .replace(/7/g, 't')
+    // 6. Strip remaining emojis, punctuation, spaces, and zero-width chars
+    .replace(/[^a-z0-9]/g, '');
+}
+
+module.exports.setup = function() {
+  const fileContent = fs.readFileSync('./data/data.json', 'utf8');
+  data = JSON.parse(fileContent);
+
+  symbolBadIds.length = 0;
+  exactBadIds.length = 0;
+  normalizedBadIds.length = 0;
+
+  // Build fast lookup structures for banned symbols and badids
+  bannedSet = new Set(
+    (data.banned || []).filter(entry => !entry.startsWith('^v^'))
+  );
+
+  for (const id of data.badids) {
+    if (id.startsWith('=') && id.endsWith('=') && id.length > 2) {
+      const rawWord = id.slice(1, -1);
+      exactBadIds.push({ original: id, clean: cleanString(rawWord) });
+    } else if (!/[a-z0-9]/i.test(id)) {
+      symbolBadIds.push(id);
+    } else {
+      normalizedBadIds.push({ original: id, clean: cleanString(id) });
+    }
+  }
+};
 
 
 module.exports.banned = function(text) {
@@ -104,17 +156,26 @@ module.exports.banned = function(text) {
 module.exports.badid = function(text) {
   if (!text) return null;
 
-  const normalized = text
-    .toLowerCase()
-    .replace(/[\s._-]+/g, '')
-    .replace(/0/g, 'o')
-    .replace(/1/g, 'i')
-    .replace(/3/g, 'e')
-    .replace(/4/g, 'a')
-    .replace(/5/g, 's');
+  const strippedText = text.replace(/[\u200B-\u200D\uFE0E\uFE0F\uFEFF]/g, '');
 
+  // 1. Check raw symbols/emojis first (e.g., "📂")
+  for (const sym of symbolBadIds) {
+    if (strippedText.includes(sym)) return sym;
+  }
+
+  const normalized = cleanString(strippedText);
+  if (!normalized) return null;
+
+  // 2. Exact match check (e.g., "=seller=")
+  for (const item of exactBadIds) {
+    if (item.clean && normalized === item.clean) {
+      return item.original;
+    }
+  }
+
+  // 3. Substring match for unmistakable spam phrases
   for (const item of normalizedBadIds) {
-    if (normalized.includes(item.clean)) {
+    if (item.clean && normalized.includes(item.clean)) {
       return item.original;
     }
   }
