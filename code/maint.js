@@ -256,6 +256,7 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
     .sort((a, b) => a.rawPosition - b.rawPosition);
 
   const sections = [];
+  const aiEntries = [];
 
   categories.forEach(category => {
     const channels = guild.channels.cache
@@ -268,14 +269,27 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
       const permissions = channel.permissionsFor(roleId);
 
       if (permissions && permissions.has(PermissionsBitField.Flags.ViewChannel)) {
-        const topic =
-          channel.type === ChannelType.GuildText
-            ? channel.topic
-            : vc_channels[channel.name];
+        const hasTopic = [
+          ChannelType.GuildText,
+          ChannelType.GuildForum,
+          ChannelType.GuildAnnouncement,
+        ].includes(channel.type);
 
-        // Omit " : undefined" if a channel has no topic set
-        const line = topic ? `**${channel}** — ${topic}` : `**${channel}**`;
+        const topic = hasTopic ? channel.topic : vc_channels[channel.name];
+
+        const cleanTopic = topic
+        ? topic.replace(/(^|\s)#([a-z0-9-_]+)/gi, (match, prefix, name) => {
+          const target = guild.channels.cache.find(c => c.name === name.toLowerCase());
+          return target ? `${prefix}<#${target.id}>` : match;
+        })
+        : '';
+
+        const line = cleanTopic ? `**${channel}** — ${cleanTopic}` : `**${channel}**`;
         visibleChannels.push(line);
+
+        aiEntries.push(
+          `[Channel: ${channel.name} | Mention: <#${channel.id}>]${cleanTopic ? ` — ${cleanTopic}` : ''}`
+        );
       }
     });
 
@@ -366,6 +380,8 @@ module.exports.channels = async function(client, roleId, outputChannelId) {
   if (batch.length > 0) {
     await output.send({ embeds: batch }).catch(console.error);
   }
+
+  //fs.writeFileSync('./data/aiEntries.json', JSON.stringify(aiEntries, null, 2), 'utf-8');
 };
 
 

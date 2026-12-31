@@ -33,11 +33,19 @@ const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes of inactivity resets chat
 */
 function resolveChannelMentions(text, client) {
   if (!text) return '';
-  return text.replace(/<#(\d+)>/g, (match, channelId) => {
-    const channel = client.channels.cache.get(channelId);
-    return channel ? `[Channel: ${channel.name} | Mention: <#${channelId}>]` : match;
-  });
+  return text
+    // 1. Convert standard <#1234567890> tags
+    .replace(/<#(\d+)>/g, (match, channelId) => {
+      const channel = client.channels.cache.get(channelId);
+      return channel ? `[Channel: ${channel.name} | Mention: <#${channelId}>]` : match;
+    })
+    // 2. Auto-heal any copied Discord UI links like "⁠Gay+ Men Meditating⁠roles"
+    .replace(/\u2060?Gay\+ Men Meditating\u2060([a-z0-9-_]+)/gi, (match, name) => {
+      const channel = client.channels.cache.find(c => c.name === name.toLowerCase());
+      return channel ? `[Channel: ${channel.name} | Mention: <#${channel.id}>]` : `#${name}`;
+    });
 }
+
 
 /**
 * Extracts plain text + embeds from a Discord message and resolves channel mentions
