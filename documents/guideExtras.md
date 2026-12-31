@@ -71,6 +71,16 @@ The following channels are part of the AI knowledge base for this server:
 
 As well as the static documentation updated by marq.
 
+### Setting Roles and Adult Channels Access ###
+
+Set your roles by going to the <#828724253938942014>. It is best to start at the top because some role selections won't be available until you have set your age role.
+
+Underneath each question there is an emoji followed by a number (the number of times it has been selected before). Choose the emoji option you want and click on it. When selected, the number will increase by 1 and it will become hi-lighted. For some questions, you can choose multiple options.
+
+The age role, <@&828732299390353448> role makes adult channels visible in the channels list, however you must be classified as an adult by Discord to be able to actually enter them. Go to ⚙️ User Settings -> Account -> Account Status -> Age Group to check your age group. Only members with an Adult classification can see the contents of Adult channels, regardless of your role setting.
+
+Also, for iOS users, even if an adult user is verified as 18+ by Discord, iOS users are blocked from viewing age-restricted channels and servers by default unless they log in on desktop or a web browser and toggle on Allow access to age-restricted servers on iOS in their settings. (Notably, in Australia, Discord's Australia Teen Protections apply teen defaults automatically until a user explicitly confirms their 18+ age group)
+
 ### Spam ###
 
 If you see spam invitation links or images, being posted in rapid succession to different server channels, often to the chat channel attached to voice channels, the person posting them's account is probably hacked. You can reply to one of the messages with `.spam` . This will 1. add the invite link or a cryptographic hash of the image to the bot's spam database, 2. time out the member (only if the message is very recent) to choke the bot posting them, 3. delete the message, 4. trigger a process that will scan all the channels and delete the same message wherever it is found. If the same invite or image is posted in future, it will be automatically and immediately deleted.

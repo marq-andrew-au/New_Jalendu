@@ -915,63 +915,85 @@ async function heartbeat() {
 
 
 client.on('guildMemberAdd', async member => {
-  if (version === 'test') {
-    // return;
-  }
+	if (version === 'test') {
+		// return;
+	}
 
-  try {
-    const mods = client.channels.cache.get(ids.channels.systemMessages);
-    const landing_zone = client.channels.cache.get(ids.channels.landingZone);
+	try {
+		const mods = client.channels.cache.get(ids.channels.systemMessages);
+		const landing_zone = client.channels.cache.get(ids.channels.landingZone);
 
-    if (!mods || !landing_zone) {
-      console.log("Could not find mods or landing zone channels.");
-      return;
-    }
+		if (!mods || !landing_zone) {
+			console.log("Could not find mods or landing zone channels.");
+			return;
+		}
 
-    if (member.roles.cache.has(ids.roles.member)) {
-      await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.log);
-    }
+		if (member.roles.cache.has(ids.roles.member)) {
+			await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.log);
+		}
 
-    await member.roles.add(ids.roles.newcomer).catch(err => console.log('Failed to add newcomer role:', err));
+		await member.roles.add(ids.roles.newcomer).catch(err => console.log('Failed to add newcomer role:', err));
 
-    const username = member.user.username;
-    const displayName = member.displayName;
+		const ONE_DAY_MS = 24 * 60 * 60 * 1000; // Adjust to 48 * 60 * 60 * 1000 if you prefer 2 days
 
-    if (automod.banned(username)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
-      await member.roles.remove(ids.roles.newcomer).catch(console.log);
-      await landing_zone.send(`Excuse me ${member}, the user name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.log);
-			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.log);
-    }
-    else if (automod.banned(displayName)) {
-      await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
-      await member.roles.remove(ids.roles.newcomer).catch(console.log);
-      await landing_zone.send(`Excuse me ${member}, the display name that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`).catch(console.log);
-			await mods.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`).catch(console.log);
-    }
-    else if (automod.badid(username) || automod.badid(displayName)) {
-			//await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
-			//await member.roles.remove(ids.roles.newcomer).catch(console.log);
-			//await landing_zone.send(`Excuse me ${member}, your username/profile indicates that you don't intend to join this group for its intended purpose. Please DM a mod if I'm mistaken.`).catch(console.log);
-			//await mods.send(`${member}'s username or display name suggests a spammer. Member muted and enlarged avatar will not be posted.`).catch(console.log);
-    }
-    else {
+		const username = member.user.username;
+		const globalName = member.user.globalName ?? '';
+		const displayName = member.displayName;
+
+		const bannedInUser = automod.banned(username);
+		const bannedInDisplay = automod.banned(globalName) || automod.banned(displayName);
+		const badIdMatch =
+		automod.badid(username) ||
+			automod.badid(globalName) ||
+			automod.badid(displayName);
+
+		if (bannedInUser || bannedInDisplay) {
+			const label = bannedInUser ? 'user name' : 'display name';
+			await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
+			await member.roles.remove(ids.roles.newcomer).catch(console.log);
+			await landing_zone
+			.send(`Excuse me ${member}, the ${label} that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`)
+			.catch(console.log);
+			await mods
+			.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`)
+			.catch(console.log);
+		}
+		else if (badIdMatch) {
+			const accountAgeMs = Date.now() - member.user.createdTimestamp;
+			const accountAgeHours = (accountAgeMs / (1000 * 60 * 60)).toFixed(1);
+
+			// Never fetch, download, or embed the avatar on badid matches
+			if (accountAgeMs < ONE_DAY_MS) {
+				await mods
+				  .send(`🔨 Banning ${member} (\`${username}\` / \`${displayName}\`) — matched badid \`${badIdMatch}\` on a brand-new account (${accountAgeHours}h old). Avatar not fetched.`)
+				  .catch(console.log);
+				// await member
+				//   .ban({ deleteMessageSeconds: 86400, reason: `Bad ID (${badIdMatch}) + throwaway account (${accountAgeHours}h old)` })
+				//   .catch(console.log);
+			} else {
+				// Older account: leave unmuted for the landing-zone keyword honeypot; text-only alert to mods
+				await mods
+				  .send(`⚠️ ${member} (\`${username}\` / \`${displayName}\`) matched badid keyword \`${badIdMatch}\` (account age: ${Math.floor(accountAgeMs / ONE_DAY_MS)}d). Avatar withheld; watching in landing-zone.`)
+				  .catch(console.log);
+			}
+		}
+		else {
 			const embed = new EmbedBuilder()
-				.setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
-				.setColor('Random')
-				.setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 }));
+			  .setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
+			  .setColor('Random')
+			  .setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 }));
 
 			await mods.send({ embeds: [embed] }).catch(console.log);
 
-      automod.autoverify(client, member);
-    }
+			automod.autoverify(client, member);
+		}
 
-    memberdb.memdbset(member);
-    memberdb.save();
+		memberdb.memdbset(member);
+		memberdb.save();
 
-  } catch (error) {
+	} catch (error) {
 		console.log('Error handling guildMemberAdd:' + error);
-  }
+	}
 });
 
 

@@ -42,28 +42,27 @@ async function delmsg(message) {
 
 module.exports.violators = {};
 
+
+let bannedSet = new Set();
+let normalizedBadIds = [];
+
 module.exports.setup = function() {
-  var fileContent = fs.readFileSync('./data/data.json');
+  const fileContent = fs.readFileSync('./data/data.json', 'utf8');
   data = JSON.parse(fileContent);
-  data.spam ??= ["telegram"];
 
-  const xspam = ["cp group","cp link","group seller","mega link","rape and cp",
-    "telegram","young boy link","young girl link","zangi"];
+  // Build fast lookup structures for banned symbols and badids
+  bannedSet = new Set(
+    (data.banned || []).filter(entry => !entry.startsWith('^v^'))
+  );
 
-  const xspamSet = new Set(xspam);
-  const spamSet = new Set(data.spam);
+  normalizedBadIds = (data.badids || [])
+    .filter(term => !term.startsWith('^v^'))
+    .map(term => ({
+      original: term,
+      clean: term.toLowerCase().replace(/[\s._-]+/g, '')
+    }));
+};
 
-  for (let i = data.profane.length - 1; i >= 0; i--) {
-    const word = data.profane[i];
-    if (xspamSet.has(word)) {
-      if (!spamSet.has(word)) {
-        data.spam.push(word);
-        spamSet.add(word);
-      }
-      data.profane.splice(i, 1);
-    }
-  }
-}
 
 
 module.exports.welcomeDM = function(member, client, test = false) {
@@ -82,31 +81,46 @@ module.exports.welcomeDM = function(member, client, test = false) {
 
 
 module.exports.banned = function(text) {
+  if (!text) return null;
 
-  const input = text.split("");
+  const cleanText = text.replace(/[\u200B-\u200D\uFE0E\uFE0F\uFEFF]/g, '');
 
-  for (i = 0; i < input.length; i++) {
-    index = data.banned.indexOf(input[i]);
-
-    if (index > -1) {
-      return data.banned[index];
-    };
+  for (const char of [...cleanText]) {
+    if (bannedSet.has(char)) {
+      return char;
+    }
   }
+
+  for (const entry of bannedSet) {
+    if ([...entry].length > 1 && cleanText.includes(entry)) {
+      return entry;
+    }
+  }
+
   return null;
-}
+};
 
 
 module.exports.badid = function(text) {
+  if (!text) return null;
 
-  const input = text.replace(/ /g, '').toLowerCase();
+  const normalized = text
+    .toLowerCase()
+    .replace(/[\s._-]+/g, '')
+    .replace(/0/g, 'o')
+    .replace(/1/g, 'i')
+    .replace(/3/g, 'e')
+    .replace(/4/g, 'a')
+    .replace(/5/g, 's');
 
-  for (i = 0; i < data.badids.length; i++) {
-    if (input.includes(data.badids[i])){
-      return data.badids[i];
+  for (const item of normalizedBadIds) {
+    if (normalized.includes(item.clean)) {
+      return item.original;
     }
   }
+
   return null;
-}
+};
 
 
 const SPAM_DOMAINS_PATH = path.join(__dirname, '../data/spam-domains.json');
