@@ -83,21 +83,16 @@ const client = new Client({
 });
 
 
-client.on('debug', (info) => {
-  console.log(`[DEBUG] ${new Date().toISOString()} - ${info}`);
-});
+if (version === 'test') {
+  client.on('debug', (info) => console.log(`[DEBUG] ${info}`));
+}
 
-client.on('warn', (info) => console.log(`[WARN] ${info}`));
+client.on('warn', (info) => console.warn(`[WARN] ${info}`));
+client.on('error', (error) => console.error('[ERROR]', error));
 
-client.on('error', (error) => console.log(`[ERROR] ${error}`));
-
-client.on('shardConnect', (shardId, guilds) => {
-  console.log(`[PROGRESS] Shard ${shardId} connected to Discord.`);
-});
-
-client.on('shardReady', (shardId) => {
-  console.log(`[PROGRESS] Shard ${shardId} is ready and cached.`);
-});
+client.on('shardReady', (id) => console.log(`[SHARD ${id}] Ready and cached`));
+client.on('shardReconnecting', (id) => console.warn(`[SHARD ${id}] Reconnecting...`));
+client.on('shardDisconnect', (event, id) => console.warn(`[SHARD ${id}] Disconnected (${event.code})`));
 
 
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
