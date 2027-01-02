@@ -952,12 +952,6 @@ client.on('guildMemberAdd', async member => {
 			automod.badid(globalName) ||
 			automod.badid(displayName);
 
-		const avatarEval = await jalendu.evaluateAvatar(member);
-
-		if (avatarEval.flagged){
-			landingZoneLog.send(`${member}'s avatar is flagged as ${avatarEval.category}. ${avatarEval.reason}`);
-		}
-
 		if (bannedInUser || bannedInDisplay) {
 			const label = bannedInUser ? 'user name' : 'display name';
 			await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);

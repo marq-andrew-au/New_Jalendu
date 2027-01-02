@@ -84,3 +84,30 @@ Also, for iOS users, even if an adult user is verified as 18+ by Discord, iOS us
 ### Spam ###
 
 If you see spam invitation links or images, being posted in rapid succession to different server channels, often to the chat channel attached to voice channels, the person posting them's account is probably hacked. You can reply to one of the messages with `.spam` . This will 1. add the invite link or a cryptographic hash of the image to the bot's spam database, 2. time out the member (only if the message is very recent) to choke the bot posting them, 3. delete the message, 4. trigger a process that will scan all the channels and delete the same message wherever it is found. If the same invite or image is posted in future, it will be automatically and immediately deleted.
+
+### Channels and Permissions ###
+
+All channels on gay+ men meditating are private channels, meaning that the default @everyone role can't see anything.
+
+The @newcomer / @newcomer_muted role can see only the #landing-zone channel.
+The @verified role loses access to the #landing-zone but has access to the non-adult channels.
+The @Age 18+ role gains visibility in the channels list of the adult channels. Actual access requires Discord's platform wide Adult age classification (see ⚙️ User Settings -> Account -> Account Status -> Age Group). In addition, for some iOS users, you have to log into your Discord account using the web or the desktop application and turn on the setting that allows adult content on iOS.
+@see-video-channel-logging gives access to the vc logging channel.
+The @moderator role gives access to the landing-zone (so only newcomers and moderators have access here) as well as a set of moderator only channels.
+In addition there are a number of administrator channels used for development and testing.
+
+By removing the @newcomer (or @newcomer-muted) roles and adding the verified role, a member is verified. Since verified members don't have access to landing-zone, they are invisible to as well as never see the all too frequent attempts at abuse, spam or scams.
+
+### On-boarding ###
+
+When a member joins the server, since the default @everyone role has no access, they are assigned the @newcomer role by either the carl-bot or this server's Jalendu bot (whichever one gets there first). In addition, a daily full sweep of members ensures that if any members have fallen into limbo, nether newcomer nor verified, are corrected.
+
+Immediately on entry, a Jalendu bot process to vet newcomers based purely on their IDs and avatars runs.
+
+1. If any of the member's IDs contains a character from a list we maintain of objectionable characters (such as swaztika symbols), they are muted. (newcomer role removed and newcomer-muted role added).
+
+2. Else, if any of the member's IDs after normalisation of as many of the methods we know of to obscure their intentions, match a list of objectionable or spam words in a list that we maintain, they are immediately banned (currently disabled while in new development).
+
+3. Else, the member's avatar is attempted to be sent via the Gemini API for AI evaluation using rules that we have specified. Gemini's Platform Safety Guardrails layer will actually block returning the evaluation if the image contains whatever it includes as severe (presumably including c_s_a_m, gore, self-hard etc.), but our program can catch the rejection error and return an appropriate evaluation of the image. Avatars that are evaluated by the AI will be classified as either safe, promotional or QR code, explicit, hate symbols or other. It also returns a confidence level as well as a full sentence evaluation of the image. Our full actions based on the avatar evaluation are still being decided and developed based on the results. At this time, an enlarged version of the avatar will be posted to the log and if flagged, the AI evaluation.
+
+Note: we put the bot and the server at great risk even by just posting the enlarged version of an avatar that has certain high-risk depictions as well as allowing such members to stay on the server. The checks on IDs in steps 1 and 2 above prevent most of this kind of avatar getting through but we will be aiming to ban members for objectionable content avatars once its accuracy has been evaluated and tuned.
