@@ -522,7 +522,7 @@ module.exports.automod = async function(message, test = false) {
     }
     ncrole = message.guild.roles.cache.get(ids.roles.newcomer);
     nmrole = message.guild.roles.cache.get(ids.roles.newcomerMuted);
-    mods = message.client.channels.cache.get(ids.channels.systemMessages);
+    mods = message.client.channels.cache.get(ids.channels.landingZoneLog);
     dels = message.client.channels.cache.get(ids.channels.landingZoneLog);
   }
 

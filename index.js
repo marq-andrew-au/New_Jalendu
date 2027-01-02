@@ -699,6 +699,15 @@ client.on('messageCreate', async message => {
 
 		if (message) message.delete().catch(err => console.log(err));
 	}
+	else if (message.content.startsWith('.evalavatar')) {
+	  const userId = message.mentions.users.first()?.id || message.author.id;
+	  const member = await message.guild.members.fetch(userId).catch(() => null);
+
+	  if (!member) return message.reply('Could not find that member in this server.');
+
+	  const avatarEval = await jalendu.evaluateAvatar(member);
+	  await message.reply(`\`\`\`json\n${JSON.stringify(avatarEval, null, 2)}\n\`\`\``).catch(console.error);
+	}
 	else if (message.content.startsWith('.avatar')) {
 
 		if(message.mentions.members.size === 0){
@@ -866,7 +875,7 @@ async function heartbeat() {
     let unverified = 0;
     let online = 0;
     let unverifiedOnline = 0;
-    let modsOnline = 0;
+		let modsOnline = 0;
 
     for (const member of targetMessage.guild.members.cache.values()) {
       if (member.user.bot) continue;
@@ -915,17 +924,18 @@ client.on('guildMemberAdd', async member => {
 	}
 
 	try {
-		const mods = client.channels.cache.get(ids.channels.systemMessages);
-		const landing_zone = client.channels.cache.get(ids.channels.landingZone);
+		const systemMessages = client.channels.cache.get(ids.channels.systemMessages);
+		const landingZone = client.channels.cache.get(ids.channels.landingZone);
+		const landingZoneLog = client.channels.cache.get(ids.channels.landingZoneLog);
 
-		if (!mods || !landing_zone) {
-			console.log("Could not find mods or landing zone channels.");
+		if (!systemMessages || !landingZone || !landingZoneLog) {
+			console.log("Could not find either systemMessages, landingZone or landingZoneLog channels.");
 			return;
 		}
 
-		if (member.roles.cache.has(ids.roles.member)) {
-			await mods.send(`New member ${member.user} was previously a verified member.`).catch(console.log);
-		}
+    if (member.roles.cache.has(ids.roles.member)) {
+      await systemMessages.send(`New member ${member.user} was previously a verified member.`).catch(console.log);
+    }
 
 		await member.roles.add(ids.roles.newcomer).catch(err => console.log('Failed to add newcomer role:', err));
 
@@ -942,14 +952,20 @@ client.on('guildMemberAdd', async member => {
 			automod.badid(globalName) ||
 			automod.badid(displayName);
 
+		const avatarEval = await jalendu.evaluateAvatar(member);
+
+		if (avatarEval.flagged){
+			landingZoneLog.send(`${member}'s avatar is flagged as ${avatarEval.category}. ${avatarEval.reason}`);
+		}
+
 		if (bannedInUser || bannedInDisplay) {
 			const label = bannedInUser ? 'user name' : 'display name';
 			await member.roles.add([ids.roles.newcomerMuted, ids.roles.newcomerBadid]).catch(console.log);
 			await member.roles.remove(ids.roles.newcomer).catch(console.log);
-			await landing_zone
+			await landingZone
 			.send(`Excuse me ${member}, the ${label} that you have chosen indicates that you are an arsehole. We are an inclusive group but regretfully, we cannot accept arseholes as members at this time.`)
 			.catch(console.log);
-			await mods
+			await landingZoneLog
 			.send(`${member}'s username or display name contains arseholic symbols. Member muted and enlarged avatar will not be posted.`)
 			.catch(console.log);
 		}
@@ -959,29 +975,43 @@ client.on('guildMemberAdd', async member => {
 
 			// Never fetch, download, or embed the avatar on badid matches
 			if (accountAgeMs < ONE_DAY_MS) {
-				await mods
+				await landingZoneLog
 				  .send(`🔨 Banning ${member} (\`${username}\` / \`${displayName}\`) — matched badid \`${badIdMatch}\` on a brand-new account (${accountAgeHours}h old). Avatar not fetched.`)
 				  .catch(console.log);
 				// await member
 				//   .ban({ deleteMessageSeconds: 86400, reason: `Bad ID (${badIdMatch}) + throwaway account (${accountAgeHours}h old)` })
 				//   .catch(console.log);
 			} else {
-				// Older account: leave unmuted for the landing-zone keyword honeypot; text-only alert to mods
-				await mods
+				// Older account: leave unmuted for the landing-zone keyword honeypot; text-only alert to systemMessages
+				await landingZoneLog
 				  .send(`⚠️ ${member} (\`${username}\` / \`${displayName}\`) matched badid keyword \`${badIdMatch}\` (account age: ${Math.floor(accountAgeMs / ONE_DAY_MS)}d). Avatar withheld; watching in landing-zone.`)
 				  .catch(console.log);
 			}
 		}
 		else {
-			const embed = new EmbedBuilder()
-			  .setTitle(`${member.displayName} (${member.user.username}) <@${member.id}>`)
-			  .setColor('Random')
-			  .setImage(member.user.displayAvatarURL({ extension: 'png', size: 2048 }));
+		  const avatarEval = await jalendu.evaluateAvatar(member);
 
-			await mods.send({ embeds: [embed] }).catch(console.log);
+		  const flagNote = avatarEval?.flagged && avatarEval.confidence >= 80
+		    ? `⚠️ **Avatar Flagged (${avatarEval.category}, ${avatarEval.confidence}%):** ${avatarEval.reason}`
+		    : null;
 
-			automod.autoverify(client, member);
+		  const embed = new EmbedBuilder()
+		    .setTitle(`${member.displayName} (${member.user.username})`)
+		    .setColor(flagNote ? 'Red' : 'Random')
+		    .setImage(member.displayAvatarURL({ extension: 'png', size: 2048 }));
+
+		  if (flagNote) {
+		    embed.setDescription(flagNote);
+		  }
+
+		  await landingZoneLog.send({
+		    content: `<@${member.id}>`,
+		    embeds: [embed],
+		  }).catch(console.error);
+
+		  automod.autoverify(client, member);
 		}
+
 
 		memberdb.memdbset(member);
 		memberdb.save();
@@ -1006,6 +1036,29 @@ client.on("guildMemberUpdate", (oldMember, newMember) => {
       }
     });
   }
+
+	if (oldMember.avatar !== newMember.avatar && newMember.avatar) {
+	  const avatarEval = await jalendu.evaluateAvatar(newMember);
+
+	  if (avatarEval?.flagged && avatarEval.confidence >= 80) {
+	    const landingZoneLog = client.channels.cache.get(ids.channels.landingZoneLog);
+
+	    if (landingZoneLog) {
+	      const embed = new EmbedBuilder()
+	        .setTitle(`${newMember.displayName} (${newMember.user.username})`)
+	        .setDescription(
+	          `⚠️ **New Server Avatar Flagged (${avatarEval.category}, ${avatarEval.confidence}%):** ${avatarEval.reason}`
+	        )
+	        .setColor('Red')
+	        .setImage(newMember.displayAvatarURL({ extension: 'png', size: 2048 }));
+
+	      await landingZoneLog.send({
+	        content: `<@${newMember.id}>`,
+	        embeds: [embed],
+	      }).catch(console.error);
+	    }
+	  }
+	}
 
 	memberdb.memdbset(newMember);
 	memberdb.save();

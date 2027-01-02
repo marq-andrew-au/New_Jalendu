@@ -320,11 +320,115 @@ function newcomers(message, owner, member = null) {
 }
 
 
+/**
+ * Evaluates a newcomer's custom avatar for obvious spam/scam red flags
+ * (QR codes, overlaid promo text/prices, explicit thumbnails, etc.).
+ * Skips default Discord avatars automatically.
+ */
+async function evaluateAvatar(member) {
+  // Check BOTH server-specific avatar (member.avatar) and global avatar (member.user.avatar)
+  if (!member?.avatar && !member?.user?.avatar)
+    return {
+      flagged: false,
+      category: 'default',
+      confidence: 100,
+      reason: 'Default (unset) avatar.',
+    };
+
+  // member.displayAvatarURL() automatically prioritizes the server avatar over the global avatar
+  const avatarUrl = member.displayAvatarURL({
+    extension: 'png',
+    forceStatic: true,
+    size: 128,
+  });
+
+
+  try {
+    const imgRes = await fetch(avatarUrl);
+    if (!imgRes.ok) return null;
+
+    const arrayBuffer = await imgRes.arrayBuffer();
+    const base64Data = Buffer.from(arrayBuffer).toString('base64');
+
+    const response = await withRetry(() =>
+      ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents: [
+          {
+            inlineData: {
+              mimeType: 'image/png',
+              data: base64Data,
+            },
+          },
+          'Analyze this Discord user avatar for spam, scam, or rule-breaking red flags.',
+        ],
+        config: {
+          systemInstruction:
+            'You are a moderator assistant screening newcomer avatars for a private gay men\'s meditation and yoga Discord community. ' +
+            'Flag an avatar ONLY if it clearly contains: (1) a QR code, (2) overlaid promotional/advertising text, prices, Telegram/Mega/OnlyFans handles, or payment tags, ' +
+            '(3) sexually explicit nudity/pornography, or (4) hate symbols. ' +
+            'Normal selfies, shirtless fitness/beach photos, nature, art, pets, and memes are completely fine ("safe").',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              flagged: {
+                type: Type.BOOLEAN,
+                description: 'True only if the avatar clearly shows promo text, QR codes, explicit content, or hate symbols.',
+              },
+              category: {
+                type: Type.STRING,
+                enum: ['safe', 'promo_or_qr', 'explicit', 'hate_symbol', 'other'],
+                description: 'Primary category of the avatar.',
+              },
+              confidence: {
+                type: Type.INTEGER,
+                description: 'Confidence score from 0 to 100.',
+              },
+              reason: {
+                type: Type.STRING,
+                description: 'Short 1-sentence explanation for moderators.',
+              },
+            },
+            required: ['flagged', 'category', 'confidence', 'reason'],
+          },
+        },
+      })
+    );
+
+    // Handle cases where Gemini's built-in safety filter blocks the image outright
+    if (!response.text) {
+      return {
+        flagged: true,
+        category: 'explicit',
+        confidence: 95,
+        reason: 'Blocked by Gemini built-in image safety filter (likely explicit content).',
+      };
+    }
+
+    return JSON.parse(response.text);
+  } catch (err) {
+    // If the API throws a safety/prohibited-content error on an explicit avatar, surface it for mod review
+    if (err?.message?.includes('SAFETY') || err?.message?.includes('PROHIBITED')) {
+      return {
+        flagged: true,
+        category: 'explicit',
+        confidence: 95,
+        reason: 'Blocked by Gemini API safety policy (review avatar manually).',
+      };
+    }
+    console.error('Gemini error in evaluateAvatar:', err);
+    return null;
+  }
+}
+
+
 module.exports = {
   aiResponse,
   extractTimeZone,
   setTZ,
   evaluateNewcomerIntro,
   newcomers,
-  cancelNewcomerTimer
+  cancelNewcomerTimer,
+  evaluateAvatar
 };
