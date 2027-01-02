@@ -1022,7 +1022,7 @@ client.on('guildMemberAdd', async member => {
 });
 
 
-client.on("guildMemberUpdate", (oldMember, newMember) => {
+client.on("guildMemberUpdate", async (oldMember, newMember) => {
   if (oldMember.roles.cache.size > newMember.roles.cache.size) {
     oldMember.roles.cache.forEach(role => {
       if (!newMember.roles.cache.has(role.id)) {
